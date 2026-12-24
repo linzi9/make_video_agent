@@ -30,7 +30,6 @@ def make_bgm_wav(total: float, out_wav: Path) -> None:
         [60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 64],
     ]
     bar_len = 2.0  # 每和弦 2 秒，约 120 BPM 两拍
-    t_full = np.arange(n) / SR
     pos = 0.0
     ci = 0
     while pos < total:
@@ -90,7 +89,7 @@ def make_bgm_wav(total: float, out_wav: Path) -> None:
 
 def _read_wav_float(path: Path) -> tuple[int, np.ndarray]:
     with wave.open(str(path), "rb") as wf:
-        ch, sw, sr, n = wf.getnchannels(), wf.getsampwidth(), wf.getframerate(), wf.getnframes()
+        ch, sr, n = wf.getnchannels(), wf.getframerate(), wf.getnframes()
         raw = wf.readframes(n)
     arr = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
     if ch == 2:

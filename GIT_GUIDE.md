@@ -7,14 +7,14 @@
 每次开始大改前、或一个功能跑通后，执行：
 
 ```powershell
-cd C:\Users\MECHREVO\Desktop\yingshihouqi\zongkong
+cd C:\path\to\make_video_agent
 
 # 查看改了哪些文件
 git status
 
 # 提交全部代码改动并写一句说明（说明尽量写清楚改了什么）
 git add .
-git commit -m "说明这次改动：例如 调整混合素材回退逻辑"
+git commit -m "fix(s5): 修复重试紧凑模式变量未定义问题"
 
 # 如果已关联 GitHub 远程仓库，推送到云端备份
 git push
@@ -103,7 +103,7 @@ git switch main
 前提：在 GitHub 网页上新建一个**空仓库**（不要勾选自动生成 README，避免首次 push 冲突），例如 `https://github.com/你的用户名/zongkong.git`。
 
 ```powershell
-cd C:\Users\MECHREVO\Desktop\yingshihouqi\zongkong
+cd C:\path\to\make_video_agent
 
 # 关联远程仓库（如果提示 remote origin already exists，改用：git remote set-url origin 地址）
 git remote add origin https://github.com/你的用户名/zongkong.git

@@ -534,7 +534,6 @@ def fetch_slide_media(ctx, slides: list[dict], work_dir: Path) -> tuple[list[dic
     # 并发下载并去重（超出配额则停）
     downloaded: dict[str, dict] = {}
     used_hashes: list[list[int]] = []
-    lock_urls: set[str] = set()
 
     def _dl_one(item):
         pos, cand = item

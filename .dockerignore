@@ -1,0 +1,28 @@
+.git
+.gitignore
+.github
+.venv
+venv
+node_modules
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+
+# 本机私有配置与密钥绝不打进镜像
+config.json
+.env
+.env.*
+**/secrets.json
+*.local.bat
+/mcp_servers/servers.local.json
+
+# 运行产物与大型历史资产缓存（A 线镜像无需打包全部历史参考工程）
+jobs
+out
+data
+logs
+reelmimic/projects
+reelmimic/.venv
+reelmimic/.reelmimic
+*.log

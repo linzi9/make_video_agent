@@ -21,7 +21,7 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 from .media_search import fetch_news_images, fetch_real_for_requests, http_get, post_json_direct
-from .util import StageError, extract_json, llm_complete, llm_credentials
+from .util import extract_json, llm_complete, llm_credentials
 
 _STYLE_SUFFIX = (
     "现代扁平矢量商业插画风格，配色以珊瑚橙、深海军蓝和暖奶油米黄色（#FDF6D9）为主，粗描边造型圆润简洁，"

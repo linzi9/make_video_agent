@@ -1,0 +1,21 @@
+services:
+  zongkong:
+    build: .
+    image: make-video-agent:0.2.0
+    ports:
+      # 只映射到宿主机本机回环；公网访问请前面套 HTTPS 反向代理
+      - "127.0.0.1:8780:8780"
+    environment:
+      # 容器内监听 0.0.0.0 属于非回环地址，必须设置 API Token（否则服务会拒绝启动）
+      ZK_API_TOKEN: ${ZK_API_TOKEN:?请先在环境变量或 .env 中设置 ZK_API_TOKEN}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      ZK_LLM_API_KEY: ${ZK_LLM_API_KEY:-}
+      ZK_LLM_BASE_URL: ${ZK_LLM_BASE_URL:-}
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - ./jobs:/app/jobs
+      - ./out:/app/out
+      - ./data:/app/data
+      - ./logs:/app/logs
+    restart: unless-stopped
