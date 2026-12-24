@@ -7,11 +7,15 @@
 """
 from __future__ import annotations
 
+import difflib
+import hashlib
 import os
+import re
 import shutil
 import time
 from pathlib import Path
 from typing import Any, Callable
+from urllib.parse import urlparse
 
 from .s12_trigger_topics import build_item_material, fingerprint_of, parse_horizon_report
 from .s9_publish import run_logged
@@ -44,7 +48,7 @@ def run_horizon_crawl(cfg: dict, *, runner: Callable | None = None) -> dict:
     sdir = Path(cfg["paths"]["horizon_summaries_dir"])
     data_dir = hdir / "data"
     hours = int(hcfg.get("hours") or 24)
-    timeout = float(hcfg.get("crawl_timeout_sec") or 1200)
+    timeout = float(hcfg.get("crawl_timeout_sec") or 285)
     cli = resolve_horizon_cli(cfg)
     zk_root = Path(cfg.get("zk_root") or Path(__file__).resolve().parent.parent)
     log_dir = Path(cfg.get("log_root") or (zk_root / "logs")) / "horizon"
@@ -85,17 +89,80 @@ def load_latest_report_items(cfg: dict) -> tuple[list[dict], str]:
     return parse_horizon_report(report), f"report:{report.name}"
 
 
-def pick_one_fresh_item(db: Any, items: list[dict], exclude_fps: set[str] | None = None) -> dict | None:
-    """从候选新闻中只取 1 条未做过的（按评分从高到低），绝不一次返回多条。"""
+def _norm_title(title: str) -> str:
+    return re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "", (title or "").lower())
+
+
+def _canonical_url(url: str) -> str:
+    u = (url or "").strip()
+    if not u:
+        return ""
+    try:
+        p = urlparse(u.lower() if u.lower().startswith(("http://", "https://")) else "https://" + u)
+        netloc = (p.netloc or "").lower()
+        if netloc.startswith("www."):
+            netloc = netloc[4:]
+        return f"{netloc}{p.path.rstrip('/')}"
+    except Exception:
+        return u.lower()
+
+
+def topic_keys(it: dict) -> list[str]:
+    """同一选题的多重指纹：兼容旧指纹 + 去追踪参数的规范 URL 指纹 + 规范化标题指纹。"""
+    url, title = it.get("url", ""), it.get("title", "")
+    keys = [fingerprint_of(url, title)]
+    cu = _canonical_url(url)
+    nt = _norm_title(title)
+    if cu:
+        keys.append(hashlib.sha1(("u:" + cu).encode("utf-8")).hexdigest())
+    if nt:
+        keys.append(hashlib.sha1(("t:" + nt).encode("utf-8")).hexdigest())
+    return list(dict.fromkeys(keys))
+
+
+def _title_is_near_dup(nt: str, known_norm_titles: list[str], threshold: float = 0.82) -> bool:
+    if len(nt) < 8:
+        return False
+    for kt in known_norm_titles:
+        if not kt:
+            continue
+        if nt == kt:
+            return True
+        rlen = len(kt) / len(nt)
+        if not (0.72 <= rlen <= 1.28):
+            continue
+        if difflib.SequenceMatcher(None, nt, kt).ratio() >= threshold:
+            return True
+    return False
+
+
+def pick_one_fresh_item(
+    db: Any,
+    items: list[dict],
+    exclude_fps: set[str] | None = None,
+    exclude_titles: list[str] | None = None,
+) -> dict | None:
+    """从候选新闻中只取 1 条未做过的（按评分从高到低）；跨日报按规范 URL、标题指纹与近似标题去重。"""
     exclude = exclude_fps or set()
-    fresh = []
+    known_titles = []
+    db_titles = db.list_used_topic_titles() if hasattr(db, "list_used_topic_titles") else []
+    for t in (list(exclude_titles or []) + list(db_titles)):
+        nt = _norm_title(t)
+        if nt and nt not in known_titles:
+            known_titles.append(nt)
+
+    fresh: list[tuple[float, dict, list[str]]] = []
     for it in items:
         if not (it.get("title") or "").strip():
             continue
-        fp = fingerprint_of(it.get("url", ""), it.get("title", ""))
-        if fp in exclude or db.is_topic_used(fp):
+        keys = topic_keys(it)
+        nt = _norm_title(it.get("title", ""))
+        if any(k in exclude or db.is_topic_used(k) for k in keys):
             continue
-        fresh.append((float(it.get("score") or 0.0), it))
+        if _title_is_near_dup(nt, known_titles):
+            continue
+        fresh.append((float(it.get("score") or 0.0), it, keys))
+
     fresh.sort(key=lambda pair: pair[0], reverse=True)
     return fresh[0][1] if fresh else None
 
@@ -139,13 +206,14 @@ def run_serial_horizon(
 
     results: list[dict] = []
     used_this_run: set[str] = set()
+    used_titles_this_run: list[str] = []
     cycle = 0
     while infinite or cycle < max_cycles:
         if stop_event is not None and stop_event.is_set():
             break
         cycle += 1
 
-        # ① 爬取本轮新闻（严格等上一轮发布结束才会走到这里）
+        # ① 爬取本轮新闻（严格等上一轮发布结束才会走到这里）；超时/失败优先用已有最新日报兜底，绝不干等
         try:
             if crawl_fresh:
                 cres = (crawl_fn or run_horizon_crawl)(cfg)
@@ -153,26 +221,37 @@ def run_serial_horizon(
             else:
                 items, src = load_latest_report_items(cfg)
         except Exception as e:
-            summary = {"cycle": cycle, "status": "crawl_error", "error": str(e)[-1000:]}
-            results.append(summary)
-            print(f"[serial-horizon] 第 {cycle} 轮新闻爬取失败：{summary['error']}", flush=True)
-            if not infinite:
-                break
-            _wait_interruptible(idle_sleep, stop_event)
-            continue
+            err_msg = str(e)[-1000:]
+            print(f"[serial-horizon] 第 {cycle} 轮现场爬取超时/失败：{err_msg[:240]}；尝试用已有最新日报兜底选题", flush=True)
+            try:
+                sdir = Path(cfg["paths"]["horizon_summaries_dir"])
+                rep = _latest_report_file(sdir)
+                if rep is None or (time.time() - rep.stat().st_mtime) > 24 * 3600:
+                    raise StageError("最新日报缺失或已超过 24 小时，不用于兜底选题")
+                items, src = load_latest_report_items(cfg)
+                src = f"fallback:{src}"
+            except Exception:
+                summary = {"cycle": cycle, "status": "crawl_error", "error": err_msg}
+                results.append(summary)
+                retry_sleep = min(idle_sleep, 60.0)
+                print(f"[serial-horizon] 第 {cycle} 轮新闻爬取失败且无可兜底日报：{err_msg}；{retry_sleep:.0f}s 后重试", flush=True)
+                if not infinite and cycle >= max_cycles:
+                    break
+                _wait_interruptible(retry_sleep, stop_event)
+                continue
 
-        # ② 只选 1 条未做过的新闻
-        it = pick_one_fresh_item(db, items, exclude_fps=used_this_run)
+        # ② 只选 1 条未做过的新闻（跨日报按规范 URL + 标题指纹 + 历史标题近似去重）
+        it = pick_one_fresh_item(db, items, exclude_fps=used_this_run, exclude_titles=used_titles_this_run)
         if it is None:
             summary = {"cycle": cycle, "status": "no_fresh_topic", "source": src, "candidates": len(items)}
             results.append(summary)
-            print(f"[serial-horizon] 第 {cycle} 轮无新的可选新闻（候选 {len(items)} 条），不建任务", flush=True)
+            print(f"[serial-horizon] 第 {cycle} 轮无新的可选新闻（候选 {len(items)} 条已全在历史去重表/本轮已选中），不重复建任务", flush=True)
             if not infinite:
                 break
             _wait_interruptible(idle_sleep, stop_event)
             continue
 
-        fp = fingerprint_of(it.get("url", ""), it.get("title", ""))
+        keys = topic_keys(it)
         params = {
             "trigger": f"serial_horizon_{src}",
             "material": build_item_material(it),
@@ -187,8 +266,10 @@ def run_serial_horizon(
         }
         jid = new_job_id("zk")
         db.create_job(jid, params, job_type="topic")
-        db.mark_topic_used(fp, jid, it["title"])
-        used_this_run.add(fp)
+        for k in keys:
+            db.mark_topic_used(k, jid, it["title"])
+        used_this_run.update(keys)
+        used_titles_this_run.append(it["title"])
 
         print(
             f"[serial-horizon] 第 {cycle} 轮只选 1 条：{it['title']}（{it.get('score')}/10），"

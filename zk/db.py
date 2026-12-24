@@ -134,6 +134,16 @@ class JobDB:
                 (fingerprint, job_id, title, time.time()),
             )
 
+    def list_used_topic_titles(self, limit: int = 10000) -> list[str]:
+        """返回最近已选题历史标题（用于跨轮次同题不同表述的近似去重）。"""
+        with _LOCK, self._conn() as c:
+            rows = c.execute(
+                "SELECT DISTINCT title FROM topic_history WHERE title IS NOT NULL AND title != '' "
+                "ORDER BY created_at DESC LIMIT ?",
+                (int(limit),),
+            ).fetchall()
+            return [str(r[0]) for r in rows if r and r[0]]
+
     # ---------------- 抖音发布台账（跨任务防重、崩溃后防盲重发） ----------------
 
     def get_douyin_publish(self, video_sha256: str, account: str) -> dict | None:

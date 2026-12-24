@@ -109,12 +109,52 @@ def test_second_cycle_never_repeats_already_used_news(tmp_path):
         crawl_fn=fake_crawl, execute_fn=fake_exec,
     )
     assert seen_topics == ["新闻标题1", "新闻标题2"]  # 第 3 轮没有未用新闻，不再重复选
+    # 跨进程重启（新建 JobDB 连接同一库）也不能重复
+    db2 = JobDB(str(tmp_path / "queue.db"))
     res4 = run_serial_horizon(
-        cfg, db, cycles=1, crawl_fresh=True,
+        cfg, db2, cycles=1, crawl_fresh=True,
         crawl_fn=fake_crawl, execute_fn=fake_exec,
     )
     assert res4[0]["status"] == "no_fresh_topic"
     assert len(seen_topics) == 2
+
+
+def test_same_story_reworded_title_or_tracking_url_is_deduped(tmp_path):
+    cfg = _cfg(tmp_path)
+    db = JobDB(str(tmp_path / "queue.db"))
+    chosen: list[str] = []
+
+    def fake_exec(_cfg, _db, job):
+        chosen.append(job["params"]["topic"])
+        job["status"] = "succeeded"
+        job["artifacts"] = {"s7_qc": {"passed": True}, "s8_deliver": {"video_mp4": "c.mp4"}}
+        return job
+
+    # 第 1 轮做了一条 OpenAI GPT-5.4 新闻
+    run1 = [
+        _item(99, 9.0),
+        {**_item(1, 9.0), "title": "OpenAI 正式发布 GPT-5.4 推理模型", "url": "https://www.openai.com/blog/gpt-5-4?utm_source=google"},
+    ]
+    run1[0] = {**run1[1]}
+    run_serial_horizon(cfg, db, cycles=1, crawl_fn=lambda _c: {"items": run1}, execute_fn=fake_exec)
+    assert len(chosen) == 1
+
+    # 第 2 轮日报里：同一新闻换了标题措辞 + 带了 utm 追踪参数 / www 前缀，外加一条真正的新新闻
+    run2 = [
+        {**_item(2, 9.2), "title": "OpenAI 推出 GPT-5.4 全新推理模型", "url": "https://openai.com/blog/gpt-5-4/"},
+        {**_item(3, 8.1), "title": "Anthropic 发布 Claude 企业安全白皮书"},
+    ]
+    res2 = run_serial_horizon(cfg, db, cycles=1, crawl_fn=lambda _c: {"items": run2}, execute_fn=fake_exec)
+    assert res2[0]["status"] == "succeeded"
+    assert len(chosen) == 2 and chosen[1] == "Anthropic 发布 Claude 企业安全白皮书"
+
+    # 第 3 轮只剩同题换链接（追踪参数+尾斜杠）与已做过的标题，全部拦截，绝不再做重复视频
+    run3 = [
+        {**_item(4, 9.5), "title": "OpenAI 正式发布 GPT-5.4 推理模型！", "url": "https://www.openai.com/blog/gpt-5-4/?utm_campaign=daily"},
+    ]
+    res3 = run_serial_horizon(cfg, db, cycles=1, crawl_fn=lambda _c: {"items": run3}, execute_fn=fake_exec)
+    assert res3[0]["status"] == "no_fresh_topic"
+    assert len(chosen) == 2
 
 
 def test_qc_failure_recorded_and_next_crawl_only_after_round_end(tmp_path):
@@ -171,3 +211,47 @@ def test_run_horizon_crawl_never_silently_reuses_stale_report(tmp_path):
 
     res = run_horizon_crawl(cfg, runner=fake_runner)
     assert res["candidates"] == 1 and res["items"][0]["title"] == "今日新热点"
+
+
+def test_crawl_timeout_falls_back_to_latest_report_without_stalling(tmp_path):
+    cfg = _cfg(tmp_path)
+    sdir = Path(cfg["paths"]["horizon_summaries_dir"])
+    sdir.mkdir(parents=True)
+    (sdir / "horizon-2026-12-24-zh.md").write_text(
+        '<a id="item-1"></a>\n### [兜底热点](https://example.com/fallback) ⭐️ 8.5/10\n\n兜底摘要内容\n\n---\n',
+        encoding="utf-8",
+    )
+    db = JobDB(str(tmp_path / "queue.db"))
+
+    def failing_crawl(_cfg):
+        raise StageError("Horizon 现场爬取超时 timed_out=True")
+
+    def fake_exec(_cfg, _db, job):
+        job["status"] = "succeeded"
+        job["artifacts"] = {"s7_qc": {"passed": True}, "s8_deliver": {"video_mp4": "b.mp4"}}
+        return job
+
+    res = run_serial_horizon(
+        cfg, db, cycles=1, crawl_fresh=True,
+        crawl_fn=failing_crawl, execute_fn=fake_exec,
+    )
+    assert res[0]["status"] == "succeeded"
+    assert db.list_jobs(limit=1)[0]["params"]["topic"] == "兜底热点"
+
+
+def test_crawl_timeout_without_any_report_sleeps_at_most_60s(tmp_path, monkeypatch):
+    import zk.serial_horizon as sh
+
+    cfg = _cfg(tmp_path)
+    cfg["horizon"]["idle_retry_sleep_sec"] = 900
+    db = JobDB(str(tmp_path / "queue.db"))
+    sleeps: list[float] = []
+    monkeypatch.setattr(sh, "_wait_interruptible", lambda s, stop_event=None: sleeps.append(s))
+
+    res = run_serial_horizon(
+        cfg, db, cycles=2, crawl_fresh=True,
+        crawl_fn=lambda _c: (_ for _ in ()).throw(StageError("timeout")),
+        execute_fn=lambda *a: (_ for _ in ()).throw(AssertionError("should not produce")),
+    )
+    assert len(res) == 2 and all(r["status"] == "crawl_error" for r in res)
+    assert len(sleeps) == 1 and sleeps[0] <= 60.0
