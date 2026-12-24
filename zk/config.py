@@ -103,9 +103,9 @@ class VisualsConfig(_Base):
     @field_validator("line")
     @classmethod
     def _check_line(cls, v: str) -> str:
-        v = (v or "A").strip().upper()
-        if v not in ("A", "B"):
-            raise ValueError("visuals.line 只能是 'A' 或 'B'")
+        v = (v or "B").strip().upper()
+        if v != "B":
+            raise ValueError("A 线已删除，visuals.line 仅支持 'B'（ReelMimic 外包画面）")
         return v
 
 

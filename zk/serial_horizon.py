@@ -179,7 +179,7 @@ def run_serial_horizon(
             "topic": it["title"],
             "reference_url": "",
             "reference_path": "",
-            "visual_line": visual_line or cfg["visuals"]["line"],
+            "visual_line": "B",
             "title_tag": it.get("section") or cfg["visuals"].get("title_tag") or "科技前沿",
             "source_item": it,
             # 强制不启用 sau 自动投稿，规避抖音风控；末端只停在审核质检与交付

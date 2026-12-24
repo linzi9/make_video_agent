@@ -25,7 +25,7 @@ def s1_trigger(ctx) -> dict:
         "material": params.get("material") or "",
         "reference_url": params.get("reference_url") or "",
         "reference_path": params.get("reference_path") or "",
-        "visual_line": params.get("visual_line") or ctx.cfg["visuals"]["line"],
+        "visual_line": "B",
         "created_at": ctx.now(),
     }
     # 参考视频：URL 用 yt-dlp 拉取；本地路径直接复制
@@ -229,7 +229,7 @@ def s2_topics(ctx) -> dict:
             "topic": it["title"],
             "reference_url": params.get("reference_url") or "",
             "reference_path": params.get("reference_path") or "",
-            "visual_line": params.get("visual_line") or ctx.cfg["visuals"]["line"],
+            "visual_line": "B",
             "title_tag": params.get("title_tag") or it["section"] or ctx.cfg["visuals"]["title_tag"],
             "source_item": it,
         }

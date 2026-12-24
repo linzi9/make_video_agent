@@ -40,8 +40,11 @@ def test_rejects_inverted_duration_range():
         validate_config({"video": {"min_duration": 200, "max_duration": 100}})
 
 
-def test_visual_line_normalized_to_uppercase_and_rejects_invalid():
-    assert validate_config({"visuals": {"line": "a"}})["visuals"]["line"] == "A"
+def test_visual_line_b_only_after_a_line_removal():
+    assert validate_config({"visuals": {"line": "b"}})["visuals"]["line"] == "B"
+    assert validate_config({})["visuals"]["line"] == "B"
+    with pytest.raises(ValidationError):
+        validate_config({"visuals": {"line": "A"}})
     with pytest.raises(ValidationError):
         validate_config({"visuals": {"line": "Z"}})
 

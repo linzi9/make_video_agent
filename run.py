@@ -272,8 +272,7 @@ def make_http_handler(cfg: dict, db: JobDB, token: str | None = None):
                 "topic": str(body.get("topic") or ""),
             }
             _apply_ref_params(params, body.get("ref") or body.get("reference_url"))
-            if body.get("visual_line"):
-                params["visual_line"] = body["visual_line"]
+            params["visual_line"] = "B"
             if body.get("title_tag"):
                 params["title_tag"] = body["title_tag"]
             if publish_flag is not None:
