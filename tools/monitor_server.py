@@ -25,7 +25,15 @@ ZK_ROOT = Path(os.environ.get("ZK_ROOT_DIR", "/opt/yingshihouqi/zongkong"))
 DB_PATH = Path(os.environ.get("ZK_DB_PATH", str(ZK_ROOT / "data" / "queue.db")))
 PORT = int(os.environ.get("MONITOR_PORT", "18800"))
 TOKEN = os.environ.get("MONITOR_TOKEN", "").strip()
-WEBHOOK_URL = os.environ.get("MONITOR_WEBHOOK_URL", "").strip()
+WEBHOOK_URLS = [
+    u.strip()
+    for u in (
+        os.environ.get("MONITOR_WEBHOOK_URLS")
+        or os.environ.get("MONITOR_WEBHOOK_URL")
+        or ""
+    ).split(",")
+    if u.strip()
+]
 STATE_FILE = ZK_ROOT / "logs" / "monitor_events.json"
 
 SERVICES = ["zongkong.service", "zongkong-reelmimic.service", "zongkong-clean.timer"]
@@ -48,33 +56,40 @@ def _write_state(st: dict) -> None:
         pass
 
 
-def _push_webhook(text: str) -> bool:
-    if not WEBHOOK_URL:
-        return False
+def _push_one_webhook(url: str, text: str) -> bool:
     try:
         import urllib.request
-        if "open.feishu.cn" in WEBHOOK_URL:
+        if "open.feishu.cn" in url:
             payload = {"msg_type": "text", "content": {"text": text[:1500]}}
         else:
             payload = {"text": text[:1500], "msgtype": "text", "content": text[:1500]}
         req = urllib.request.Request(
-            WEBHOOK_URL, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            url, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
             headers={"Content-Type": "application/json; charset=utf-8"}, method="POST",
         )
         with urllib.request.urlopen(req, timeout=10) as resp:
             body = resp.read().decode("utf-8", errors="replace")
             try:
                 j = json.loads(body)
-                if j.get("code", j.get("StatusCode", 0)) not in (0, None) or j.get("StatusCode", 0) != 0 and "StatusCode" in j:
-                    print(f"[monitor] webhook push rejected: {body[:300]}", flush=True)
+                code = j.get("code", j.get("StatusCode", 0))
+                if code != 0:
+                    print(f"[monitor] webhook {url[-8:]} push rejected: {body[:300]}", flush=True)
                     return False
-            except Exception:
+            except json.JSONDecodeError:
                 pass
-            print(f"[monitor] webhook pushed ok: {body[:120]}", flush=True)
+            print(f"[monitor] webhook {url[-8:]} pushed ok", flush=True)
             return True
     except Exception as e:
-        print(f"[monitor] webhook push error: {e}", flush=True)
+        print(f"[monitor] webhook {url[-8:]} push error: {e}", flush=True)
         return False
+
+
+def _push_webhook(text: str) -> bool:
+    urls = list(WEBHOOK_URLS)
+    if not urls:
+        return False
+    results = [_push_one_webhook(u, text) for u in urls]
+    return all(results)
 
 
 def _record_event(st: dict, key: str, dedup_key: str, text: str, push: bool = True) -> None:
@@ -223,7 +238,7 @@ def _watchdog_loop() -> None:
             info = collect_status()
             st = _read_state()
             now = time.time()
-            if WEBHOOK_URL and heartbeat_sec > 0 and (now - float(st.get("last_heartbeat_ts", 0))) >= heartbeat_sec:
+            if WEBHOOK_URLS and heartbeat_sec > 0 and (now - float(st.get("last_heartbeat_ts", 0))) >= heartbeat_sec:
                 st["last_heartbeat_ts"] = now
                 _push_webhook("【zongkong 定时心跳】\n" + info["summary_text"])
             last_hb = now
