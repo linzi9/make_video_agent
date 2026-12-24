@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>S12 · 收尾互动与关注引导（65.74–75.00）</title>
+    <!-- 子合成（sub-composition）：<head> 会被丢掉，style 与 script 一律写在 <template> 里。 -->
+  </head>
+  <body>
+    <template id="S12-template">
+      <style>
+        @font-face { font-family: 'NSC900'; src: url('assets/fonts/NotoSansSC-Black.ttf') format('truetype'); font-weight: 900; font-display: block; }
+        @font-face { font-family: 'NSC700'; src: url('assets/fonts/NotoSansSC-Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+        [data-composition-id="S12"] { position: absolute; inset: 0; overflow: hidden; }
+        [data-composition-id="S12"] { background: var(--cream); color: var(--navy); }
+/* ============================================================
+       * S12 · 暖米黃收尾：雙書籤回扣 → 互動問題卡（Opus 5.6 vs Sonnet 5.6）→ 關注膠囊
+       * ============================================================ */
+        .s12-aura { position: absolute; right: -260px; top: -300px; width: 1500px; height: 1300px; z-index: 2;
+          background: radial-gradient(circle at 50% 50%, rgba(242, 96, 57, .10) 0%, rgba(242, 96, 57, .04) 44%, rgba(242, 96, 57, 0) 70%); }
+        .s12-wm { position: absolute; font-family: 'NSC900'; line-height: .8; z-index: 1; pointer-events: none; letter-spacing: -.06em; white-space: nowrap; }
+        .s12-wm.w65 { left: -56px; top: 372px; font-size: 640px; color: rgba(28, 35, 51, .055); }
+        .s12-wm.w12 { right: -36px; top: 382px; font-size: 560px; color: rgba(242, 96, 57, .065); }
+        .s12-res { position: absolute; height: 10px; border-radius: 6px; background: rgba(242, 96, 57, .30); z-index: 2; }
+
+        /* 標題（大字 → 69.10 縮成頂部小報頭） */
+        .s12-title { position: absolute; left: 0; top: 96px; width: 1920px; text-align: center; z-index: 40; transform-origin: 50% 0; }
+        .s12-t1 { font-family: 'NSC900'; font-size: 74px; line-height: 1.05; color: var(--navy); letter-spacing: .03em; white-space: nowrap; }
+        .s12-t2 { font-family: 'NSC900'; font-size: 150px; line-height: 1.04; color: var(--navy); letter-spacing: -.012em; margin-top: 2px;
+          position: relative; display: inline-block; white-space: nowrap; }
+        .s12-t1 .blk, .s12-t2 .blk { display: inline-block; transform-origin: 50% 62%; }
+        .s12-t2 .blk { position: relative; z-index: 1; }
+        .s12-tul { position: absolute; left: 6px; right: 4px; bottom: 4px; height: 15px; background: var(--orange); border-radius: 8px;
+          transform-origin: 0 50%; transform: scaleX(0); z-index: 0; }
+
+        /* 書籤小卡 */
+        .s12-books { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 30; transform-origin: 50% 60%; }
+        .s12-book { position: absolute; top: 430px; width: 560px; height: 392px; background: #FFFDF4; border: 4px solid var(--navy); border-radius: 18px;
+          box-shadow: 10px 11px 0 rgba(28, 35, 51, .16); transform-origin: 50% 55%; }
+        .s12-book.bA { left: 372px; }
+        .s12-book.bB { left: 988px; }
+        .s12-rib { position: absolute; left: 36px; top: -40px; width: 56px; height: 86px; z-index: 2; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); }
+        .s12-rib::after { content: ''; position: absolute; left: 50%; top: 12px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #FFFDF4; }
+        .bA .s12-rib { background: var(--orange); }
+        .bB .s12-rib { background: var(--teal-deep); }
+        .s12-lab { position: absolute; left: 0; right: 0; top: 20px; text-align: center; font-family: 'NSC700'; font-size: 26px; letter-spacing: .05em; white-space: nowrap; }
+        .bA .s12-lab { color: var(--teal-deep); }
+        .bB .s12-lab { color: var(--orange-deep); }
+
+        .s12-big { position: absolute; left: 0; right: 0; top: 50px; display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+        .s12-big .num { font-family: 'NSC900'; font-size: 200px; line-height: .96; letter-spacing: -.045em; color: var(--orange); text-shadow: 8px 9px 0 rgba(28, 35, 51, .14); }
+        .s12-big .unit { font-family: 'NSC900'; font-size: 62px; color: var(--navy); }
+        .s12-big.bigB { top: 54px; gap: 10px; }
+        .s12-big.bigB .word { font-family: 'NSC900'; font-size: 62px; color: var(--navy); }
+        .s12-big.bigB .half { font-family: 'NSC900'; font-size: 172px; line-height: .96; letter-spacing: -.03em; color: var(--orange); text-shadow: 8px 9px 0 rgba(28, 35, 51, .14); }
+
+        .s12-bars { position: absolute; left: 0; right: 0; top: 262px; height: 118px; display: flex; align-items: flex-end; justify-content: center; gap: 26px; }
+        .bc { width: 98px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+        .bc .bcv { font-family: 'NSC900'; font-size: 24px; line-height: 1; color: var(--navy); margin-bottom: 4px; }
+        .bc .bcbar { display: block; width: 52px; border-radius: 8px 8px 3px 3px; border: 3px solid var(--navy); box-shadow: 3px 4px 0 rgba(28, 35, 51, .14);
+          transform-origin: 50% 100%; }
+        .bc .bcn { font-family: 'NSC700'; font-size: 19px; line-height: 1; color: rgba(28, 35, 51, .74); margin-top: 6px; white-space: nowrap; }
+
+        .s12-half { position: absolute; left: 76px; right: 76px; top: 272px; }
+        .s12-hrow { display: flex; align-items: center; gap: 12px; height: 30px; margin-bottom: 10px; }
+        .s12-hlab { width: 98px; font-family: 'NSC700'; font-size: 21px; color: var(--navy); white-space: nowrap; }
+        .s12-htrack { position: relative; flex: 1; height: 26px; border-radius: 6px; background: #EFE4C9; border: 2px solid rgba(28, 35, 51, .25); }
+        .s12-hfill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; transform-origin: 0 50%; }
+        .hf1 { width: 100%; background: var(--navy); }
+        .hf2 { width: 42%; background: var(--orange); }
+        .s12-hline { position: absolute; left: 50%; top: -9px; bottom: -9px; width: 0; border-left: 3px dashed var(--orange-deep); }
+        .s12-halftag { position: absolute; left: 50%; top: 50%; transform: translate(8px, -50%); font-family: 'NSC900'; font-size: 18px; color: var(--orange-deep); white-space: nowrap; }
+        .s12-hcap { margin-top: 2px; text-align: center; font-family: 'NSC700'; font-size: 17px; color: rgba(28, 35, 51, .52); white-space: nowrap; }
+
+        /* 來源行（右下常駐） */
+        .s12-src { position: absolute; right: 56px; top: 892px; z-index: 50; display: flex; align-items: center; gap: 10px; font-family: 'NSC700'; font-size: 24px;
+          color: rgba(28, 35, 51, .84); white-space: nowrap; }
+        .s12-src i { width: 15px; height: 15px; border-radius: 50%; background: var(--orange); display: inline-block; flex: none; }
+
+        /* 互動主卡（69.10 鏡內換景） */
+        .s12-main { position: absolute; left: 270px; top: 196px; width: 1380px; height: 528px; z-index: 32; overflow: hidden;
+          background: #1C2333; border: 4px solid #101725; border-radius: 26px; box-shadow: 12px 14px 0 rgba(28, 35, 51, .20); transform-origin: 50% 50%; }
+        .s12-main::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, rgba(242, 96, 57, .22) 0%, rgba(242, 96, 57, 0) 56%); pointer-events: none; }
+        .s12-q { position: absolute; left: 0; right: 0; top: 30px; text-align: center; font-family: 'NSC900'; font-size: 56px; line-height: 1.22; color: #FFF9EA; letter-spacing: .01em;
+          white-space: nowrap; transform-origin: 50% 50%; z-index: 3; }
+        .s12-opt { position: absolute; top: 200px; width: 520px; height: 228px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+          z-index: 3; }
+        .s12-opt.oL { left: 96px; background: var(--orange); border: 4px solid #FFB48F; box-shadow: 8px 9px 0 rgba(0, 0, 0, .30); }
+        .s12-opt.oR { left: 764px; background: #84A2A4; border: 4px solid #C9DCDC; box-shadow: 8px 9px 0 rgba(0, 0, 0, .30); }
+        .s12-opt .nm { font-family: 'NSC900'; font-size: 72px; line-height: 1.05; letter-spacing: -.01em; white-space: nowrap; }
+        .oL .nm { color: #FFF9EA; }
+        .oR .nm { color: #14202B; }
+        .s12-opt .sub { margin-top: 8px; font-family: 'NSC700'; font-size: 28px; white-space: nowrap; }
+        .oL .sub { color: rgba(255, 249, 234, .94); }
+        .oR .sub { color: rgba(20, 32, 43, .80); }
+        .s12-radio { position: absolute; left: 24px; top: 22px; width: 34px; height: 34px; border-radius: 50%; }
+        .oL .s12-radio { border: 4px solid rgba(255, 249, 234, .88); }
+        .oR .s12-radio { border: 4px solid rgba(20, 32, 43, .62); }
+        .s12-vs { position: absolute; left: 638px; top: 262px; width: 104px; height: 104px; border-radius: 50%; background: var(--lime); border: 5px solid #101725;
+          box-shadow: 5px 6px 0 rgba(0, 0, 0, .30); display: flex; align-items: center; justify-content: center; font-family: 'NSC900'; font-size: 46px;
+          color: #1C2333; letter-spacing: .02em; z-index: 5; transform-origin: 50% 50%; }
+        .s12-lead { position: absolute; top: 450px; width: 520px; height: 5px; border-radius: 3px; background: rgba(251, 242, 214, .18); overflow: hidden; z-index: 3; }
+        .s12-lead.lL { left: 96px; }
+        .s12-lead.lR { left: 764px; }
+        .s12-lead i { position: absolute; inset: 0; display: block; border-radius: 3px; transform-origin: 0 50%; transform: scaleX(0); }
+        .lL i { background: #FF9C6E; }
+        .lR i { background: #D8E183; transform-origin: 100% 50%; }
+
+        /* 留言氣泡 */
+        .s12-bubble { position: absolute; left: 1476px; top: 750px; height: 92px; padding: 0 26px 0 24px; z-index: 70; display: flex; align-items: center; gap: 14px;
+          background: var(--orange); border: 4px solid var(--navy); border-radius: 26px; box-shadow: 7px 8px 0 rgba(28, 35, 51, .18); transform-origin: 30% 60%; }
+        .s12-bubble .tail { position: absolute; left: 34px; bottom: -16px; width: 28px; height: 28px; background: var(--orange); z-index: 1;
+          border-right: 4px solid var(--navy); border-bottom: 4px solid var(--navy); transform: rotate(45deg); border-radius: 0 0 7px 0; }
+        .s12-dots { display: flex; gap: 7px; align-items: center; position: relative; z-index: 2; }
+        .s12-dots i { width: 13px; height: 13px; border-radius: 50%; background: #FFF9EA; display: block; }
+        .s12-bubble .txt { position: relative; z-index: 2; font-family: 'NSC900'; font-size: 44px; color: #FFF9EA; letter-spacing: .01em; white-space: nowrap; }
+
+        /* 關注膠囊按鈕 */
+        .s12-follow { position: absolute; left: 50%; top: 830px; height: 84px; transform: translate(-50%, 0); z-index: 70; display: flex; align-items: center; gap: 14px;
+          padding: 0 40px 0 34px; background: var(--orange); border: 4px solid var(--navy); border-radius: 44px; box-shadow: 8px 9px 0 rgba(28, 35, 51, .20);
+          white-space: nowrap; transform-origin: 50% 50%; }
+        .s12-follow svg { display: block; width: 40px; height: 40px; flex: none; }
+        .s12-follow .ftxt { font-family: 'NSC900'; font-size: 42px; color: #FFF9EA; letter-spacing: .02em; white-space: nowrap; }
+      </style>
+
+      <div id="S12-root" data-composition-id="S12" data-width="1920" data-height="1080" data-duration="9.260">
+        <div class="cam" id="S12-cam">
+          <div class="bg-paper"></div>
+          <div class="s12-aura"></div>
+          <div class="s12-wm w65" aria-hidden="true">65</div>
+          <div class="s12-wm w12" aria-hidden="true">1/2</div>
+          <div class="s12-res" style="left:-50px; top:236px; width:200px; height:12px; transform: rotate(25deg);"></div>
+          <div class="s12-res" style="left:-30px; top:706px; width:180px; height:10px; transform: rotate(-24deg);"></div>
+          <div class="s12-res" style="right:-52px; top:196px; width:210px; height:12px; transform: rotate(-22deg);"></div>
+          <div class="s12-res" style="right:-34px; top:600px; width:180px; height:10px; transform: rotate(24deg);"></div>
+          <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+
+          <!-- 標題（收尾大字 → 小報頭） -->
+          <div class="s12-title" id="s12-title">
+            <div class="s12-t1"><span class="blk" id="s12-b0">以上就是今天的</span></div>
+            <div class="s12-t2"><i class="s12-tul" id="s12-tul"></i><span class="blk" id="s12-b1">每日</span> <span class="blk" id="s12-b2">AI</span> <span class="blk" id="s12-b3">科技快报</span></div>
+          </div>
+
+          <!-- 雙書籤小卡 -->
+          <div class="s12-books" id="s12-books">
+            <div class="s12-book bA" id="s12-bookA">
+              <div class="s12-rib"></div>
+              <div class="s12-lab">智能指数 · 最高档</div>
+              <div class="s12-big"><span class="num">65</span><span class="unit">分</span></div>
+              <div class="s12-bars">
+                <div class="bc"><span class="bcv">65</span><i class="bcbar" style="height:62px;background:#F26039"></i><b class="bcn">Opus 5.6</b></div>
+                <div class="bc"><span class="bcv">62</span><i class="bcbar" style="height:59px;background:#84A2A4"></i><b class="bcn">Fable 5.2</b></div>
+                <div class="bc"><span class="bcv">55</span><i class="bcbar" style="height:52px;background:#1C2333"></i><b class="bcn">Opus 5.5</b></div>
+              </div>
+            </div>
+            <div class="s12-book bB" id="s12-bookB">
+              <div class="s12-rib"></div>
+              <div class="s12-lab">使用成本 · 对比 Fable 5.2</div>
+              <div class="s12-big bigB"><span class="word">不到</span><span class="half">一半</span></div>
+              <div class="s12-half">
+                <div class="s12-hrow">
+                  <span class="s12-hlab">Fable 5.2</span>
+                  <div class="s12-htrack"><i class="s12-hfill hf1" id="s12-hf1"></i></div>
+                </div>
+                <div class="s12-hrow">
+                  <span class="s12-hlab" style="color:#D8431F;">Opus 5.6</span>
+                  <div class="s12-htrack"><i class="s12-hfill hf2" id="s12-hf2"></i><i class="s12-hline" id="s12-hline"></i><span class="s12-halftag" id="s12-htag">一半</span></div>
+                </div>
+                <div class="s12-hcap">相对长度示意，非绝对金额</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 來源行 -->
+          <div class="s12-src" id="s12-src"><i></i><span>来源：Simon Willison，12 月 21 日 23:59</span></div>
+
+          <!-- 互動主卡 -->
+          <div class="s12-main" id="s12-main">
+            <div class="s12-q" id="s12-q">你会先测 Opus 5.6，<br/>还是 Sonnet 5.6？</div>
+            <div class="s12-opt oL" id="s12-optL"><span class="s12-radio"></span><span class="nm">Opus 5.6</span><span class="sub">旗舰 · 65 分</span></div>
+            <div class="s12-opt oR" id="s12-optR"><span class="s12-radio"></span><span class="nm">Sonnet 5.6</span><span class="sub">轻量 · 59 分</span></div>
+            <div class="s12-vs" id="s12-vs">VS</div>
+            <div class="s12-lead lL"><i id="s12-lf1"></i></div>
+            <div class="s12-lead lR"><i id="s12-lf2"></i></div>
+          </div>
+
+          <!-- 留言氣泡 -->
+          <div class="s12-bubble" id="s12-bubble">
+            <i class="tail"></i>
+            <span class="s12-dots"><i></i><i></i><i></i></span>
+            <span class="txt">评论区聊聊</span>
+          </div>
+
+          <!-- 關注膠囊 -->
+          <div class="s12-follow" id="s12-follow">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M24 6 C16.5 6 12 12 12 20 V27 L8 34 H40 L36 27 V20 C36 12 31.5 6 24 6 Z" fill="none" stroke="#FFF9EA" stroke-width="4.5" stroke-linejoin="round"/>
+              <path d="M20 39 C21 42.5 27 42.5 28 39" fill="none" stroke="#FFF9EA" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="24" cy="5" r="3" fill="#FFF9EA"/>
+            </svg>
+            <span class="ftxt">关注 · 霖子 · 每日 AI 科技快报</span>
+          </div>
+        </div>
+      </div>
+
+      <script>
+(function (root) {
+  'use strict';
+  const ID = 'S12';
+  const SHOT = root.Kit.shot(ID), T0 = SHOT.start, DUR = SHOT.dur, FPS = root.Kit.fps();
+  const U = root.U, E = U.E, clamp = U.clamp, lerp = U.lerp;
+  // 關鍵時間：鏡內換景取 Motion Score 的 cue S12_switch（69.10），其他節點由拍點 / 該 cue 推得
+  const SW = root.Kit.cue('S12_switch') - T0;   // 3.36（69.10）
+  const B = (n) => root.Kit.beat(n) - T0;
+  const T_TITLE = B(167.50);   // 66.12 收尾標題逐塊落版
+  const T_BOOK  = B(169.35);   // 66.85 雙書籤小卡彈出
+  const T_CHART = B(171.13);   // 67.55 迷你柱狀圖／半條圖長出
+  const T_SRC   = B(172.77);   // 68.20 來源行淡入
+  const T_OPT   = SW + 0.70;   // 69.80 兩枚選項卡滑入
+  const T_VS    = SW + 0.80;   // 69.90 VS 徽標回彈
+  const T_LINE  = SW + 1.50;   // 70.60 兩卡下方細線亮起
+  const T_BUB   = SW + 2.10;   // 71.20 留言氣泡彈出
+  const T_HOP   = SW + 2.85;   // 71.95 氣泡輕跳 2 格
+  const T_BTN   = SW + 3.00;   // 72.10 關注膠囊彈入
+  const T_BR    = SW + 3.40;   // 72.50 按鈕柔和呼吸高亮一次
+  const T_HOLD  = SW + 4.00;   // 73.10 收尾停住
+
+  const backOut = (u, s = 1.70158) => 1 + (s + 1) * Math.pow(u - 1, 3) + s * Math.pow(u - 1, 2);
+
+  const stage = document.querySelector('[data-hf-authored-id="S12-root"]') || document.getElementById('S12-root') || document.querySelector('[data-composition-id="S12"]');
+  const world = stage.querySelector('#S12-cam');
+  const title = stage.querySelector('#s12-title');
+  const blocks = ['#s12-b0', '#s12-b1', '#s12-b2', '#s12-b3'].map((s) => stage.querySelector(s));
+  const tul = stage.querySelector('#s12-tul');
+  const booksWrap = stage.querySelector('#s12-books');
+  const bookA = stage.querySelector('#s12-bookA'), bookB = stage.querySelector('#s12-bookB');
+  const bcs = Array.from(stage.querySelectorAll('.bc')).map((bc) => ({ bar: bc.querySelector('.bcbar'), v: bc.querySelector('.bcv'), n: bc.querySelector('.bcn') }));
+  const hf1 = stage.querySelector('#s12-hf1'), hf2 = stage.querySelector('#s12-hf2');
+  const hline = stage.querySelector('#s12-hline'), htag = stage.querySelector('#s12-htag');
+  const src = stage.querySelector('#s12-src');
+  const main = stage.querySelector('#s12-main'), q = stage.querySelector('#s12-q');
+  const optL = stage.querySelector('#s12-optL'), optR = stage.querySelector('#s12-optR'), vs = stage.querySelector('#s12-vs');
+  const lf1 = stage.querySelector('#s12-lf1'), lf2 = stage.querySelector('#s12-lf2');
+  const bubble = stage.querySelector('#s12-bubble'), dots = Array.from(stage.querySelectorAll('.s12-dots i'));
+  const follow = stage.querySelector('#s12-follow');
+
+  function placeBook(el, u) {
+    const e = u > 0 ? backOut(u) : 0;
+    el.style.opacity = clamp(u * 4).toFixed(3);
+    el.style.transform = 'translateY(' + (28 * (1 - e)).toFixed(2) + 'px) scale(' + (0.62 + 0.38 * e).toFixed(4) + ')';
+  }
+
+  function update(lt) {
+    world.style.transform = root.Kit.cam(ID, lt);
+    const filmT = T0 + lt;
+
+    // —— 標題：66.12 起逐塊壓回 1.0；69.10 換景縮到頂部成為小報頭 ——
+    const swE = E['power2.inOut'](clamp((lt - SW) / 0.26));
+    title.style.transform = 'scale(' + lerp(1, 0.30, swE).toFixed(5) + ')';
+    blocks.forEach((el, i) => {
+      const u = clamp((lt - (T_TITLE + i * 0.05)) / 0.34);
+      const e = E['power3.out'](u);
+      el.style.opacity = clamp(u * 3.5).toFixed(3);
+      el.style.transform = 'translateY(' + (16 * (1 - e)).toFixed(2) + 'px) scale(' + (1.08 - 0.08 * e).toFixed(4) + ')';
+    });
+    tul.style.transform = 'scaleX(' + E['power2.out'](clamp((lt - (T_TITLE + 0.28)) / 0.30)).toFixed(4) + ')';
+
+    // —— 雙書籤小卡：66.85 彈出；換景時下沉淡出 ——
+    const exitP = clamp((lt - SW + 0.04) / 0.16);
+    booksWrap.style.opacity = (1 - exitP).toFixed(3);
+    booksWrap.style.transform = 'translateY(' + (60 * exitP * exitP).toFixed(2) + 'px)';
+    placeBook(bookA, clamp((lt - T_BOOK) / 0.34));
+    placeBook(bookB, clamp((lt - T_BOOK - 0.10) / 0.34));
+
+    // 卡 A 迷你柱狀圖
+    bcs.forEach((bc, i) => {
+      const u = clamp((lt - (T_CHART + i * 0.08)) / 0.30);
+      const e = E['power3.out'](u);
+      bc.bar.style.opacity = u > 0 ? '1' : '0';
+      bc.bar.style.transform = 'scaleY(' + e.toFixed(4) + ')';
+      bc.v.style.opacity = clamp(u * 3).toFixed(3);
+      bc.n.style.opacity = clamp(u * 3).toFixed(3);
+    });
+    // 卡 B 半條圖
+    hf1.style.transform = 'scaleX(' + E['power2.out'](clamp((lt - T_CHART) / 0.32)).toFixed(4) + ')';
+    hf2.style.transform = 'scaleX(' + E['power2.out'](clamp((lt - T_CHART - 0.14) / 0.32)).toFixed(4) + ')';
+    const hu = clamp((lt - T_CHART - 0.34) / 0.22);
+    hline.style.opacity = clamp(hu * 3).toFixed(3);
+    htag.style.opacity = clamp(hu * 3).toFixed(3);
+
+    // —— 來源行 68.20 淡入常駐 ——
+    const su = clamp((lt - T_SRC) / 0.28);
+    src.style.opacity = E['power2.out'](su).toFixed(3);
+    src.style.transform = 'translateY(' + (10 * (1 - su)).toFixed(2) + 'px)';
+
+    // —— 互動主卡 69.10 換景進場（等小報頭縮定位後才落卡）——
+    const mu = clamp((lt - (SW + 0.12)) / 0.30);
+    const me = E['power2.out'](mu);
+    main.style.opacity = clamp(mu * 3.5).toFixed(3);
+    main.style.transform = 'scale(' + (0.90 + 0.10 * me).toFixed(4) + ')';
+
+    // 問題文字砸入
+    const qu = clamp((lt - (SW + 0.20)) / 0.30);
+    const qe = qu > 0 ? backOut(qu) : 0;
+    q.style.opacity = clamp(qu * 4).toFixed(3);
+    q.style.transform = 'scale(' + (1.24 - 0.24 * qe).toFixed(4) + ')';
+
+    // 兩枚選項卡 69.80 自兩側滑入
+    const ou = clamp((lt - T_OPT) / 0.30);
+    const oe = ou > 0 ? backOut(ou) : 0;
+    optL.style.opacity = clamp(ou * 4).toFixed(3);
+    optL.style.transform = 'translateX(' + (-200 * (1 - oe)).toFixed(2) + 'px)';
+    optR.style.opacity = clamp(ou * 4).toFixed(3);
+    optR.style.transform = 'translateX(' + (200 * (1 - oe)).toFixed(2) + 'px)';
+
+    // VS 徽標回彈
+    const vu = clamp((lt - T_VS) / 0.26);
+    const ve = vu > 0 ? backOut(vu) : 0;
+    vs.style.opacity = clamp(vu * 4).toFixed(3);
+    vs.style.transform = 'rotate(' + (-14 * (1 - ve)).toFixed(2) + 'deg) scale(' + (0.2 + 0.8 * ve).toFixed(4) + ')';
+
+    // 70.60 兩卡下方細線亮起
+    const le = E['power2.out'](clamp((lt - T_LINE) / 0.38));
+    lf1.style.transform = 'scaleX(' + le.toFixed(4) + ')';
+    lf2.style.transform = 'scaleX(' + le.toFixed(4) + ')';
+
+    // —— 留言氣泡 71.20 彈出；71.95 輕跳 2 格 ——
+    const bu = clamp((lt - T_BUB) / 0.28);
+    const be = bu > 0 ? backOut(bu, 2.1) : 0;
+    let hop = 0;
+    const hp = (filmT - T_HOP) * FPS;
+    if (hp >= 0 && hp < 2) hop = hp < 1 ? -14 : -7;
+    bubble.style.opacity = clamp(bu * 4).toFixed(3);
+    bubble.style.transform = 'translateY(' + (18 * (1 - (bu > 0 ? backOut(bu) : 0)) + hop).toFixed(2) + 'px) scale(' + (0.35 + 0.65 * be).toFixed(4) + ')';
+    const dp = clamp((T_HOLD - lt) / 0.30);
+    dots.forEach((d, i) => {
+      const k = 0.5 + 0.5 * Math.sin(lt * 9.5 - i * 1.0);
+      d.style.opacity = (1 - dp * 0.42 * k).toFixed(3);
+    });
+
+    // —— 關注膠囊 72.10 彈入；72.50 柔和呼吸一次；73.10 起極輕微呼吸 ——
+    const fu = clamp((lt - T_BTN) / 0.32);
+    const fe = fu > 0 ? backOut(fu) : 0;
+    const brGlow = Math.sin(Math.PI * clamp((lt - T_BR) / 0.55));
+    follow.style.opacity = clamp(fu * 4).toFixed(3);
+    follow.style.transform = 'translate(-50%,' + (36 * (1 - fe)).toFixed(2) + 'px) scale(' + (0.92 + 0.08 * fe + 0.015 * brGlow).toFixed(4) + ')';
+    follow.style.boxShadow = '8px 9px 0 rgba(28,35,51,.20)' + (brGlow > 0.01 ? ', 0 0 0 ' + (10 * brGlow).toFixed(1) + 'px rgba(242,96,57,' + (0.30 * brGlow).toFixed(3) + ')' : '');
+    const bt = lt >= T_HOLD ? 1 + 0.015 * Math.sin((lt - T_HOLD) * 2 * Math.PI / 1.15) : 1;
+    const bt2 = lt >= T_HOLD ? 1 + 0.015 * Math.sin((lt - T_HOLD) * 2 * Math.PI / 1.15 + 0.9) : 1;
+    follow.style.filter = bt !== 1 ? 'brightness(' + bt.toFixed(4) + ')' : '';
+    bubble.style.filter = bt2 !== 1 ? 'brightness(' + bt2.toFixed(4) + ')' : '';
+  }
+
+  // —— 时间轴：一条线性 tween 把「镜头内时间」从 0 推到 DUR；setter 直接呼叫 update，seek 一定触发（update 是 t 的纯函数）——
+  const clock = { _t: 0 };
+  Object.defineProperty(clock, 't', { get() { return this._t; }, set(v) { this._t = v; update(v); } });
+  const TL = gsap.timeline({ paused: true });
+  TL.to(clock, { t: DUR, duration: DUR, ease: 'none' });
+  window.__timelines = window.__timelines || {};
+  window.__timelines['S12'] = TL;
+  update(0);
+})(window);
+
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>S9 · P2 爆点（50.13–54.98，hero）</title>
+    <!-- 子合成（sub-composition）：<head> 会被丢掉，style 与 script 一律写在 <template> 里。 -->
+  </head>
+  <body>
+    <template id="S9-template">
+      <style>
+        @font-face { font-family: 'NSC900'; src: url('assets/fonts/NotoSansSC-Black.ttf') format('truetype'); font-weight: 900; font-display: block; }
+        @font-face { font-family: 'NSC700'; src: url('assets/fonts/NotoSansSC-Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+        [data-composition-id="S9"] { position: absolute; inset: 0; overflow: hidden; }
+[data-composition-id="S9"] { background: var(--cream); color: var(--navy); }
+/* ============================================================
+       * S9 · P2 爆点：暖米黄 + 巨型 1/2 + 追平 Opus 5.5；51.66 印章反高潮
+       * ============================================================ */
+      .s9-aura { position: absolute; left: 110px; top: -150px; width: 1700px; height: 1470px;
+        background: radial-gradient(circle at 52% 51%, rgba(255, 189, 120, .42) 0%, rgba(255, 200, 130, .16) 38%, rgba(255, 212, 150, 0) 68%); z-index: 2; transform-origin: 52% 51%; }
+      .s9-burst { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 3; }
+      .s9-shock { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 50%; z-index: 4; pointer-events: none;
+        border: 14px solid rgba(242, 96, 57, .82);
+        box-shadow: 0 0 46px rgba(255, 150, 90, .78), inset 0 0 34px rgba(255, 186, 130, .62); opacity: 0; }
+      .s9-kicker { position: absolute; left: 514px; top: 96px; z-index: 25; display: flex; align-items: center; gap: 14px;
+        font-family: 'NSC700'; font-size: 27px; letter-spacing: .1em; color: rgba(28, 35, 51, .92); white-space: nowrap; }
+      .s9-kicker b { font-family: 'NSC900'; letter-spacing: .11em; }
+      .s9-kicker i { width: 13px; height: 13px; background: var(--orange); border-radius: 50%; display: inline-block; }
+      .s9-title { position: absolute; left: 114px; top: 140px; z-index: 25; font-family: 'NSC900'; font-size: 88px; line-height: 1.08;
+        letter-spacing: -.02em; white-space: nowrap; }
+      .s9-title .t-navy { color: var(--navy); }
+      .s9-title .t-teal { color: var(--teal-deep); }
+
+      .s9-warn { position: absolute; right: 44px; top: 34px; z-index: 60; height: 82px; padding: 0 28px 0 20px; display: flex; align-items: center; gap: 14px;
+        background: #FFF9EA; border: 4px solid var(--orange-deep); border-radius: 16px; color: var(--orange-deep);
+        font-family: 'NSC900'; font-size: 34px; letter-spacing: .01em; white-space: nowrap;
+        box-shadow: 7px 8px 0 rgba(28, 35, 51, .16); transform: rotate(.8deg); transform-origin: 80% 50%; }
+      .s9-warn svg { width: 42px; height: 42px; flex: none; }
+
+      .s9-photo { position: absolute; left: 86px; top: 310px; width: 342px; z-index: 34; transform: rotate(-1.6deg); }
+      .s9-photo .ev-frame { padding: 10px; }
+      .s9-photo img { width: 316px; height: 520px; object-fit: cover; object-position: 56% 48%; border-radius: 4px;
+        filter: saturate(.78) contrast(1.06) brightness(.90); }
+      .s9-photo .photo-tint { position: absolute; left: 16px; top: 16px; width: 316px; height: 520px; border-radius: 4px; pointer-events: none;
+        background: linear-gradient(160deg, rgba(24, 32, 54, .42) 0%, rgba(41, 77, 140, .20) 48%, rgba(61, 125, 115, .26) 100%); mix-blend-mode: multiply; }
+      .s9-photo-cap { margin-top: 10px; padding-left: 8px; font-family: 'NSC700'; font-size: 22px; color: rgba(28, 35, 51, .78); white-space: nowrap; }
+
+      .s9-chips { position: absolute; left: 486px; top: 250px; z-index: 30; display: flex; gap: 28px; align-items: center; }
+      .s9-chip { height: 66px; display: inline-flex; align-items: center; gap: 12px; padding: 0 28px; border-radius: 14px; white-space: nowrap;
+        font-family: 'NSC900'; font-size: 40px; letter-spacing: .01em; }
+      .s9-chip.c-orange { background: #FFF9EA; border: 4px solid var(--orange); color: var(--orange-deep); box-shadow: 6px 7px 0 rgba(28, 35, 51, .15); }
+      .s9-chip.c-orange i { width: 22px; height: 22px; border-radius: 50%; border: 5px solid var(--orange); border-top-color: transparent; transform: rotate(25deg); display: inline-block; }
+      .s9-chip.c-teal { background: var(--teal-deep); border: 4px solid var(--teal-deep); color: #FFF9EA; box-shadow: 6px 7px 0 rgba(28, 35, 51, .15); }
+      .s9-chip.c-teal b { display: inline-flex; width: 32px; height: 32px; border-radius: 50%; background: #FFF9EA; color: var(--teal-deep); align-items: center; justify-content: center; font-size: 26px; line-height: 1; }
+
+      .s9-hero { position: absolute; left: 478px; top: 326px; width: 912px; height: 560px; z-index: 22; transform-origin: 50% 50%; }
+      .s9-hero span { position: absolute; left: 50%; top: calc(50% - 30px); font-family: 'NSC900'; font-size: 560px; line-height: .74; white-space: nowrap;
+        transform: translate(-50%, -50%); letter-spacing: -.045em; }
+      .s9-hero .h-out { color: var(--navy); -webkit-text-stroke: 30px #1C2333; z-index: 1; }
+      .s9-hero .h-in { color: var(--orange); z-index: 2; text-shadow: 9px 10px 0 rgba(28, 35, 51, .15); }
+
+      .s9-stamp { position: absolute; right: 30px; top: 438px; z-index: 55; width: 446px; padding: 8px; border: 7px solid var(--orange-deep);
+        border-radius: 14px; transform: rotate(-6deg); transform-origin: 50% 50%; color: var(--orange-deep); background: rgba(255, 247, 231, .55);
+        box-shadow: 0 0 0 5px rgba(255, 247, 231, .55), 0 0 0 9px rgba(216, 67, 31, .16); opacity: 0; }
+      .s9-stamp .stamp-in { border: 3px solid var(--orange-deep); border-radius: 7px; padding: 14px 12px 16px; text-align: center;
+        font-family: 'NSC900'; font-size: 64px; line-height: 1.18; letter-spacing: .03em; }
+      .s9-stamp .stamp-in small { display: block; margin-top: 6px; font-family: 'NSC700'; font-size: 23px; letter-spacing: .22em; opacity: .9; }
+      .s9-stamp-line { position: absolute; left: 1456px; top: 689px; width: 420px; height: 8px; z-index: 56; border-radius: 5px;
+        background: linear-gradient(90deg, #F26039 0%, #FF8A5E 70%, #D8431F 100%); transform-origin: 0 50%; transform: rotate(-6deg) scaleX(0);
+        opacity: 0; box-shadow: 0 0 14px rgba(242, 96, 57, .55); }
+
+      .s9-shard { position: absolute; z-index: 54; background: var(--orange-deep); opacity: 0; border-radius: 2px; }
+      .s9-stamp-note { position: absolute; right: 58px; top: 754px; z-index: 56; font-family: 'NSC900'; font-size: 27px; color: var(--orange-deep);
+        letter-spacing: .04em; opacity: 0; white-space: nowrap; }
+      </style>
+
+      <div id="S9-root" data-composition-id="S9" data-width="1920" data-height="1080" data-duration="4.850">
+        <div class="cam" id="S9-cam">
+        <div class="bg-paper"></div>
+        <div class="s9-aura" id="s9-aura"></div>
+        <div class="s9-shock" id="s9-shock"></div>
+        <svg id="s9-burst" class="s9-burst" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+        <div id="s9-confetti" class="confetti-layer" aria-hidden="true"></div>
+
+        <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+
+        <div class="s9-kicker" data-layout-allow-overlap><i data-layout-allow-overlap></i><b data-layout-allow-overlap>FrontierFinance</b><span data-layout-allow-overlap>·</span><span data-layout-allow-overlap>真实投资者问题基准</span></div>
+        <div class="s9-title"><span class="t-navy" data-layout-allow-overlap>更轻量的 </span><span class="t-teal" data-layout-allow-overlap>Sonnet 5.6</span></div>
+
+        <div class="s9-warn" id="s9-warn">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4.5 L45 41 H3 Z" fill="none" stroke="#D8431F" stroke-width="4.5" stroke-linejoin="round"/><rect x="21.2" y="17" width="5.6" height="13.5" rx="2.2" fill="#D8431F"/><circle cx="24" cy="35.2" r="3.2" fill="#D8431F"/></svg>
+          <span>厂商说法，待独立验证</span>
+        </div>
+
+        <div class="s9-photo">
+          <div class="ev-frame"><img src="assets/img/16_scene_finance_terminal.jpg" alt="金融终端照片" /><div class="photo-tint"></div></div>
+        </div>
+
+        <div class="s9-chips">
+          <div class="s9-chip c-orange" data-layout-allow-overlap><i data-layout-allow-overlap></i><span data-layout-allow-overlap>耗时约一半</span></div>
+          <div class="s9-chip c-teal" data-layout-allow-overlap><b data-layout-allow-overlap>✓</b><span data-layout-allow-overlap>追平 Opus 5.5</span></div>
+        </div>
+
+        <div class="s9-hero" id="s9-hero"><span class="h-out" data-layout-allow-overlap>1/2</span><span class="h-in" data-layout-allow-overlap>1/2</span></div>
+
+        <div id="s9-shards"></div>
+        <div class="s9-stamp" id="s9-stamp">
+          <div class="stamp-in">厂商说法，<br/>待独立验证</div>
+        </div>
+        <div class="s9-stamp-line" id="s9-stamp-line"></div>
+        </div>
+      </div>
+
+      <script>
+(function (root) {
+  'use strict';
+  const ID = 'S9';
+  const SHOT = root.Kit.shot(ID), T0 = SHOT.start, FPS = root.Kit.fps();
+  const HIT = Math.max(0, root.Kit.cue('P2_hit') - T0);
+  const STAMP = root.Kit.cue('P2_stamp') - T0;            // 1.53 s（51.66）
+  const LAND = root.Kit.cue('P2_stamp_land') - T0;        // 1.71 s（51.84）
+  const LINE_T = 52.60 - T0;                              // 2.47 s：印章下沿细橙线扫过
+  const U = root.U;
+  const f3 = (v) => v.toFixed(3);
+  // 印章外沿 10 枚纸屑：[x, y, 旋转, 宽, 高]
+  const SHARD_POS = [
+    [1398, 452, -24, 18, 26], [1420, 562, 34, 14, 22], [1442, 654, -12, 20, 16],
+    [1518, 702, 28, 16, 24], [1632, 714, -32, 14, 20], [1750, 692, 18, 20, 14],
+    [1862, 612, -20, 16, 24], [1884, 512, 40, 14, 20], [1800, 402, -18, 20, 16], [1556, 404, 30, 14, 22]
+  ];
+  const stage = document.querySelector('[data-hf-authored-id="S9-root"]') || document.getElementById('S9-root') || document.querySelector('[data-composition-id="S9"]');
+  root.FX.rays(stage.querySelector('#s9-burst'), 934, 606, 5009, { n: 18, r0: 510, r1: 720, squash: 0.86, ring: 600 });
+  root.FX.confetti(stage.querySelector('#s9-confetti'), 20261223, [[80, 290, 440, 940], [470, 240, 1400, 900], [1410, 30, 1880, 760], [0, 900, 1920, 1080]], 48);
+
+  const shardLayer = stage.querySelector('#s9-shards');
+  if (shardLayer) root.FX.paperShards(shardLayer, SHARD_POS);
+  const shards = shardLayer ? Array.from(shardLayer.querySelectorAll('.s9-shard')).map((d, i) => {
+    const x = SHARD_POS[i][0], y = SHARD_POS[i][1];
+    let ux = x - 1667, uy = y - 548; const m = Math.hypot(ux, uy) || 1;
+    return { el: d, ux: ux / m, uy: uy / m };
+  }) : [];
+
+  // 纸屑：记录初始落定位置；爆点后 0.4 s 由中心沿放射线外散落定
+  const confs = Array.from(stage.querySelectorAll('.confetti')).map((el, i) => {
+    const x = parseFloat(el.style.left) || 0, y = parseFloat(el.style.top) || 0;
+    const mt = (el.style.transform || '').match(/rotate\(([-\d.]+)deg\)/);
+    const rot = mt ? parseFloat(mt[1]) : 0;
+    const ang = Math.atan2(y - 606, x - 934);
+    const dist = 64 + (i % 6) * 16;
+    return { el, dx: -Math.cos(ang) * dist, dy: -Math.sin(ang) * dist, rot, spin: (i % 2 ? 1 : -1) * (38 + (i % 5) * 16), op: parseFloat(el.style.opacity) || 0.7 };
+  });
+
+  const aura = stage.querySelector('#s9-aura');
+  const shock = stage.querySelector('#s9-shock');
+  const warn = stage.querySelector('#s9-warn');
+  const hero = stage.querySelector('#s9-hero');
+  const stamp = stage.querySelector('#s9-stamp');
+  const stampLine = stage.querySelector('#s9-stamp-line');
+  const world = stage.querySelector('#S9-cam');
+
+  function update(lt) {
+    // —— 相机（Motion Score）+ 落印瞬间 4 帧 2 px 纸张震颤（整幅画面）——
+    let tx = 0, ty = 0;
+    const q = lt - LAND;
+    if (q >= 0 && q < 4 / FPS) {
+      const k = Math.floor(q * FPS + 1e-6);
+      tx = (k % 2 === 0) ? -2 : 2;
+      ty = (k % 2 === 0) ? 1 : -1;
+    }
+    world.style.transform = 'translate(' + tx + 'px,' + ty + 'px) ' + root.Kit.cam(ID, lt);
+
+    // —— 爆点：暖橙光晕由中心向外展开（0.30 s）→ 之后极轻呼吸；环形冲击波外扩 0.42 s ——
+    const ua = U.clamp(lt / 0.30);
+    const ea = U.E['power3.out'](ua);
+    const breathe = 0.5 - 0.5 * Math.cos(Math.max(0, lt - 0.30) * Math.PI * 2 / 1.75);
+    if (aura) {
+      aura.style.transform = 'scale(' + f3(0.72 + 0.28 * ea + 0.02 * breathe) + ')';
+      aura.style.opacity = f3(U.clamp(0.2 + 0.8 * ea) * (0.88 + 0.12 * breathe));
+    }
+    if (shock) {
+      const us = U.clamp(lt / 0.42);
+      if (us >= 1) shock.style.opacity = '0';
+      else {
+        const rs = 470 + 1240 * (1 - Math.pow(1 - us, 2.2));
+        shock.style.opacity = f3(0.86 * Math.pow(1 - us, 1.35));
+        shock.style.left = (934 - rs).toFixed(1) + 'px';
+        shock.style.top = (606 - rs).toFixed(1) + 'px';
+        shock.style.width = (rs * 2).toFixed(1) + 'px';
+        shock.style.height = (rs * 2).toFixed(1) + 'px';
+      }
+    }
+
+    // —— 巨型 1/2：第一帧完整可见，1.045→1.0 落定回弹（0.22 s）——
+    if (hero) {
+      const uh = U.clamp(lt / 0.22);
+      hero.style.transform = 'scale(' + f3(1.045 - 0.045 * U.E['power3.out'](uh)) + ')';
+    }
+
+    // —— 纸屑：0.4 s 内沿放射线外散落定 ——
+    const uc = U.clamp(lt / 0.4);
+    const ec = 1 - Math.pow(1 - uc, 3);
+    const kc = 1 - ec;
+    for (let i = 0; i < confs.length; i++) {
+      const c = confs[i];
+      c.el.style.transform = 'translate(' + (c.dx * kc).toFixed(1) + 'px,' + (c.dy * kc).toFixed(1) + 'px) rotate(' + (c.rot + c.spin * kc).toFixed(1) + 'deg)';
+      c.el.style.opacity = f3(c.op * U.clamp(0.25 + uc * 3));
+    }
+
+    // —— 右上角「厂商说法」小角标：51.66 起拍那一帧放大消失，同一帧印章砸下 ——
+    if (warn) {
+      if (lt >= STAMP) { warn.style.opacity = '0'; warn.style.transform = 'rotate(.8deg) scale(1.4)'; }
+      else { warn.style.opacity = '1'; warn.style.transform = 'rotate(.8deg) scale(1)'; }
+    }
+
+    // —— 印章：51.66 从右上方 180 px 砸下（0.18 s，power4.in），51.84 落定 + 震颤 + 10 枚纸屑 ——
+    if (stamp) {
+      if (lt < STAMP) stamp.style.opacity = '0';
+      else {
+        const p = U.clamp((lt - STAMP) / 0.18);
+        const e = Math.pow(p, 4);
+        const sc = 1.24 - 0.24 * e;
+        const ox = 127 * (1 - e), oy = -127 * (1 - e);
+        const rot = -6 + 5 * (1 - e);
+        let jx = 0, jy = 0;
+        if (q >= 0 && q < 4 / FPS) { const k = Math.floor(q * FPS + 1e-6); jx = (k % 2 === 0) ? 1.5 : -1.5; jy = (k % 2 === 0) ? -1 : 1; }
+        stamp.style.opacity = '1';
+        stamp.style.transform = 'translate(' + (ox + jx).toFixed(2) + 'px,' + (oy + jy).toFixed(2) + 'px) rotate(' + rot.toFixed(2) + 'deg) scale(' + f3(sc) + ')';
+      }
+    }
+
+    // —— 落印瞬间印章外沿弹出 10 枚纸屑（0.22 s，power3.out）——
+    const on = lt >= LAND - 1e-4;
+    const qs = U.clamp((lt - LAND) / 0.22);
+    const es = U.E['power3.out'](qs);
+    for (let i = 0; i < shards.length; i++) {
+      const s = shards[i];
+      s.el.style.opacity = on ? '0.95' : '0';
+      s.el.style.transform = 'translate(' + (-s.ux * 38 * (1 - es)).toFixed(1) + 'px,' + (-s.uy * 38 * (1 - es)).toFixed(1) + 'px) ' + s.el.dataset.baseTransform;
+    }
+
+    // —— 52.60 印章下沿细橙线从左扫过 ——
+    if (stampLine) {
+      if (lt < LINE_T) { stampLine.style.opacity = '0'; stampLine.style.transform = 'rotate(-6deg) scaleX(0)'; }
+      else {
+        const ul = U.clamp((lt - LINE_T) / 0.32);
+        stampLine.style.opacity = '0.95';
+        stampLine.style.transform = 'rotate(-6deg) scaleX(' + f3(U.E['power2.out'](ul)) + ')';
+      }
+    }
+  }
+
+  // —— 时间轴：一条线性 tween 把「镜头内时间」从 0 推到 DUR；setter 直接呼叫 update，seek 一定触发（update 是 t 的纯函数）——
+  const DUR = SHOT.dur;
+  const clock = { _t: 0 };
+  Object.defineProperty(clock, 't', { get() { return this._t; }, set(v) { this._t = v; update(v); } });
+  const TL = gsap.timeline({ paused: true });
+  TL.to(clock, { t: DUR, duration: DUR, ease: 'none' });
+  window.__timelines = window.__timelines || {};
+  window.__timelines['S9'] = TL;
+  update(0);
+})(window);
+
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "mcpServers": {
+    "photocraft": {
+      "command": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\PhotoCraft\\photocraft-cli.exe",
+      "args": [
+        "mcp"
+      ]
+    },
+    "vectorcraft": {
+      "command": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\VectorCraft\\vectorcraft-cli.exe",
+      "args": [
+        "mcp"
+      ]
+    },
+    "effectcraft": {
+      "command": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\EffectCraft\\effectcraft-cli.exe",
+      "args": [
+        "mcp"
+      ]
+    },
+    "remotion": {
+      "command": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\ai-copywriter-agent\\.venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\zongkong\\mcp_servers\\remotion_mcp.py"
+      ],
+      "env": {
+        "PYTHONIOENCODING": "utf-8",
+        "REMOTION_TELEMETRY_DISABLED": "1"
+      }
+    },
+    "hyperframes": {
+      "command": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\ai-copywriter-agent\\.venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\zongkong\\mcp_servers\\hyperframes_mcp.py"
+      ],
+      "env": {
+        "PYTHONIOENCODING": "utf-8",
+        "HYPERFRAMES_NO_TELEMETRY": "1"
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "sfx": {
+    "pop.wav": {
+      "author": "BeezleFM", "license": "CC BY 4.0", "page": "https://freesound.org/people/BeezleFM/sounds/512135",
+      "cc_by": true
+    },
+    "chime.wav": {
+      "author": "BeezleFM", "license": "CC BY 3.0", "page": "https://freesound.org/people/BeezleFM/sounds/512136",
+      "cc_by": true
+    },
+    "whoosh.wav": {
+      "author": "_bepis", "license": "CC BY 4.0", "page": "https://freesound.org/people/_bepis/sounds/414422",
+      "cc_by": true
+    },
+    "whoosh_air.wav": {
+      "author": "alirabiei", "license": "CC BY 3.0", "page": "https://freesound.org/people/alirabiei/sounds/491854",
+      "cc_by": true
+    },
+    "impact.wav": {
+      "author": "MeijstroAudio", "license": "CC BY 4.0", "page": "https://freesound.org/people/MeijstroAudio/sounds/377303",
+      "cc_by": true
+    },
+    "riser.wav": {
+      "author": "soneproject", "license": "CC0 1.0", "page": "https://freesound.org/people/soneproject/sounds/334522",
+      "cc_by": false
+    },
+    "stamp.wav": {
+      "author": "eddies2000", "license": "CC0 1.0", "page": "https://freesound.org/people/eddies2000/sounds/448474",
+      "cc_by": false
+    }
+  },
+  "fonts": [
+    {"asset": "Noto Sans SC Black / Bold（标题、要点、字幕）", "source": "google/fonts ofl/notosanssc（含自行固化的 Black/Bold 静态实例）", "license": "SIL Open Font License 1.1（可商用，许可文本随 library/b8wu2/fonts 附带）"},
+    {"asset": "Source Han Sans SC Heavy（思源黑体特重标题备用）", "source": "adobe-fonts/source-han-sans", "license": "SIL Open Font License 1.1（可商用）"}
+  ],
+  "stock_photos": [
+    {"file": "scene_eu_berlaymont.jpg", "note": "欧盟委员会 Berlaymont 大楼照片（源自 b8wu2 工程 inputs，项目 brief v4 已由所有者确认无版权可直接发布）"},
+    {"file": "scene_data_center.jpg", "note": "机房服务器照片（源自 b8wu2 工程 inputs，项目 brief v4 已由所有者确认无版权可直接发布）"},
+    {"file": "scene_finance_terminal.jpg", "note": "金融终端照片（源自 b8wu2 工程 inputs，项目 brief v4 已由所有者确认无版权可直接发布）"}
+  ]
+}

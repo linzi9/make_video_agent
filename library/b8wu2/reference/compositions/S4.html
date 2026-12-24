@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>S4 · 深蓝索引舞台：AA 截图横移 → 空槽屏息（P1 起爆蓄力）</title>
+    <!-- 子合成（sub-composition）：<head> 会被丢掉，style 与 script 一律写在 <template> 里。 -->
+  </head>
+  <body>
+    <template id="S4-template">
+      <style>
+        @font-face { font-family: 'NSC900'; src: url('assets/fonts/NotoSansSC-Black.ttf') format('truetype'); font-weight: 900; font-display: block; }
+        @font-face { font-family: 'NSC700'; src: url('assets/fonts/NotoSansSC-Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+        [data-composition-id="S4"] { position: absolute; inset: 0; overflow: hidden; background: #141B2A; color: #FBF2D6; font-family: 'NSC900', sans-serif; }
+        [data-composition-id="S4"] .cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+
+        /* ---------- 背景：深蓝纸纹 + 细格 + 冷光 ---------- */
+        .s4-bg { position: absolute; inset: 0; z-index: 0; background: url('assets/paper_dark.png') center/cover no-repeat #141B2A; }
+        .s4-grid { position: absolute; inset: 0; z-index: 1;
+          background-image: linear-gradient(rgba(251,242,214,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(251,242,214,.05) 1px, transparent 1px);
+          background-size: 84px 84px; background-position: 16px 22px; }
+        .s4-aura { position: absolute; left: 300px; top: 20px; width: 1320px; height: 1040px; z-index: 1;
+          background: radial-gradient(ellipse at 50% 52%, rgba(64,104,180,.30) 0%, rgba(41,77,140,.13) 44%, rgba(41,77,140,0) 72%); }
+        .s4-c { position: absolute; width: 84px; height: 84px; border: 5px solid rgba(251,242,214,.26); z-index: 6; }
+        .s4-c.tl { left: 40px; top: 40px; border-right: 0; border-bottom: 0; }
+        .s4-c.tr { right: 40px; top: 40px; border-left: 0; border-bottom: 0; }
+        .s4-c.bl { left: 40px; bottom: 40px; border-right: 0; border-top: 0; }
+        .s4-c.br { right: 40px; bottom: 40px; border-left: 0; border-top: 0; }
+
+        /* ---------- Phase A：AA 截图白卡 ---------- */
+        .s4-a { position: absolute; inset: 0; z-index: 20; }
+        .s4-atitle { position: absolute; left: 84px; top: 112px; font-size: 74px; line-height: 1.12; white-space: nowrap; color: #FBF2D6; letter-spacing: -.01em; }
+        .s4-atitle .o { color: #FF7B52; }
+        .s4-atag { position: absolute; left: 86px; top: 224px; height: 56px; display: inline-flex; align-items: center; padding: 0 22px;
+          background: linear-gradient(180deg, #FF7A50, #F26039 58%, #E0502B); color: #FFF9EA; font-size: 32px; letter-spacing: .01em; border-radius: 10px;
+          box-shadow: 6px 7px 0 rgba(0,0,0,.40), inset 0 6px 0 rgba(255,255,255,.16); white-space: nowrap; }
+
+        .s4-strip { position: absolute; left: 62px; top: 312px; width: 1796px; z-index: 22; background: #FFFDF4; border: 4px solid #1C2333;
+          border-radius: 16px; padding: 14px 14px 12px; box-shadow: 15px 17px 0 rgba(0,0,0,.44); will-change: transform; }
+        .s4-shotbox { position: relative; width: 1760px; height: 490.3px; }
+        [data-composition-id="S4"] .s4-shotbox > img { display: block; width: 1760px; height: 490.3px; border-radius: 4px; }
+        .s4-hlsvg { position: absolute; left: 0; top: 0; width: 1760px; height: 490.3px; overflow: visible; }
+        .s4-htag { position: absolute; height: 38px; display: inline-flex; align-items: center; padding: 0 12px; font-size: 24px; border-radius: 8px; white-space: nowrap;
+          opacity: 0; transform-origin: 20% 100%; box-shadow: 3px 4px 0 rgba(0,0,0,.35); }
+        .s4-htag.o { background: #F26039; color: #FFF9EA; }
+        .s4-htag.c { background: #FBF2D6; color: #1C2333; border: 3px solid #F26039; }
+        .s4-h1tag { left: 31px; top: 2px; }
+        .s4-h3tag { left: 136px; top: 44px; }
+        .s4-scap { margin-top: 10px; padding: 0 4px; height: 40px; display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+        .s4-scap i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: #F26039; }
+        .s4-scap b { font-family: 'NSC900'; font-size: 26px; color: #1C2333; }
+        .s4-scap em { margin-left: auto; font-style: normal; font-family: 'NSC700'; font-size: 22px; color: rgba(28,35,51,.60); }
+
+        /* ---------- Phase B：空槽舞台 ---------- */
+        .s4-b { position: absolute; inset: 0; z-index: 30; }
+        .s4-baseline { position: absolute; left: 560px; top: 880px; width: 1290px; height: 5px; border-radius: 3px; background: rgba(251,242,214,.42); opacity: 0; }
+        .s4-guides { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+        .s4-guide { stroke: rgba(251,242,214,.24); stroke-width: 2.5; stroke-dasharray: 10 12; }
+        .s4-tick { position: absolute; left: 1272px; width: 90px; height: 44px; line-height: 44px; font-size: 36px; color: #FBF2D6; opacity: 0; text-align: left; text-shadow: 3px 4px 0 rgba(0,0,0,.35); }
+        .s4-t70 { top: 158px; } .s4-t60 { top: 258px; } .s4-t50 { top: 358px; }
+
+        .s4-slotsvg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; overflow: visible; }
+        .s4-fill { position: absolute; left: 646px; width: 588px; top: 880px; height: 0px; border-radius: 0 0 12px 12px; opacity: 0;
+          background: repeating-linear-gradient(135deg, rgba(242,96,57,.32) 0 14px, rgba(242,96,57,.14) 14px 28px);
+          box-shadow: inset 0 4px 0 rgba(255,180,130,.75); }
+
+        .s4-plaque { position: absolute; left: 940px; top: 146px; height: 66px; display: inline-flex; align-items: center; padding: 0 26px;
+          background: linear-gradient(180deg, #FF7A50, #F26039 58%, #E0502B); color: #FFF9EA; font-size: 38px; letter-spacing: .01em; border-radius: 13px;
+          border: 3px solid #FFD5C4; box-shadow: 7px 8px 0 rgba(0,0,0,.42), inset 0 8px 0 rgba(255,255,255,.16); white-space: nowrap;
+          transform-origin: 50% 50%; opacity: 0; }
+
+        .s4-beam { position: absolute; left: 640px; width: 600px; height: 6px; top: 877px; border-radius: 4px; opacity: 0; transform-origin: 50% 50%;
+          background: linear-gradient(90deg, #FF7B52 0%, #FFC79E 28%, #FFF1DC 50%, #FFC79E 72%, #FF7B52 100%);
+          box-shadow: 0 0 18px 4px rgba(242,96,57,.65), 0 0 48px 12px rgba(242,96,57,.30); }
+        .s4-knob { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #FFF3E2; border: 4px solid #F26039; opacity: 0;
+          box-shadow: 0 0 16px 4px rgba(242,96,57,.65); }
+        .s4-knL { left: 631px; } .s4-knR { left: 1231px; }
+
+        .s4-bars { position: absolute; inset: 0; }
+        .s4-bar { position: absolute; border-radius: 14px 14px 4px 4px; will-change: clip-path; }
+        .s4-bar .v { position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-family: 'NSC900'; font-size: 66px; line-height: 1; color: #FFF8E6;
+          text-shadow: 3px 4px 0 rgba(0,0,0,.30); display: block; transform-origin: 50% 40%; }
+        .s4-b62 { left: 1400px; top: 260px; width: 200px; height: 620px;
+          background: linear-gradient(180deg, #D99A7E 0%, #C48166 55%, #AC6D56 100%);
+          box-shadow: 10px 12px 0 rgba(0,0,0,.36), inset 0 16px 0 rgba(255,255,255,.16); }
+        .s4-b55 { left: 1680px; top: 330px; width: 180px; height: 550px;
+          background: linear-gradient(180deg, #9AB4BF 0%, #7E9BA7 55%, #688591 100%);
+          box-shadow: 10px 12px 0 rgba(0,0,0,.36), inset 0 16px 0 rgba(255,255,255,.16); }
+        .s4-name { position: absolute; top: 892px; text-align: center; font-family: 'NSC900'; font-size: 32px; color: #FBF2D6; opacity: 0; white-space: nowrap; text-shadow: 3px 4px 0 rgba(0,0,0,.35); }
+        .s4-n62 { left: 1400px; width: 200px; } .s4-n55 { left: 1680px; width: 180px; }
+
+        .s4-title { position: absolute; left: 94px; top: 120px; font-size: 120px; line-height: 1.0; letter-spacing: -.02em; color: #FBF2D6; white-space: nowrap;
+          text-shadow: 8px 10px 0 rgba(0,0,0,.36); transform-origin: 0% 100%; opacity: 0; }
+        .s4-ul { position: absolute; left: 98px; top: 246px; width: 512px; height: 12px; border-radius: 6px; background: #F26039; opacity: 0; transform-origin: 0% 50%;
+          box-shadow: 5px 6px 0 rgba(0,0,0,.32); }
+
+        .s4-hot { position: absolute; left: 940px; top: 227px; width: 600px; height: 6px; margin-left: -300px; border-radius: 4px; background: #FFFDF4; opacity: 0;
+          transform-origin: 50% 50%; box-shadow: 0 0 24px 8px rgba(255,247,228,.92), 0 0 70px 24px rgba(255,140,90,.62); }
+
+        .s4-focus { position: absolute; inset: 0; z-index: 70; pointer-events: none; opacity: 0; }
+      </style>
+
+      <div id="S4-root" data-composition-id="S4" data-width="1920" data-height="1080" data-duration="6.580" data-layout-allow-overlap>
+        <div class="cam" id="S4-cam">
+          <div class="s4-bg"></div>
+          <div class="s4-grid"></div>
+          <div class="s4-aura"></div>
+          <div class="s4-c tl"></div><div class="s4-c tr"></div><div class="s4-c bl"></div><div class="s4-c br"></div>
+
+          <!-- Phase A：第三方机构 AA 指数截图（整图） -->
+          <div class="s4-a" id="s4-a">
+            <div class="s4-atitle" id="s4-atitle">第三方机构 <span class="o">Artificial Analysis</span></div>
+            <div class="s4-atag" id="s4-atag">Intelligence Index v5.1</div>
+            <div class="s4-strip" id="s4-strip" data-layout-allow-overlap>
+              <div class="s4-shotbox">
+                <img src="assets/img/10_aa_intelligence_index_section.png" alt="">
+                <svg class="s4-hlsvg" viewBox="0 0 2376 662" preserveAspectRatio="none">
+                  <rect id="s4-hf1" x="42" y="116" width="65" height="322" rx="14" fill="rgba(242,96,57,.12)" opacity="0"/>
+                  <rect id="s4-hl1" x="42" y="116" width="65" height="322" rx="14" fill="none" stroke="#F26039" stroke-width="9" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+                  <rect id="s4-hf3" x="184" y="132" width="65" height="306" rx="14" fill="rgba(242,96,57,.12)" opacity="0"/>
+                  <rect id="s4-hl3" x="184" y="132" width="65" height="306" rx="14" fill="none" stroke="#F26039" stroke-width="9" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+                </svg>
+                <div class="s4-htag o s4-h1tag" id="s4-h1tag">Claude Opus 5.6 · 65</div>
+                <div class="s4-htag c s4-h3tag" id="s4-h3tag">Claude Fable 5.2 · 62</div>
+              </div>
+              <div class="s4-scap">
+                <i></i><b>Artificial Analysis 智能指数截图</b>
+                <em>整图等比缩放 · 图内文字未改动</em>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phase B：空槽舞台（屏息蓄力，交给 S5 起爆） -->
+          <div class="s4-b" id="s4-b">
+            <div class="s4-baseline" id="s4-baseline"></div>
+
+            <svg class="s4-guides" viewBox="0 0 1920 1080" width="1920" height="1080">
+              <line class="s4-guide" id="s4-g70" x1="560" y1="180" x2="1860" y2="180" opacity="0"/>
+              <line class="s4-guide" id="s4-g60" x1="560" y1="280" x2="1860" y2="280" opacity="0"/>
+              <line class="s4-guide" id="s4-g50" x1="560" y1="380" x2="1860" y2="380" opacity="0"/>
+              <line id="s4-g65" x1="1244" y1="230" x2="1262" y2="230" stroke="#FBF2D6" stroke-width="5" stroke-linecap="round" opacity="0"/>
+            </svg>
+            <div class="s4-tick s4-t70" id="s4-tk70">70</div>
+            <div class="s4-tick s4-t60" id="s4-tk60">60</div>
+            <div class="s4-tick s4-t50" id="s4-tk50">50</div>
+
+            <svg class="s4-slotsvg" viewBox="0 0 1920 1080" width="1920" height="1080">
+              <g id="s4-slotg" opacity="0">
+                <rect id="s4-slotfill" x="640" y="880" width="600" height="0" rx="16" fill="rgba(242,96,57,.07)"/>
+                <rect id="s4-slotglow" x="640" y="880" width="600" height="0" rx="16" fill="none" stroke="#FF9A6E" stroke-width="16" stroke-opacity="0.1"/>
+                <rect id="s4-slotrect" x="640" y="880" width="600" height="0" rx="16" fill="none" stroke="#F26039" stroke-width="5" stroke-dasharray="24 16" stroke-dashoffset="0" stroke-linecap="round"/>
+              </g>
+            </svg>
+
+            <div class="s4-fill" id="s4-fill"></div>
+            <div class="s4-plaque" id="s4-plaque" data-layout-allow-overlap>Opus 5.6 最高档</div>
+
+            <div class="s4-bars" id="s4-bars">
+              <div class="s4-bar s4-b62" id="s4-b62"><span class="v" id="s4-v62">62</span></div>
+              <div class="s4-bar s4-b55" id="s4-b55"><span class="v" id="s4-v55">55</span></div>
+              <div class="s4-name s4-n62" id="s4-n62">Fable 5.2</div>
+              <div class="s4-name s4-n55" id="s4-n55">Opus 5.5</div>
+            </div>
+
+            <div class="s4-beam" id="s4-beam"></div>
+            <div class="s4-knob s4-knL" id="s4-knL"></div>
+            <div class="s4-knob s4-knR" id="s4-knR"></div>
+
+            <div class="s4-title" id="s4-title" data-layout-allow-overlap>Opus 5.6</div>
+            <div class="s4-ul" id="s4-ul"></div>
+            <div class="s4-hot" id="s4-hot"></div>
+          </div>
+
+          <div class="s4-focus" id="s4-focus"></div>
+        </div>
+      </div>
+
+      <script>
+(function (root) {
+  'use strict';
+  const ID = 'S4';
+  const SHOT = root.Kit.shot(ID), T0 = SHOT.start, DUR = SHOT.dur;
+  const U = root.U, clamp = U.clamp;
+  const B = (n) => root.Kit.beat(n) - T0;        // 全片拍点 -> 镜内秒
+  const HOLD = root.Kit.cue('P1_hold_start') - T0; // 18.90 → 屏息开始
+  const HIT = root.Kit.cue('P1_hit') - T0;         // 20.92 → P1 爆发（本镜结束）
+  const world = document.getElementById('S4-cam');
+  const $ = (id) => document.getElementById(id);
+  const op = (v) => Math.max(0, Math.min(1, v)).toFixed(3);
+  const backOut = (p, s) => { s = (s == null ? 1.70158 : s); return p <= 0 ? 0 : 1 + (s + 1) * Math.pow(p - 1, 3) + s * Math.pow(p - 1, 2); };
+
+  // 事件时间（拍点换算；18.90 与 20.92 取 Score.cue）
+  const T = {
+    h1: B(37.24), h3: B(38.36), out0: B(39.39), out1: B(40.28),
+    in0: B(40.79), in1: B(42.00),
+    b62: B(42.86), b55: B(44.21),
+    beam0: B(45.09), title: B(45.96),
+    r1a: B(46.36), r1b: B(46.92), r2b: B(47.42),
+    focusEnd: B(49.53), freeze: B(51.83), hot: B(52.74), hotEnd: B(52.95)
+  };
+
+  const E = {
+    a: $('s4-a'), atitle: $('s4-atitle'), atag: $('s4-atag'), strip: $('s4-strip'),
+    hl1: $('s4-hl1'), hf1: $('s4-hf1'), hl3: $('s4-hl3'), hf3: $('s4-hf3'), h1tag: $('s4-h1tag'), h3tag: $('s4-h3tag'),
+    b: $('s4-b'), baseline: $('s4-baseline'), slotg: $('s4-slotg'), slotfill: $('s4-slotfill'), slotglow: $('s4-slotglow'), slotrect: $('s4-slotrect'),
+    fill: $('s4-fill'), plaque: $('s4-plaque'), bars: $('s4-bars'),
+    b62: $('s4-b62'), b55: $('s4-b55'), v62: $('s4-v62'), v55: $('s4-v55'), n62: $('s4-n62'), n55: $('s4-n55'),
+    beam: $('s4-beam'), knL: $('s4-knL'), knR: $('s4-knR'),
+    title: $('s4-title'), ul: $('s4-ul'), hot: $('s4-hot'), focus: $('s4-focus'),
+    tks: [$('s4-tk70'), $('s4-tk60'), $('s4-tk50')],
+    gls: [$('s4-g70'), $('s4-g60'), $('s4-g50')],
+    g65: $('s4-g65')
+  };
+
+  function scoreAt(t) {
+    let sc = 0;
+    if (t >= T.r1a) sc = 50 * U.E['power2.out'](clamp((t - T.r1a) / (T.r1b - T.r1a)));
+    if (t >= T.r1b) sc = 50 + 10 * U.smooth(clamp((t - T.r1b - 0.03) / (T.r2b - T.r1b - 0.06)));
+    if (t >= T.r2b) sc = 60 + 3.6 * U.E['power2.out'](clamp((t - T.r2b - 0.02) / (HOLD - T.r2b - 0.04)));
+    if (t >= HOLD) sc = 63.6 + 1.4 * U.E['sine.out'](clamp((t - HOLD) / (T.freeze - HOLD)));
+    return sc;
+  }
+  const pulseAt = (lt, t0, dur) => { const x = lt - t0; return (x >= 0 && x < dur) ? Math.sin(Math.PI * x / dur) : 0; };
+
+  function update(lt) {
+    world.style.transform = root.Kit.cam(ID, lt);
+
+    // ================= Phase A：AA 截图白卡横移 =================
+    const aVis = lt < T.in0 - 0.02;
+    E.a.style.visibility = aVis ? 'visible' : 'hidden';
+    if (aVis) {
+      const pin = U.E['power3.out'](clamp((lt - 0.01) / 0.95));
+      const pout = U.E['power2.in'](clamp((lt - T.out0) / 0.35));
+      const sx = 1400 * (1 - pin) + 2100 * pout;
+      E.strip.style.transform = 'translate(' + sx.toFixed(1) + 'px,0px) rotate(-0.5deg)';
+
+      const xt = -90 * (1 - U.E['power3.out'](clamp(lt / 0.22)));
+      const pxo = clamp((lt - T.out0) / 0.25);
+      const eo = U.E['power2.in'](pxo);
+      const aop = op(1 - clamp(pxo * 1.15));
+      E.atitle.style.transform = 'translate(' + (xt - 460 * eo).toFixed(1) + 'px,0px)';
+      E.atag.style.transform = 'translate(' + (xt - 520 * eo).toFixed(1) + 'px,0px) rotate(-1.2deg)';
+      E.atitle.style.opacity = aop;
+      E.atag.style.opacity = aop;
+
+      const e1 = U.E['power2.out'](clamp((lt - T.h1) / 0.34));
+      E.hl1.style.strokeDashoffset = (100 * (1 - e1)).toFixed(2);
+      E.hf1.setAttribute('opacity', op(clamp((lt - T.h1) / 0.12) * 0.9));
+      const e3 = U.E['power2.out'](clamp((lt - T.h3) / 0.34));
+      E.hl3.style.strokeDashoffset = (100 * (1 - e3)).toFixed(2);
+      E.hf3.setAttribute('opacity', op(clamp((lt - T.h3) / 0.12) * 0.9));
+
+      const t1 = clamp((lt - T.h1) / 0.20), t3 = clamp((lt - T.h3) / 0.20);
+      E.h1tag.style.opacity = op(clamp(t1 * 4));
+      E.h1tag.style.transform = 'scale(' + (0.55 + 0.45 * backOut(t1, 2.0)).toFixed(3) + ')';
+      E.h3tag.style.opacity = op(clamp(t3 * 4));
+      E.h3tag.style.transform = 'scale(' + (0.55 + 0.45 * backOut(t3, 2.0)).toFixed(3) + ')';
+    }
+
+    // ================= Phase B：空槽舞台 =================
+    const bVis = lt >= T.in0 - 0.005;
+    E.b.style.visibility = bVis ? 'visible' : 'hidden';
+    if (bVis) {
+      // 1) 空槽从基线长出
+      const pSlot = clamp((lt - T.in0) / (T.in1 - T.in0));
+      const eSlot = U.E['power3.out'](pSlot);
+      const sh = 700 * eSlot, sy = 880 - sh;
+      [E.slotfill, E.slotglow, E.slotrect].forEach(function (r) {
+        r.setAttribute('y', sy.toFixed(1));
+        r.setAttribute('height', sh.toFixed(1));
+      });
+      E.slotg.setAttribute('opacity', pSlot > 0 ? '1' : '0');
+      const dashT = Math.min(lt, T.freeze);
+      E.slotrect.setAttribute('stroke-dashoffset', (-dashT * 9).toFixed(1));
+      const pl = Math.min(1, pulseAt(lt, T.r1b, 0.24) + pulseAt(lt, T.r2b, 0.24) + pulseAt(lt, HOLD, 0.24));
+      E.slotrect.setAttribute('stroke-opacity', (0.88 + 0.12 * pl).toFixed(3));
+      E.slotglow.setAttribute('stroke-opacity', (0.10 + 0.38 * pl).toFixed(3));
+
+      const pPl = clamp((lt - T.in0 - 0.34) / 0.24);
+      E.plaque.style.opacity = op(pPl > 0 ? clamp(pPl * 5) : 0);
+      E.plaque.style.transform = 'translateX(-50%) scale(' + (0.35 + 0.65 * backOut(pPl, 2.2)).toFixed(3) + ')';
+
+      E.baseline.style.opacity = op(clamp((lt - T.in0 - 0.08) / 0.30) * 0.92);
+
+      // 2) 右侧对照柱（真实比例，10px = 1 分，基线 y=880）
+      const p62 = clamp((lt - T.b62) / 0.34), p55 = clamp((lt - T.b55) / 0.34);
+      const e62 = U.E['power3.out'](p62), e55 = U.E['power3.out'](p55);
+      E.b62.style.clipPath = 'inset(' + ((1 - e62) * 100).toFixed(2) + '% 0 0 0 round 14px 14px 4px 4px)';
+      E.b55.style.clipPath = 'inset(' + ((1 - e55) * 100).toFixed(2) + '% 0 0 0 round 14px 14px 4px 4px)';
+
+      const l62 = clamp((lt - T.b62 - 0.26) / 0.20), l55 = clamp((lt - T.b55 - 0.26) / 0.20);
+      E.v62.style.transform = 'scale(' + (0.7 + 0.3 * backOut(l62, 2.2)).toFixed(3) + ')';
+      E.v55.style.transform = 'scale(' + (0.7 + 0.3 * backOut(l55, 2.2)).toFixed(3) + ')';
+      E.b62.style.filter = 'brightness(' + (0.70 + 0.30 * backOut(l62, 3.2)).toFixed(3) + ')';
+      E.b55.style.filter = 'brightness(' + (0.70 + 0.30 * backOut(l55, 3.2)).toFixed(3) + ')';
+
+      const n62 = clamp((lt - T.b62 - 0.28) / 0.20), n55 = clamp((lt - T.b55 - 0.28) / 0.20);
+      E.n62.style.opacity = op(clamp(n62 * 3));
+      E.n62.style.transform = 'translateY(' + (18 * (1 - backOut(n62, 1.6))).toFixed(1) + 'px)';
+      E.n55.style.opacity = op(clamp(n55 * 3));
+      E.n55.style.transform = 'translateY(' + (18 * (1 - backOut(n55, 1.6))).toFixed(1) + 'px)';
+
+      // 对照柱逐步压暗：18.30→0.55；18.90→0.32；19.55→0.20
+      let dimv = 1;
+      if (lt > T.r1a) dimv = 1 - 0.45 * U.E['power2.out'](clamp((lt - T.r1a) / 0.26));
+      if (lt > HOLD) dimv = 0.55 - 0.23 * clamp((lt - HOLD) / (T.focusEnd - HOLD));
+      if (lt > T.focusEnd) dimv = 0.32 - 0.12 * U.smooth(clamp((lt - T.focusEnd) / (T.freeze - T.focusEnd)));
+      E.bars.style.opacity = op(dimv);
+
+      // 3) 测量光束 + 槽内填充
+      const sc = scoreAt(lt);
+      const by = 880 - 10 * sc;
+      const pBeam = clamp((lt - T.beam0) / 0.22);
+      const eBeam = U.E['power3.out'](pBeam);
+      const hp = clamp((lt - T.hot) / (T.hotEnd - T.hot));
+      E.beam.style.top = (by - 3).toFixed(1) + 'px';
+      E.beam.style.opacity = op(pBeam > 0 ? clamp(pBeam * 4) : 0);
+      E.beam.style.transform = 'scaleX(' + (0.25 + 0.75 * eBeam).toFixed(4) + ')';
+      E.beam.style.filter = 'brightness(' + (1 + 1.1 * hp).toFixed(3) + ')';
+      E.beam.style.boxShadow = hp > 0
+        ? '0 0 22px 6px rgba(255,220,180,.8), 0 0 70px 20px rgba(242,96,57,.55)'
+        : '0 0 18px 4px rgba(242,96,57,.65), 0 0 48px 12px rgba(242,96,57,.30)';
+
+      const knop = op(pBeam > 0 ? clamp(pBeam * 4) : 0);
+      const knsc = 1 + 0.55 * pl;
+      E.knL.style.top = (by - 9).toFixed(1) + 'px';
+      E.knR.style.top = (by - 9).toFixed(1) + 'px';
+      E.knL.style.opacity = knop; E.knR.style.opacity = knop;
+      E.knL.style.transform = 'scale(' + knsc.toFixed(3) + ')';
+      E.knR.style.transform = 'scale(' + knsc.toFixed(3) + ')';
+
+      const fh = Math.max(0, 10 * sc - 4);
+      E.fill.style.top = (880 - fh).toFixed(1) + 'px';
+      E.fill.style.height = fh.toFixed(1) + 'px';
+      E.fill.style.opacity = op(pBeam > 0 ? clamp(pBeam * 2.5) * 0.95 : 0);
+
+      // 4) 标尺刻度 50 / 60 / 70（+ 无数字的 65 刻度线）
+      const tickDelays = [0, 0.06, 0.12];
+      for (let i = 0; i < 3; i++) {
+        const tp = clamp((lt - T.title - tickDelays[i]) / 0.16);
+        const et = U.E['power2.out'](tp);
+        E.tks[i].style.opacity = op(et * 0.95);
+        E.gls[i].setAttribute('opacity', (et * 0.92).toFixed(3));
+      }
+      const e65 = U.E['power2.out'](clamp((lt - T.title - 0.16) / 0.16));
+      E.g65.setAttribute('opacity', (e65 * 0.95).toFixed(3));
+
+      // 5) 左上标题「Opus 5.6」重砸落版（18.14）
+      const pT = clamp((lt - T.title) / 0.20);
+      const qT = clamp((lt - T.title - 0.20) / 0.12);
+      const syT = pT >= 1 ? (1 - 0.07 * (1 - backOut(qT, 1.8))) : 1;
+      const sxT = 1 + (1 - syT) * 0.5;
+      E.title.style.opacity = op(clamp(pT * 5));
+      E.title.style.transform = 'translateY(' + (-230 * (1 - pT * pT * pT)).toFixed(1) + 'px) scale(' + sxT.toFixed(3) + ',' + syT.toFixed(3) + ')';
+
+      const pU = clamp((lt - T.title - 0.17) / 0.18);
+      E.ul.style.opacity = op(pU > 0 ? 1 : 0);
+      E.ul.style.transform = 'scaleX(' + U.E['power3.out'](pU).toFixed(3) + ')';
+
+      // 6) 聚焦罩：18.90 起 100% → 70%（19.55）→ 继续压暗（20.46）
+      let fop = 0, R = 1700;
+      if (lt >= HOLD) {
+        fop = clamp((lt - HOLD) / 0.10);
+        R = 1700 - 510 * U.E['power2.inOut'](clamp((lt - HOLD) / (T.focusEnd - HOLD)));
+        if (lt > T.focusEnd) R = 1190 - 190 * U.smooth(clamp((lt - T.focusEnd) / (T.freeze - T.focusEnd)));
+        E.focus.style.background = 'radial-gradient(ellipse ' + R.toFixed(0) + 'px ' + (R * 0.86).toFixed(0) + 'px at 940px 520px, rgba(8,11,20,0) 0%, rgba(8,11,20,0) 47%, rgba(8,11,20,.52) 72%, rgba(8,11,20,.93) 100%)';
+      } else {
+        E.focus.style.background = 'none';
+      }
+      E.focus.style.opacity = op(fop);
+
+      // 7) 20.82–20.90 槽内纸白高光收成一条亮线（P1 起爆引信）
+      E.hot.style.opacity = op(hp);
+      E.hot.style.transform = 'scaleX(' + (0.12 + 0.88 * U.E['power3.out'](hp)).toFixed(3) + ')';
+    } else {
+      E.focus.style.background = 'none';
+      E.focus.style.opacity = '0';
+    }
+  }
+
+  const clock = { _t: 0 };
+  Object.defineProperty(clock, 't', { get() { return this._t; }, set(v) { this._t = v; update(v); } });
+  const TL = gsap.timeline({ paused: true });
+  TL.to(clock, { t: DUR, duration: DUR, ease: 'none' });
+  window.__timelines = window.__timelines || {};
+  window.__timelines[ID] = TL;
+  update(0);
+})(window);
+      </script>
+    </template>
+  </body>
+</html>

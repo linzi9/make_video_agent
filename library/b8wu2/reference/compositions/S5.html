@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>S5 · P1 爆点（20.92–26.46，hero）</title>
+    <!-- 子合成（sub-composition）：<head> 会被丢掉，style 与 script 一律写在 <template> 里。 -->
+  </head>
+  <body>
+    <template id="S5-template">
+      <style>
+        @font-face { font-family: 'NSC900'; src: url('assets/fonts/NotoSansSC-Black.ttf') format('truetype'); font-weight: 900; font-display: block; }
+        @font-face { font-family: 'NSC700'; src: url('assets/fonts/NotoSansSC-Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+        [data-composition-id="S5"] { position: absolute; inset: 0; overflow: hidden; }
+[data-composition-id="S5"] { background: var(--cream); color: var(--navy); }
+/* ============================================================
+       * S5 · P1 爆点：暖米黄 + 橙红巨柱 + 巨型 65
+       * ============================================================ */
+      .s5-aura { position: absolute; left: -260px; top: -220px; width: 1650px; height: 1500px;
+        background: radial-gradient(circle at 52% 52%, rgba(255, 190, 120, .38) 0%, rgba(255, 198, 126, .18) 34%, rgba(255, 210, 150, 0) 66%); z-index: 2; }
+      .s5-burst { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 3; transform-origin: 545px 600px; }
+      /* 爆点冲击环：从巨柱身后向外扩散（只做余威，不遮挡 65） */
+      .s5-shock { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 50%; z-index: 4; pointer-events: none;
+        border: 10px solid rgba(242, 96, 57, .80);
+        box-shadow: 0 0 30px rgba(255, 150, 90, .60), inset 0 0 22px rgba(255, 186, 130, .48); opacity: 0; }
+      .confetti-layer { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+      .confetti { position: absolute; border-radius: 2px; }
+
+      .s5-kicker { position: absolute; left: 512px; top: 57px; z-index: 25; display: flex; align-items: center; gap: 14px;
+        font-family: 'NSC700'; font-size: 27px; letter-spacing: .09em; color: rgba(28, 35, 51, .92); white-space: nowrap; }
+      .s5-kicker b { font-family: 'NSC900'; letter-spacing: .1em; }
+      .s5-kicker i { width: 13px; height: 13px; background: var(--orange); border-radius: 50%; display: inline-block; }
+
+      .s5-title { position: absolute; left: 116px; top: 126px; z-index: 25; display: flex; align-items: baseline; gap: 26px;
+        font-family: 'NSC900'; font-size: 108px; line-height: 1.06; letter-spacing: -.018em; white-space: nowrap; }
+      .s5-title .t-navy { color: var(--navy); }
+      .s5-title .t-orange { color: var(--orange); position: relative; padding: 0 8px; }
+      .s5-title .t-orange::after { content: ''; position: absolute; left: 4px; right: 4px; bottom: 5px; height: 13px; background: var(--orange);
+        opacity: .28; z-index: -1; border-radius: 3px; }
+
+      /* 舞台层：65 巨柱 + 62/55 对照柱 + 网格/刻度/括线/徽标。23.78 整层左移 170px 并放大 1.03 */
+      .s5-stage { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 10; transform-origin: 960px 540px; }
+      .s5-grid { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 1; }
+      .tick { position: absolute; width: 56px; text-align: right; font-family: 'NSC700'; font-size: 28px; color: rgba(28, 35, 51, .60); z-index: 2; }
+
+      .s5-pillar { position: absolute; left: 165px; top: 264px; width: 760px; height: 636px; z-index: 6; border-radius: 18px 18px 4px 4px;
+        background: linear-gradient(168deg, #FF7E54 0%, #F26039 42%, #E44F29 76%, #CE401E 100%);
+        box-shadow: 14px 17px 0 rgba(28, 35, 51, .19), inset 0 -26px 0 rgba(130, 32, 0, .17), inset 12px 0 0 rgba(255, 255, 255, .18);
+        overflow: hidden; transform-origin: 50% 100%; }
+      .s5-pillar::before { content: ''; position: absolute; inset: 0;
+        background: repeating-linear-gradient(118deg, rgba(255, 255, 255, .06) 0 9px, rgba(255, 255, 255, 0) 9px 28px); }
+      .s5-pillar::after { content: ''; position: absolute; left: 22px; top: 24px; width: 12px; height: 560px; border-radius: 8px;
+        background: linear-gradient(180deg, rgba(255, 244, 220, .46), rgba(255, 244, 220, .06)); }
+
+      .s5-giant { position: absolute; inset: 0; transform-origin: 50% 50%; }
+      .s5-giant span { position: absolute; left: 50%; top: calc(50% - 41px); font-family: 'NSC900'; font-size: 770px; line-height: .74; white-space: nowrap;
+        transform: translate(-50%, -50%) scaleX(.74); transform-origin: 50% 50%; letter-spacing: -.035em; }
+      .s5-giant .g-out { color: var(--navy); -webkit-text-stroke: 32px #1C2333; z-index: 1; }
+      .s5-giant .g-in { color: #FFF8E6; z-index: 2; text-shadow: 9px 11px 0 rgba(28, 35, 51, .26); }
+
+      .s5-bar { position: absolute; z-index: 4; border-radius: 12px 12px 3px 3px; overflow: hidden; transform-origin: 50% 100%;
+        box-shadow: 9px 12px 0 rgba(28, 35, 51, .16), inset 0 16px 0 rgba(255, 255, 255, .15); }
+      .s5-bar::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(112deg, rgba(255, 255, 255, .055) 0 8px, rgba(255, 255, 255, 0) 8px 25px); }
+      .s5-bar .bar-val { position: absolute; left: 0; right: 0; top: 16px; text-align: center; font-family: 'NSC900'; font-size: 68px;
+        line-height: 1; color: #FFF8E6; letter-spacing: -.01em; z-index: 2; text-shadow: 3px 4px 0 rgba(28, 35, 51, .25); transform-origin: 50% 50%; display: block; }
+      .s5-bar62 { left: 1010px; top: 310px; width: 185px; height: 590px; background: linear-gradient(180deg, #D8997C 0%, #C58064 100%); }
+      .s5-bar55 { left: 1270px; top: 377px; width: 170px; height: 523px; background: linear-gradient(180deg, #8FA9B4 0%, #6F8B97 100%); }
+
+      .s5-axis-base { position: absolute; left: 158px; top: 896px; width: 1300px; height: 5px; background: rgba(28, 35, 51, .82); z-index: 3; border-radius: 2px; }
+
+      .s5-name { position: absolute; top: 909px; text-align: center; font-family: 'NSC700'; font-size: 30px; color: var(--navy); z-index: 7; white-space: nowrap; }
+      .s5-name.n1 { left: 165px; width: 760px; }
+      .s5-name.n1 b { color: var(--orange-deep); font-family: 'NSC900'; }
+      .s5-name.n2 { left: 1010px; width: 185px; }
+      .s5-name.n3 { left: 1270px; width: 170px; }
+
+      /* 量测括线（+3 / +10） */
+      .s5-measure { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 9; pointer-events: none; overflow: visible; }
+      .s5-measure .meas-ext { opacity: 0; }
+      .s5-measure .meas-dot { opacity: 0; }
+      .s5-measure .meas-br { stroke-dasharray: 1; stroke-dashoffset: 1; }
+
+      /* 点亮描边 */
+      .s5-ring { position: absolute; z-index: 8; border: 9px solid var(--orange); border-radius: 20px 20px 6px 6px; opacity: 0; pointer-events: none;
+        box-shadow: 0 0 0 7px rgba(242, 96, 57, .22); transform-origin: 50% 50%; }
+      #s5-ring62 { left: 1005px; top: 305px; width: 195px; height: 600px; }
+      #s5-ring55 { left: 1265px; top: 372px; width: 180px; height: 533px; }
+
+      /* 「+3 分」「+10 分」徽标 · 55 柱灰色标签 */
+      .s5-badge { position: absolute; z-index: 12; display: inline-block; font-family: 'NSC900'; line-height: 1; letter-spacing: .01em; color: #FFF9EA; white-space: nowrap;
+        background: linear-gradient(165deg, #FF7E54 0%, #F26039 48%, #E14E27 100%); border: 5px solid #FFF8E6; border-radius: 16px;
+        box-shadow: 7px 8px 0 rgba(28, 35, 51, .24); opacity: 0; transform-origin: 50% 50%; }
+      #s5-b3 { left: 1338px; top: 291px; font-size: 50px; padding: 8px 18px 10px; }
+      #s5-b10 { left: 1040px; top: 320px; font-size: 62px; padding: 8px 18px 10px; }
+      #s5-tag55 { position: absolute; left: 1254px; top: 314px; z-index: 12; background: #5A6577; color: #FFF9EA; font-family: 'NSC900'; font-size: 30px; line-height: 1.18;
+        padding: 6px 15px 7px; border-radius: 9px; white-space: nowrap; box-shadow: 4px 5px 0 rgba(28, 35, 51, .18); opacity: 0; transform-origin: 50% 50%; }
+
+      .ev-card { position: absolute; z-index: 40; transform: rotate(1.6deg); }
+      .ev-frame { background: #FFFDF4; padding: 12px; border: 3px solid var(--navy); border-radius: 12px;
+        box-shadow: 10px 12px 0 rgba(28, 35, 51, .20); }
+      .ev-frame img { display: block; width: 100%; height: auto; border-radius: 3px; }
+      .ev-label { margin-top: 10px; padding-left: 0; font-family: 'NSC700'; font-size: 28px; line-height: 1.3; color: rgba(28, 35, 51, .86); white-space: nowrap; }
+      .s5-aa { left: 1424px; top: 100px; width: 444px; transform: rotate(1.9deg); transform-origin: 50% 50%; }
+
+      .s5-source { position: absolute; right: 62px; top: 918px; z-index: 20; text-align: right; font-family: 'NSC700'; font-size: 24px;
+        line-height: 1.34; color: rgba(28, 35, 51, .80); white-space: nowrap; }
+      .s5-source b { font-family: 'NSC900'; color: var(--navy); }
+      [data-composition-id="S5"] .s5-title .t-orange { isolation: isolate; }
+
+      /* ============================================================
+       * P1 起爆引信（20.92–21.20，0.28 s）：复刻 S4 末格的深蓝场景盖在最上层，
+       * 用圆形镂空（radial-gradient 遮罩）让 65 从圆心露出来，圆孔边缘由橙色圆盘描边向外推开。
+       * 样式全部以 .s5r- 前缀自包含写在 S5 内，不改共用层与 S4。
+       * ============================================================ */
+      .s5-reveal { position: absolute; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
+      .s5r-bg { position: absolute; inset: 0; background: url('assets/paper_dark.png') center/cover no-repeat #141B2A; }
+      .s5r-grid { position: absolute; inset: 0;
+        background-image: linear-gradient(rgba(251,242,214,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(251,242,214,.05) 1px, transparent 1px);
+        background-size: 84px 84px; background-position: 16px 22px; }
+      .s5r-aura { position: absolute; left: 300px; top: 20px; width: 1320px; height: 1040px;
+        background: radial-gradient(ellipse at 50% 52%, rgba(64,104,180,.30) 0%, rgba(41,77,140,.13) 44%, rgba(41,77,140,0) 72%); }
+      .s5r-c { position: absolute; width: 84px; height: 84px; border: 5px solid rgba(251,242,214,.26); }
+      .s5r-c.tl { left: 40px; top: 40px; border-right: 0; border-bottom: 0; }
+      .s5r-c.tr { right: 40px; top: 40px; border-left: 0; border-bottom: 0; }
+      .s5r-c.bl { left: 40px; bottom: 40px; border-right: 0; border-top: 0; }
+      .s5r-c.br { right: 40px; bottom: 40px; border-left: 0; border-top: 0; }
+      .s5r-title { position: absolute; left: 94px; top: 120px; font-family: 'NSC900'; font-size: 120px; line-height: 1.0; letter-spacing: -.02em; color: #FBF2D6;
+        white-space: nowrap; text-shadow: 8px 10px 0 rgba(0,0,0,.36); }
+      .s5r-ul { position: absolute; left: 98px; top: 246px; width: 512px; height: 12px; border-radius: 6px; background: #F26039; box-shadow: 5px 6px 0 rgba(0,0,0,.32); }
+      .s5r-baseline { position: absolute; left: 560px; top: 880px; width: 1290px; height: 5px; border-radius: 3px; background: rgba(251,242,214,.42); opacity: .92; }
+      .s5r-guides { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      .s5r-guides .gd { stroke: rgba(251,242,214,.24); stroke-width: 2.5; stroke-dasharray: 10 12; }
+      .s5r-tick { position: absolute; left: 1272px; width: 90px; height: 44px; line-height: 44px; font-family: 'NSC900'; font-size: 36px; color: #FBF2D6; text-align: left;
+        text-shadow: 3px 4px 0 rgba(0,0,0,.35); opacity: .95; }
+      .s5r-slot { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+      .s5r-fill { position: absolute; left: 646px; top: 234px; width: 588px; height: 646px; border-radius: 0 0 12px 12px; opacity: .95;
+        background: repeating-linear-gradient(135deg, rgba(242,96,57,.32) 0 14px, rgba(242,96,57,.14) 14px 28px);
+        box-shadow: inset 0 4px 0 rgba(255,180,130,.75); }
+      .s5r-plaque { position: absolute; left: 940px; top: 146px; height: 66px; display: inline-flex; align-items: center; padding: 0 26px; transform: translateX(-50%);
+        background: linear-gradient(180deg, #FF7A50, #F26039 58%, #E0502B); color: #FFF9EA; font-family: 'NSC900'; font-size: 38px; letter-spacing: .01em; border-radius: 13px;
+        border: 3px solid #FFD5C4; box-shadow: 7px 8px 0 rgba(0,0,0,.42), inset 0 8px 0 rgba(255,255,255,.16); white-space: nowrap; }
+      .s5r-bars { position: absolute; inset: 0; opacity: .20; }
+      .s5r-bar { position: absolute; border-radius: 14px 14px 4px 4px; }
+      .s5r-bar span { position: absolute; left: 0; right: 0; top: 14px; text-align: center; font-family: 'NSC900'; font-size: 66px; line-height: 1; color: #FFF8E6; text-shadow: 3px 4px 0 rgba(0,0,0,.30); }
+      .s5r-b62 { left: 1400px; top: 260px; width: 200px; height: 620px; background: linear-gradient(180deg, #D99A7E 0%, #C48166 55%, #AC6D56 100%);
+        box-shadow: 10px 12px 0 rgba(0,0,0,.36), inset 0 16px 0 rgba(255,255,255,.16); }
+      .s5r-b55 { left: 1680px; top: 330px; width: 180px; height: 550px; background: linear-gradient(180deg, #9AB4BF 0%, #7E9BA7 55%, #688591 100%);
+        box-shadow: 10px 12px 0 rgba(0,0,0,.36), inset 0 16px 0 rgba(255,255,255,.16); }
+      .s5r-name { position: absolute; top: 892px; text-align: center; font-family: 'NSC900'; font-size: 32px; color: #FBF2D6; white-space: nowrap; text-shadow: 3px 4px 0 rgba(0,0,0,.35); }
+      .s5r-n62 { left: 1400px; width: 200px; } .s5r-n55 { left: 1680px; width: 180px; }
+      .s5r-beam { position: absolute; left: 640px; top: 227px; width: 600px; height: 6px; border-radius: 4px;
+        background: linear-gradient(90deg, #FF7B52 0%, #FFC79E 28%, #FFF1DC 50%, #FFC79E 72%, #FF7B52 100%);
+        filter: brightness(2.1); box-shadow: 0 0 22px 6px rgba(255,220,180,.8), 0 0 70px 20px rgba(242,96,57,.55); }
+      .s5r-knob { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: #FFF3E2; border: 4px solid #F26039; top: 221px; box-shadow: 0 0 16px 4px rgba(242,96,57,.65); }
+      .s5r-knL { left: 631px; } .s5r-knR { left: 1231px; }
+      .s5r-hot { position: absolute; left: 940px; top: 227px; width: 600px; height: 6px; margin-left: -300px; border-radius: 4px; background: #FFFDF4;
+        box-shadow: 0 0 24px 8px rgba(255,247,228,.92), 0 0 70px 24px rgba(255,140,90,.62); }
+      .s5r-focus { position: absolute; inset: 0;
+        background: radial-gradient(ellipse 1000px 860px at 940px 520px, rgba(8,11,20,0) 0%, rgba(8,11,20,0) 47%, rgba(8,11,20,.52) 72%, rgba(8,11,20,.93) 100%); }
+      /* 橙色圆盘引信：圆孔边缘的橙色描边 + 外发光（盖在遮罩之上） */
+      .s5-ringfx { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 50%; z-index: 56; pointer-events: none; border: 16px solid #FF6B3E; opacity: 0;
+        box-shadow: 0 0 0 10px rgba(255,120,70,.30), 0 0 46px 14px rgba(255,120,70,.62), inset 0 0 42px 10px rgba(255,170,110,.55); }
+
+      </style>
+
+      <div id="S5-root" data-composition-id="S5" data-width="1920" data-height="1080" data-duration="5.540">
+        <div class="cam" id="S5-cam">
+        <div class="bg-paper"></div>
+        <div class="s5-aura" id="s5-aura"></div>
+        <svg id="s5-burst" class="s5-burst" viewBox="0 0 1920 1080" aria-hidden="true"></svg>
+        <div class="s5-shock" id="s5-shock" aria-hidden="true"></div>
+        <div id="s5-confetti" class="confetti-layer" aria-hidden="true"></div>
+
+        <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+
+        <div class="s5-kicker"><i></i><b>Artificial Analysis</b><span>·</span><span>智能指数最高档</span></div>
+        <div class="s5-title"><span class="t-navy">Opus 5.6</span><span class="t-orange">登顶</span></div>
+
+        <div class="s5-stage" id="s5-stage">
+          <svg class="s5-grid" viewBox="0 0 1920 1080" aria-hidden="true">
+            <line x1="160" y1="329.5" x2="1838" y2="329.5" stroke="#1C2333" stroke-opacity=".18" stroke-width="2.5" stroke-dasharray="9 11"/>
+            <line x1="160" y1="424.6" x2="1838" y2="424.6" stroke="#1C2333" stroke-opacity=".18" stroke-width="2.5" stroke-dasharray="9 11"/>
+          </svg>
+          <div class="tick" style="left:86px; top:313px;">60</div>
+          <div class="tick" style="left:86px; top:408px;">50</div>
+          <div class="s5-axis-base"></div>
+
+          <div class="s5-bar s5-bar62" id="s5-bar62"><span class="bar-val" id="s5-v62">62</span></div>
+          <div class="s5-bar s5-bar55" id="s5-bar55"><span class="bar-val" id="s5-v55">55</span></div>
+
+          <div class="s5-pillar" id="s5-pillar">
+            <div class="s5-giant" id="s5-giant"><span class="g-out" data-layout-allow-overlap>65</span><span class="g-in" data-layout-allow-overlap>65</span></div>
+          </div>
+
+          <div class="s5-name n1"><b>Opus 5.6</b> · 最高档</div>
+          <div class="s5-name n2" id="s5-n2">Fable 5.2</div>
+          <div class="s5-name n3">Opus 5.5</div>
+
+          <svg class="s5-measure" id="s5-measure" viewBox="0 0 1920 1080" aria-hidden="true">
+            <g id="s5-m3" opacity="0">
+              <line class="meas-ext" id="m3-ext1" x1="925" y1="264" x2="1228" y2="264" stroke="#D8431F" stroke-width="5" stroke-dasharray="10 9" stroke-linecap="round"/>
+              <line class="meas-ext" id="m3-ext2" x1="1195" y1="310" x2="1228" y2="310" stroke="#D8431F" stroke-width="5" stroke-dasharray="8 7" stroke-linecap="round"/>
+              <circle class="meas-dot" cx="925" cy="264" r="10" fill="#F26039" stroke="#FFF8E6" stroke-width="4"/>
+              <circle class="meas-dot" cx="1195" cy="310" r="10" fill="#F26039" stroke="#FFF8E6" stroke-width="4"/>
+              <path class="meas-br" id="m3-br" d="M 1212 264 H 1230 V 310 H 1212" fill="none" stroke="#F26039" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+            </g>
+            <g id="s5-m10" opacity="0">
+              <line class="meas-ext" id="m10-ext1" x1="925" y1="264" x2="1170" y2="264" stroke="#D8431F" stroke-width="5" stroke-dasharray="10 9" stroke-linecap="round"/>
+              <line class="meas-ext" id="m10-ext2" x1="1170" y1="377" x2="1270" y2="377" stroke="#D8431F" stroke-width="5" stroke-dasharray="8 7" stroke-linecap="round"/>
+              <circle class="meas-dot" cx="925" cy="264" r="10" fill="#F26039" stroke="#FFF8E6" stroke-width="4"/>
+              <circle class="meas-dot" cx="1270" cy="377" r="10" fill="#F26039" stroke="#FFF8E6" stroke-width="4"/>
+              <path class="meas-br" id="m10-br" d="M 1152 264 H 1170 V 377 H 1192" fill="none" stroke="#F26039" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+            </g>
+          </svg>
+
+          <div class="s5-ring" id="s5-ring62"></div>
+          <div class="s5-ring" id="s5-ring55"></div>
+          <div class="s5-badge" id="s5-b3" data-layout-allow-overlap>+3 分</div>
+          <div class="s5-badge" id="s5-b10" data-layout-allow-overlap>+10 分</div>
+          <div id="s5-tag55" data-layout-allow-overlap>上一代最高档</div>
+        </div>
+
+        <div class="ev-card s5-aa" id="s5-aa">
+          <div class="ev-frame"><img src="assets/img/02_aa_opus56_model_card.png" alt="Artificial Analysis 官方模型卡，原图" /></div>
+          <div class="ev-label">Artificial Analysis 模型卡 · 原图</div>
+        </div>
+
+        <div class="s5-source">来源：<b>Artificial Analysis</b> 官方图表<br/>与模型卡 · 整图引用</div>
+
+        <!-- P1 起爆引信：复刻 S4 末格（20.90）的深蓝场景；JS 用圆形镂空遮罩让它从 65 中心向外被翻成暖米黄 -->
+        <div class="s5-reveal" id="s5-reveal" aria-hidden="true" data-layout-allow-overlap>
+          <div class="s5r-bg"></div>
+          <div class="s5r-grid"></div>
+          <div class="s5r-aura"></div>
+          <div class="s5r-c tl"></div><div class="s5r-c tr"></div><div class="s5r-c bl"></div><div class="s5r-c br"></div>
+          <div class="s5r-title" data-layout-allow-overlap>Opus 5.6</div>
+          <div class="s5r-ul"></div>
+          <div class="s5r-baseline"></div>
+          <svg class="s5r-guides" viewBox="0 0 1920 1080" aria-hidden="true">
+            <line class="gd" x1="560" y1="180" x2="1860" y2="180" opacity=".92"/>
+            <line class="gd" x1="560" y1="280" x2="1860" y2="280" opacity=".92"/>
+            <line class="gd" x1="560" y1="380" x2="1860" y2="380" opacity=".92"/>
+            <line x1="1244" y1="230" x2="1262" y2="230" stroke="#FBF2D6" stroke-width="5" stroke-linecap="round" opacity=".95"/>
+          </svg>
+          <div class="s5r-tick" style="top:158px;" data-layout-allow-overlap>70</div>
+          <div class="s5r-tick" style="top:258px;" data-layout-allow-overlap>60</div>
+          <div class="s5r-tick" style="top:358px;" data-layout-allow-overlap>50</div>
+          <svg class="s5r-slot" viewBox="0 0 1920 1080" aria-hidden="true">
+            <rect x="640" y="180" width="600" height="700" rx="16" fill="rgba(242,96,57,.07)"/>
+            <rect x="640" y="180" width="600" height="700" rx="16" fill="none" stroke="#FF9A6E" stroke-width="16" stroke-opacity=".10"/>
+            <rect x="640" y="180" width="600" height="700" rx="16" fill="none" stroke="#F26039" stroke-width="5" stroke-dasharray="24 16" stroke-dashoffset="-55" stroke-linecap="round" stroke-opacity=".88"/>
+          </svg>
+          <div class="s5r-fill"></div>
+          <div class="s5r-plaque" data-layout-allow-overlap>Opus 5.6 最高档</div>
+          <div class="s5r-bars">
+            <div class="s5r-bar s5r-b62"><span data-layout-allow-overlap>62</span></div>
+            <div class="s5r-bar s5r-b55"><span data-layout-allow-overlap>55</span></div>
+            <div class="s5r-name s5r-n62" data-layout-allow-overlap>Fable 5.2</div>
+            <div class="s5r-name s5r-n55" data-layout-allow-overlap>Opus 5.5</div>
+          </div>
+          <div class="s5r-beam"></div>
+          <div class="s5r-knob s5r-knL"></div><div class="s5r-knob s5r-knR"></div>
+          <div class="s5r-hot"></div>
+          <div class="s5r-focus"></div>
+        </div>
+        <div class="s5-ringfx" id="s5-ringfx" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <script>
+(function (root) {
+  'use strict';
+  const ID = 'S5';
+  const U = root.U, E = U.E;
+  const P3IO = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);   // Kit 的 E 表没有 power3.inOut，自备
+  const SHOT = root.Kit.shot(ID), T0 = SHOT.start, DUR = SHOT.dur;
+  const T = (name) => root.Kit.cue(name) - T0;      // Motion Score 的关键时间（镜头内秒）
+  const B = (n) => root.Kit.beat(n) - T0;           // 拍 → 镜头内秒（不写死秒数）
+  const HIT = T('P1_hit'), AFTER = T('P1_after'), PLUS3 = T('P1_plus3'), SHIFT = T('P1_shift'), PLUS10 = T('P1_plus10');
+  const T_BR3 = B(57.25);                           // 22.60 拉 +3 括线
+  const T_LIT62 = AFTER;                            // 22.30 62 柱点亮
+  const T_LIT55 = B(60.80);                         // 24.00 55 柱点亮
+  const T_BR10 = B(61.80);                          // 24.40 拉 +10 括线
+
+  const stage = document.querySelector('[data-hf-authored-id="S5-root"]') || document.getElementById('S5-root') || document.querySelector('[data-composition-id="S5"]');
+  root.FX.rays(stage.querySelector('#s5-burst'), 545, 600, 6505, { n: 18, r0: 392, r1: 600, squash: 0.84, ring: 470 });
+  root.FX.confetti(stage.querySelector('#s5-confetti'), 20261222, [[140, 250, 980, 910], [995, 280, 1480, 940], [1400, 70, 1900, 430], [0, 900, 1920, 1080]], 62);
+
+  const q = (s) => stage.querySelector(s);
+  const cam = q('#S5-cam'), aura = q('#s5-aura'), burst = q('#s5-burst'), shock = q('#s5-shock');
+  const reveal = q('#s5-reveal'), ringfx = q('#s5-ringfx');
+  // 圆形展开换场：圆孔半径 460 → 1502px（中心 (545,600)，到最远角 (1920,0) 约 1500px 即全满），0.28 s 缓出
+  const REV_CX = 545, REV_CY = 600, REV0 = 460, REV1 = 1502, REV_T = 0.28, REV_P = 1.6;
+  const stageEl = q('#s5-stage'), pillar = q('#s5-pillar'), giant = q('#s5-giant'), aaCard = q('#s5-aa');
+  const bar62 = q('#s5-bar62'), bar55 = q('#s5-bar55'), v62 = q('#s5-v62'), v55 = q('#s5-v55');
+  const n2 = q('#s5-n2'), ring62 = q('#s5-ring62'), ring55 = q('#s5-ring55');
+  const badge3 = q('#s5-b3'), badge10 = q('#s5-b10'), tag55 = q('#s5-tag55');
+  const m3 = q('#s5-m3'), m10 = q('#s5-m10');
+  const m3Ext = Array.from(m3.querySelectorAll('.meas-ext, .meas-dot')), m10Ext = Array.from(m10.querySelectorAll('.meas-ext, .meas-dot'));
+  const m3Br = q('#m3-br'), m10Br = q('#m10-br');
+  const gridLines = Array.from(stage.querySelectorAll('.s5-grid line'));
+  const ticks = Array.from(stage.querySelectorAll('.tick'));
+  const confs = Array.from(stage.querySelectorAll('#s5-confetti .confetti'));
+
+  // 纸屑的确定性参数（update 是 t 的纯函数）
+  const crnd = U.rng(981113);
+  const cmeta = confs.map((d) => {
+    const x = parseFloat(d.style.left), y = parseFloat(d.style.top);
+    const m = /rotate\(([-0-9.]+)deg\)/.exec(d.style.transform || '');
+    return { dx: x - 560, dy: y - 600, rot: m ? parseFloat(m[1]) : 0, ph: crnd() * 6.283, spin: crnd() * 2 - 1, fall: 0.4 + crnd() * 0.8, sw: 0.5 + crnd() };
+  });
+
+  const SLAM = U.bez(0.18, 1.72, 0.32, 1);   // back.out 约 8% 回弹
+  const f3 = (v) => v.toFixed(3);
+  function slam(el, lt, t0, dur, s0, r0, r1) {
+    const u = lt - t0;
+    if (u < 0) { el.style.opacity = '0'; return 0; }
+    const p = U.clamp(u / dur), e = SLAM(p);
+    const s = s0 + (1 - s0) * e;
+    el.style.opacity = U.clamp(u / 0.04).toFixed(3);
+    el.style.transform = 'translate(-50%,-50%) rotate(' + (r0 + (r1 - r0) * U.clamp(p * 1.15)).toFixed(2) + 'deg) scale(' + f3(Math.max(0.01, s)) + ')';
+    return e;
+  }
+
+  function update(lt) {
+    cam.style.transform = root.Kit.cam(ID, lt);
+
+    // ---- 20.92 起爆引信：深蓝遮罩（S4 末格样貌）被橙色圆盘自 65 中心向外揭开，0.28 s 缓出（20.92 → 21.20 全满）----
+    // 底层 S5 爆点构图（65 巨柱 + 65）从首帧起就完整渲染，圆孔半径首帧 538px > 65 字形外缘 488px，65 全程可读
+    const tb = Math.max(0, lt - HIT);
+    const uW = U.clamp(tb / REV_T);
+    if (uW >= 1) { reveal.style.opacity = '0'; ringfx.style.opacity = '0'; }
+    else {
+      reveal.style.opacity = '1';
+      const eW = 1 - Math.pow(1 - uW, REV_P);
+      const rw = REV0 + (REV1 - REV0) * eW;
+      const m = 'radial-gradient(circle at ' + REV_CX + 'px ' + REV_CY + 'px, rgba(0,0,0,0) 0px, rgba(0,0,0,0) ' + rw.toFixed(1) + 'px, #000 ' + (rw + 0.8).toFixed(1) + 'px)';
+      reveal.style.webkitMaskImage = m; reveal.style.maskImage = m;
+      ringfx.style.opacity = '1';
+      ringfx.style.left = (REV_CX - rw).toFixed(1) + 'px';
+      ringfx.style.top = (REV_CY - rw).toFixed(1) + 'px';
+      ringfx.style.width = (rw * 2).toFixed(1) + 'px';
+      ringfx.style.height = (rw * 2).toFixed(1) + 'px';
+    }
+
+    // ---- 爆点 20.92：落定回弹、放射线、纸屑、光晕 ----
+    const uH = U.clamp(tb / 0.22), eH = E['power3.out'](uH);
+    pillar.style.transform = 'scale(' + f3(1.035 - 0.035 * eH) + ')';
+    giant.style.transform = 'scale(' + f3(1.0 + 0.04 * (1 - eH)) + ')';
+
+    const uR = U.clamp(tb / 0.26), eR = E['power3.out'](uR);
+    const breathe = lt > AFTER ? Math.sin((lt - AFTER) * Math.PI * 2 / 1.25) : 0;
+    burst.style.opacity = (0.82 + 0.18 * eR).toFixed(3);
+    burst.style.transform = 'scale(' + f3(0.92 + 0.08 * eR + 0.004 * breathe) + ')';
+    aura.style.opacity = (1 + 0.05 * breathe).toFixed(3);
+    aura.style.transform = 'scale(' + f3(1 + 0.012 * Math.sin((lt - HIT) * Math.PI * 2 / 1.9)) + ')';
+
+    // 冲击环：等橙色圆盘把画面揭开（0.30 s 起）後，贴着巨柱外缘向外扩散 0.42 s（power2.2.out，边扩边淡；只占背景缝隙，不打扰 65）
+    const us = (tb - 0.30) / 0.42;
+    if (us <= 0 || us >= 1) shock.style.opacity = '0';
+    else {
+      const rs = 420 + 480 * (1 - Math.pow(1 - us, 2.2));
+      shock.style.opacity = f3(0.62 * Math.pow(1 - us, 1.5));
+      shock.style.left = (545 - rs).toFixed(1) + 'px';
+      shock.style.top = (576 - rs).toFixed(1) + 'px';
+      shock.style.width = (rs * 2).toFixed(1) + 'px';
+      shock.style.height = (rs * 2).toFixed(1) + 'px';
+    }
+
+    // 右上 AA 模型卡：0.22 s 内 1.06 → 1.0 落定
+    const eCard = E['power3.out'](U.clamp(tb / 0.22));
+    aaCard.style.transform = 'rotate(1.9deg) scale(' + f3(1.06 - 0.06 * eCard) + ')';
+
+    const uC = U.clamp(tb / 0.30), eC = E['power3.out'](uC);
+    const ck = 1 - eC;
+    for (let i = 0; i < confs.length; i++) {
+      const d = confs[i], c = cmeta[i];
+      const drift = U.clamp((tb - 0.45) / 1.6);
+      const swx = Math.sin(tb * 2.1 * c.sw + c.ph) * (3 + 5 * drift);
+      const swy = Math.cos(tb * 1.7 * c.sw + c.ph) * (2 + 3 * drift) + 12 * drift * c.fall;
+      d.style.transform = 'translate(' + (c.dx * 0.10 * ck + swx).toFixed(1) + 'px,' + (c.dy * 0.10 * ck + swy - 6 * ck).toFixed(1) + 'px) rotate(' +
+        (c.rot + tb * c.spin * 26 + 5 * Math.sin(tb * 1.4 + c.ph)).toFixed(1) + 'deg) scale(' + f3(0.62 + 0.38 * eC) + ')';
+    }
+
+    // 背景网格与刻度首帧即完整（定调画面 20.94 的构图不变）
+    void gridLines; void ticks;
+
+    // ---- 22.30 62 柱点亮 + 22.60 括线 + 23.34「+3 分」 ----
+    const u62 = U.clamp((lt - T_LIT62) / 0.30), e62 = E['power3.out'](u62);
+    const u55 = U.clamp((lt - T_LIT55) / 0.30), e55 = E['power3.out'](u55);
+    const out3 = 1 - U.clamp((lt - SHIFT) / 0.16);   // 换景时 62 的对照元素退场
+    // 首帧（20.93）两根对照柱就已在亮态（saturate 1.16 / 1.15），点亮时再推到 1.42 / 1.44
+    bar62.style.filter = 'saturate(' + (1.16 + 0.26 * e62).toFixed(3) + ') brightness(' + (1.03 + 0.035 * e62).toFixed(3) + ')';
+    bar62.style.opacity = out3.toFixed(3);
+    v62.style.transform = 'scale(' + f3(1 + 0.30 * Math.sin(Math.PI * U.clamp(u62 * 1.5)) ) + ')';
+    ring62.style.opacity = (U.clamp(u62 / 0.16) * out3).toFixed(3);
+    ring62.style.transform = 'scale(' + f3(1.10 - 0.10 * e62) + ')';
+    n2.style.opacity = out3.toFixed(3);
+
+    bar55.style.filter = 'saturate(' + (1.15 + 0.29 * e55).toFixed(3) + ') brightness(' + (1.03 + 0.04 * e55).toFixed(3) + ')';
+    v55.style.transform = 'scale(' + f3(1 + 0.30 * Math.sin(Math.PI * U.clamp(u55 * 1.5))) + ')';
+    ring55.style.opacity = U.clamp(u55 / 0.16).toFixed(3);
+    ring55.style.transform = 'scale(' + f3(1.10 - 0.10 * e55) + ')';
+
+    // +3 括线
+    {
+      const u = lt - T_BR3;
+      const ext = U.clamp(u / 0.16), eExt = E['power2.out'](ext);
+      const br = E['power2.out'](U.clamp((u - 0.05) / 0.30));
+      m3.style.opacity = (out3).toFixed(3);
+      m3Ext.forEach((el) => { el.style.opacity = (eExt * out3).toFixed(3); });
+      m3Br.style.strokeDashoffset = (1 - br).toFixed(3);
+    }
+    // +10 括线
+    {
+      const u = lt - T_BR10;
+      const ext = U.clamp(u / 0.16), eExt = E['power2.out'](ext);
+      const br = E['power2.out'](U.clamp((u - 0.05) / 0.30));
+      m10.style.opacity = (lt >= T_BR10 ? 1 : 0).toString();
+      m10Ext.forEach((el) => { el.style.opacity = (u >= 0 ? eExt : 0).toFixed(3); });
+      m10Br.style.strokeDashoffset = (u >= 0 ? 1 - br : 1).toFixed(3);
+    }
+
+    // 徽标砸下
+    slam(badge3, lt, PLUS3, 0.25, 1.95, -17, -3);
+    badge3.style.opacity = (parseFloat(badge3.style.opacity || '0') * out3).toFixed(3);
+    slam(badge10, lt, PLUS10, 0.28, 2.10, -15, -2);
+
+    // 55 灰色标签（24.00）
+    {
+      const u = lt - T_LIT55;
+      if (u < 0) { tag55.style.opacity = '0'; }
+      else {
+        const p = U.clamp(u / 0.26), e = SLAM(p);
+        tag55.style.opacity = U.clamp(u / 0.05).toFixed(3);
+        tag55.style.transform = 'translateY(' + ((1 - e) * 16).toFixed(1) + 'px) rotate(-2deg) scale(' + f3(0.72 + 0.28 * e) + ')';
+      }
+    }
+
+    // ---- 23.78 舞台左移 140px + 放大 1.015（0.32s）：65 巨柱左缘留在画内（x≈+13px），不再出血 ----
+    const uS = U.clamp((lt - SHIFT) / 0.32), eS = P3IO(uS);
+    stageEl.style.transform = 'translate(' + (-140 * eS).toFixed(2) + 'px,0px) scale(' + f3(1 + 0.015 * eS) + ')';
+  }
+
+  // —— 时间轴：一条线性 tween 把「镜头内时间」从 0 推到 DUR；setter 直接呼叫 update，seek 一定触发（update 是 t 的纯函数）——
+  const clock = { _t: 0 };
+  Object.defineProperty(clock, 't', { get() { return this._t; }, set(v) { this._t = v; update(v); } });
+  const TL = gsap.timeline({ paused: true });
+  TL.to(clock, { t: DUR, duration: DUR, ease: 'none' });
+  window.__timelines = window.__timelines || {};
+  window.__timelines['S5'] = TL;
+  update(0);
+})(window);
+
+      </script>
+    </template>
+  </body>
+</html>

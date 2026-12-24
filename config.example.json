@@ -1,0 +1,115 @@
+{
+  "project_root": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi",
+  "paths": {
+    "main_python": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\.venv\\Scripts\\python.exe",
+    "mcp_python": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\ai-copywriter-agent\\.venv\\Scripts\\python.exe",
+    "copywriter_dir": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\ai-copywriter-agent",
+    "copywriter_mcp": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\ai-copywriter-agent\\mcp_server.py",
+    "copywriter_env_file": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\ai-copywriter-agent\\.env",
+    "horizon_dir": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\xinwenhuoqu",
+    "horizon_mcp_exe": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\xinwenhuoqu\\.venv\\Scripts\\horizon-mcp.exe",
+    "horizon_summaries_dir": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\xinwenhuoqu\\data\\summaries",
+    "video_deconstructor_cli": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\video-deconstructor\\bin\\cli.mjs",
+    "node_exe": "C:\\Program Files\\nodejs\\node.exe",
+    "yt_dlp": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\yt-dlp\\yt-dlp.exe",
+    "ffmpeg": "C:\\Users\\MECHREVO\\Desktop\\jiaoyu\\runtime\\ffmpeg\\bin\\ffmpeg.exe",
+    "ffprobe": "C:\\Users\\MECHREVO\\Desktop\\jiaoyu\\runtime\\ffmpeg\\bin\\ffprobe.exe",
+    "fonts_dir": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\fonts"
+  },
+  "video": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "min_duration": 25,
+    "max_duration": 180,
+    "crf": 20,
+    "preset": "veryfast",
+    "encoder": "libx264"
+  },
+  "copywriter": {
+    "method": "cli",
+    "min_cjk": 210,
+    "max_cjk": 345,
+    "target_min": 240,
+    "target_max": 320,
+    "timeout_sec": 300
+  },
+  "llm": {
+    "fast_text_model": "glm-4-flash",
+    "vlm_model": "glm-4v-flash"
+  },
+  "tts": {
+    "voice": "zh-CN-YunxiNeural",
+    "rate": "+24%",
+    "lead": 0.15,
+    "tail": 0.45,
+    "concurrency": 4,
+    "target_page_chars": 32,
+    "max_page_chars": 44
+  },
+  "visuals": {
+    "line": "B",
+    "default_preset": "paper_tech",
+    "title_tag": "科技前沿",
+    "reelmimic_base_url": "http://127.0.0.1:4319",
+    "reelmimic_agent": "doubao",
+    "reelmimic_timeout_sec": 5400,
+    "reelmimic_root": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\zongkong\\reelmimic",
+    "reelmimic_quality": "fast",
+    "reelmimic_no_reference": true,
+    "reelmimic_auto_start": true,
+    "reelmimic_max_media_images": 14
+  },
+  "hybrid": {
+    "enabled": true,
+    "min_ai_slides": 3,
+    "min_real_slides": 2,
+    "max_ai_slides": 7,
+    "image_model": "cogview-3-flash",
+    "image_size": "1344x768",
+    "gen_timeout_sec": 90,
+    "ai_concurrency": 1,
+    "allow_cross_fallback": true,
+    "rate_limit_wait_sec": 12,
+    "vlm_text_check": true
+  },
+  "media": {
+    "enabled": true,
+    "providers_note": "仅使用：1 news(新闻原文og:image/正文图) -> 2 baidu+bing(免Key国内直连) -> 3 pexels(可选免费Key)；不含 Clypmint / Serper",
+    "pexels_api_key": "",
+    "timeout_sec": 10,
+    "download_timeout_sec": 8,
+    "min_width": 560,
+    "min_height": 380,
+    "max_downloads": 24,
+    "max_workers": 6
+  },
+  "qc": {
+    "max_retry_rounds": 1,
+    "vlm_enabled": true,
+    "vlm_required": false,
+    "ocr_check": true
+  },
+  "horizon": {
+    "mode": "report",
+    "top_n": 2,
+    "hours": 24,
+    "threshold": 7.0,
+    "mcp_timeout_sec": 1200
+  },
+  "schedule": {
+    "times": []
+  },
+  "notify": {
+    "webhook_url": ""
+  },
+  "motion": {
+    "enabled": true,
+    "brand_label": "每日 AI 科技快报",
+    "creator_name": "霖子",
+    "workers": 4,
+    "jpeg_quality": 93,
+    "dark_arc_enabled": true,
+    "sfx_peak_dbfs": -9.5
+  }
+}

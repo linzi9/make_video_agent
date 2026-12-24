@@ -1,0 +1,33 @@
+# --- 本机配置与密钥（仅提交 config.example.json，不提交本机实际配置） ---
+/config.json
+.env
+.env.*
+!.env.example
+**/secrets.json
+*.pem
+*.key
+
+# --- Python 缓存与虚拟环境 ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# --- Node 依赖与构建产物（reelmimic/.gitignore 也会约束其子目录） ---
+node_modules/
+reelmimic/app/dist/
+
+# --- 运行产物、任务队列、下载缓存与日志（保留在本地，不进 Git） ---
+/jobs/
+/out/
+/data/
+/logs/
+*.log
+
+# --- 编辑器与操作系统 ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

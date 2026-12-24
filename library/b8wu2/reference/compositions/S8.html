@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>S8 · FrontierFinance 基准与追平跑道（44.62–50.13，HERO 铺垫）</title>
+    <!-- 子合成（sub-composition）：<head> 会被丢掉，style 与 script 一律写在 <template> 里。 -->
+  </head>
+  <body>
+    <template id="S8-template">
+      <style>
+        @font-face { font-family: 'NSC900'; src: url('assets/fonts/NotoSansSC-Black.ttf') format('truetype'); font-weight: 900; font-display: block; }
+        @font-face { font-family: 'NSC700'; src: url('assets/fonts/NotoSansSC-Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+        [data-composition-id="S8"] { position: absolute; inset: 0; overflow: hidden; }
+        [data-composition-id="S8"] { background: #0B1020; color: #FBF2D6; }
+
+        /* ============================================================
+         * S8 · HERO 铺垫（全幅金融终端 → 追平跑道 → 耗时圆点 → 聚光收窄）
+         * 44.62 硬切；47.92 镜内换景（power2.inOut 0.30s）；50.13 交给 S9 爆发
+         * ============================================================ */
+        .s8-bg { position: absolute; inset: 0; z-index: 0; background: #0D1322; overflow: hidden; }
+        .s8-bg img { position: absolute; left: 0; top: -196px; width: 1920px; height: 1440px; filter: saturate(.42) brightness(.52) contrast(1.14) blur(2.4px); }
+        .s8-bg-op { position: absolute; inset: 0; z-index: 1;
+          background:
+            linear-gradient(180deg, rgba(10,15,28,.80) 0%, rgba(10,15,28,.66) 44%, rgba(8,12,24,.86) 100%),
+            radial-gradient(1200px 720px at 80% 26%, rgba(44,84,150,.34) 0%, rgba(44,84,150,0) 70%); }
+        .s8-grid { position: absolute; inset: 0; z-index: 2; opacity: .55;
+          background-image: linear-gradient(rgba(132,162,164,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(132,162,164,.09) 1px, transparent 1px);
+          background-size: 72px 72px;
+          -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 46%, #000 28%, transparent 100%);
+          mask-image: radial-gradient(ellipse 85% 80% at 50% 46%, #000 28%, transparent 100%); }
+        .s8-glow { position: absolute; inset: 0; z-index: 3; pointer-events: none;
+          background: radial-gradient(820px 460px at 25% 27%, rgba(242,96,57,.20) 0%, rgba(242,96,57,0) 70%); }
+        .s8-dust { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+        .s8-dust i { position: absolute; left: 0; top: 0; border-radius: 50%; background: #FBF2D6; will-change: transform, opacity; }
+
+        [data-composition-id="S8"] .corner { border-color: rgba(251,242,214,.55); z-index: 20; }
+
+        /* 右上角厂商说法角标：与 S7 / S9 同款，跨镜常驻 */
+        .s8-warn { position: absolute; right: 44px; top: 34px; z-index: 60; height: 82px; padding: 0 28px 0 20px; display: flex; align-items: center; gap: 14px;
+          background: #FFF9EA; border: 4px solid var(--orange-deep); border-radius: 16px; color: var(--orange-deep);
+          font-family: 'NSC900'; font-size: 34px; letter-spacing: .01em; white-space: nowrap;
+          box-shadow: 7px 8px 0 rgba(0,0,0,.38); transform: rotate(.8deg); }
+        .s8-warn svg { width: 42px; height: 42px; flex: none; }
+
+        .s8-dim { position: absolute; inset: 0; z-index: 11; background: #070B16; opacity: 0; pointer-events: none; }
+
+        /* ---------- 第一段：FrontierFinance ---------- */
+        .s8-p1 { position: absolute; inset: 0; z-index: 12; }
+        .s8-title { position: absolute; left: 96px; top: 146px; font-family: 'NSC900'; font-size: 156px; line-height: 1.04; letter-spacing: -.028em; color: #FBF2D6; white-space: nowrap;
+          text-shadow: 0 8px 0 rgba(0,0,0,.30); will-change: transform; }
+        .s8-ul { position: absolute; left: 102px; top: 322px; width: 1064px; height: 14px; border-radius: 7px; background: var(--orange); transform-origin: 0 50%; opacity: 0; will-change: transform; }
+        .s8-sub { position: absolute; left: 104px; top: 370px; display: flex; align-items: center; gap: 18px; font-family: 'NSC700'; font-size: 56px; letter-spacing: .035em; color: #FBF2D6; white-space: nowrap; opacity: 0; will-change: transform; }
+        .s8-sub i { width: 17px; height: 17px; background: var(--orange); display: inline-block; transform: rotate(45deg); flex: none; }
+
+        .s8-glass { position: absolute; left: 1216px; top: 430px; width: 626px; height: 438px; z-index: 14; box-sizing: border-box; padding: 20px 22px 16px; border-radius: 20px;
+          background: rgba(13,20,38,.62); border: 2px solid rgba(132,162,164,.42);
+          box-shadow: 0 26px 60px rgba(0,0,0,.40), inset 0 1px 0 rgba(255,255,255,.09);
+          -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; will-change: transform; }
+        .s8-glass .g-head { display: flex; align-items: center; gap: 12px; margin: 0 0 6px 4px; font-family: 'NSC700'; font-size: 25px; letter-spacing: .1em; color: rgba(251,242,214,.74); white-space: nowrap; }
+        .s8-glass .g-head i { width: 12px; height: 12px; border-radius: 50%; background: #84A2A4; display: inline-block; }
+        .s8-chart { display: block; width: 582px; height: 344px; margin-top: 6px; overflow: visible; }
+
+        .s8-line { position: absolute; left: 0; top: 322px; width: 1920px; height: 10px; background: var(--orange); transform-origin: 0 50%; opacity: 0; will-change: transform; z-index: 15; }
+
+        /* ---------- 第二段：追平跑道 ---------- */
+        .s8-p2 { position: absolute; inset: 0; z-index: 14; visibility: hidden; }
+        .s8-runway { position: absolute; left: 250px; top: 535px; width: 1420px; height: 10px; border-radius: 5px; transform-origin: 50% 50%;
+          background: linear-gradient(90deg, rgba(251,242,214,.36), rgba(251,242,214,.66) 50%, rgba(251,242,214,.36));
+          box-shadow: 0 0 26px rgba(251,242,214,.16); }
+        .s8-rtick { position: absolute; top: 553px; width: 3px; height: 14px; border-radius: 2px; background: rgba(251,242,214,.24); }
+        .s8-rtick.end { top: 547px; height: 24px; width: 5px; background: rgba(251,242,214,.55); }
+        #s8-rticks { position: absolute; inset: 0; opacity: 0; }
+
+        .s8-mk { position: absolute; left: 0; top: 440px; width: 200px; height: 200px; box-sizing: border-box; border-radius: 50%; border: 7px solid #FBF2D6;
+          display: flex; flex-direction: column; align-items: center; justify-content: center; will-change: transform; opacity: 0; }
+        .s8-mk b { font-family: 'NSC900'; font-size: 42px; font-weight: 900; line-height: 1; letter-spacing: -.01em; }
+        .s8-mk span { font-family: 'NSC900'; font-size: 68px; font-weight: 900; line-height: 1.02; margin-top: 2px; }
+        .s8-mk.mk-l { background: #FFF7E4; color: #1C2333; box-shadow: 9px 11px 0 rgba(0,0,0,.40), 0 0 0 2px rgba(251,242,214,.16); }
+        .s8-mk.mk-r { background: #3D7D73; color: #FFF9EA; box-shadow: 9px 11px 0 rgba(0,0,0,.40), 0 0 0 2px rgba(251,242,214,.16); }
+
+        .s8-bracket { position: absolute; left: 880px; top: 398px; width: 160px; height: 252px; z-index: 5; opacity: 0; will-change: transform; transform-origin: 50% 50%;
+          filter: drop-shadow(0 0 14px rgba(255,123,82,.85)); }
+        .s8-ray-svg { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 5; opacity: 0; pointer-events: none; transform-origin: 960px 540px; }
+        .s8-ring { position: absolute; left: 960px; top: 540px; width: 0; height: 0; z-index: 4; }
+        .s8-ring i { position: absolute; left: -92px; top: -92px; width: 184px; height: 184px; border-radius: 50%; border: 6px solid rgba(255,123,82,.92); opacity: 0; will-change: transform; }
+
+        .s8-tie-wrap { position: absolute; left: 0; right: 0; top: 222px; display: flex; justify-content: center; z-index: 6; opacity: 0; }
+        .s8-tie { display: inline-flex; align-items: center; gap: 20px; height: 124px; padding: 0 46px 0 24px; border-radius: 20px; background: #F26039; color: #FFF9EA;
+          font-family: 'NSC900'; font-size: 84px; line-height: 1; letter-spacing: .02em; white-space: nowrap; will-change: transform;
+          box-shadow: 0 0 48px rgba(242,96,57,.40), 9px 11px 0 rgba(0,0,0,.36); }
+        .s8-tie i { width: 80px; height: 80px; border-radius: 50%; background: #FFF9EA; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+        .s8-tie i svg { width: 46px; height: 46px; display: block; }
+
+        .s8-trk { position: absolute; inset: 0; z-index: 6; opacity: 0; }
+        .s8-trk-in { position: absolute; inset: 0; transform-origin: 250px 50%; }
+        .s8-trk-label { position: absolute; left: 250px; top: 716px; display: flex; align-items: center; gap: 12px; font-family: 'NSC700'; font-size: 27px; letter-spacing: .09em; color: rgba(251,242,214,.74); white-space: nowrap; opacity: 0; will-change: transform, opacity; }
+        .s8-trk-label i { width: 12px; height: 12px; border-radius: 50%; background: #D8E183; display: inline-block; }
+        .s8-track { position: absolute; left: 250px; top: 806px; width: 1420px; height: 12px; border-radius: 6px; box-sizing: border-box; background: rgba(251,242,214,.13); box-shadow: inset 0 0 0 2px rgba(251,242,214,.24); }
+        .s8-ttick { position: absolute; top: 828px; width: 3px; height: 12px; border-radius: 2px; background: rgba(251,242,214,.22); }
+        .s8-ttick.end { top: 825px; height: 19px; width: 4px; background: rgba(251,242,214,.46); }
+
+        .s8-gate { position: absolute; left: 957px; top: 756px; width: 6px; height: 122px; border-radius: 3px; z-index: 7; opacity: 0; transform-origin: 50% 100%;
+          background: repeating-linear-gradient(180deg, #D8E183 0 14px, transparent 14px 24px); }
+        .s8-gtag-wrap { position: absolute; left: 960px; top: 664px; transform: translateX(-50%); z-index: 8; opacity: 0; }
+        .s8-gtag { position: relative; height: 72px; padding: 0 24px; display: inline-flex; align-items: center; box-sizing: border-box; background: #D8E183; color: #1C2333;
+          border: 4px solid #1C2333; border-radius: 14px; font-family: 'NSC900'; font-size: 50px; line-height: 1; white-space: nowrap;
+          box-shadow: 6px 7px 0 rgba(0,0,0,.38); transform: rotate(-2deg); will-change: transform; }
+        .s8-gtag::after { content: ''; position: absolute; left: 50%; bottom: -21px; transform: translateX(-50%); width: 0; height: 0;
+          border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 17px solid #1C2333; }
+
+        .s8-trail { position: absolute; left: 250px; top: 806px; width: 0; height: 12px; border-radius: 6px; z-index: 7;
+          background: linear-gradient(90deg, rgba(242,96,57,.28), #FF7B52); box-shadow: 0 0 18px rgba(242,96,57,.65); }
+        .s8-dot { position: absolute; left: 0; top: 790px; width: 44px; height: 44px; border-radius: 50%; z-index: 9; opacity: 0; will-change: transform;
+          background: radial-gradient(circle at 35% 32%, #FFE1CC 0%, #FF8A5C 48%, #F26039 100%);
+          box-shadow: 0 0 0 10px rgba(242,96,57,.22), 0 0 28px 6px rgba(242,96,57,.55); }
+        .s8-dot-halo { position: absolute; left: -28px; top: -28px; width: 100px; height: 100px; border-radius: 50%; pointer-events: none;
+          background: radial-gradient(circle, rgba(255,123,82,.50) 0%, rgba(255,123,82,0) 68%); will-change: transform; }
+
+        .s8-spot { position: absolute; inset: 0; z-index: 30; pointer-events: none; opacity: 0; }
+      </style>
+
+      <div id="S8-root" data-composition-id="S8" data-width="1920" data-height="1080" data-duration="5.510">
+        <div class="cam" id="S8-cam">
+          <!-- 背景：全幅金融终端照片（压暗成深蓝，保留屏幕与键盘纹理） -->
+          <div class="s8-bg"><img src="assets/img/16_scene_finance_terminal.jpg" alt="" /></div>
+          <div class="s8-bg-op"></div>
+          <div class="s8-grid"></div>
+          <div class="s8-glow"></div>
+          <div class="s8-dust" id="s8-dust"></div>
+          <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+
+          <!-- 右上角厂商说法角标（常驻，与 S7/S9 同款） -->
+          <div class="s8-warn" id="s8-warn">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4.5 L45 41 H3 Z" fill="none" stroke="#D8431F" stroke-width="4.5" stroke-linejoin="round"/><rect x="21.2" y="17" width="5.6" height="13.5" rx="2.2" fill="#D8431F"/><circle cx="24" cy="35.2" r="3.2" fill="#D8431F"/></svg>
+            <span>厂商说法，待独立验证</span>
+          </div>
+
+          <!-- ============ 第一段：FrontierFinance 45.62? → 44.62–47.92 ============ -->
+          <div class="s8-p1" id="s8-p1">
+            <div class="s8-title" id="s8-title" data-layout-allow-overlap>FrontierFinance</div>
+            <div class="s8-ul" id="s8-ul"></div>
+            <div class="s8-sub" id="s8-sub" data-layout-allow-overlap><i></i><span>真实投资者问题基准</span></div>
+
+            <div class="s8-glass" id="s8-glass">
+              <div class="g-head"><i></i><span>抽象行情 · 背景示意</span></div>
+              <svg class="s8-chart" viewBox="0 0 580 344" aria-hidden="true">
+                <defs>
+                  <linearGradient id="s8-areafill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#F26039" stop-opacity=".36" />
+                    <stop offset="1" stop-color="#F26039" stop-opacity="0" />
+                  </linearGradient>
+                  <!-- 面积填充只显示到折线笔尖为止（不提前露出未画到的部分） -->
+                  <clipPath id="s8-area-clip"><rect id="s8-area-clip-rect" x="0" y="0" width="0" height="344" /></clipPath>
+                </defs>
+                <g stroke="rgba(251,242,214,.10)" stroke-width="1.5" fill="none">
+                  <path d="M 0 68 H 580 M 0 136 H 580 M 0 204 H 580 M 0 272 H 580" />
+                  <path d="M 145 0 V 320 M 290 0 V 320 M 435 0 V 320" />
+                  <path d="M 0 320 H 580" stroke="rgba(251,242,214,.22)" />
+                </g>
+                <g id="s8-chart-g">
+                  <path id="s8-area-path" d="" fill="url(#s8-areafill)" clip-path="url(#s8-area-clip)" opacity="0" />
+                  <!-- 扫描光点的拖尾（画在主线下面）：6% 弧长的短光带，贴在笔尖后方 -->
+                  <polyline id="s8-scan-tail" points="" fill="none" stroke="#FF7B52" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" opacity="0" pathLength="100" stroke-dasharray="6 100" stroke-dashoffset="0" />
+                  <polyline id="s8-line-sub" points="" fill="none" stroke="#84A2A4" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" opacity=".85" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100" />
+                  <polyline id="s8-line-main" points="" fill="none" stroke="#FF7B52" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="100" />
+                  <!-- 折线笔尖的扫描光点（终评修正：46.05→47.40 折线缓慢画出时持续右移） -->
+                  <circle id="s8-scan-glow" cx="14" cy="264" r="12" fill="#FF7B52" opacity="0" />
+                  <circle id="s8-scan-core" cx="14" cy="264" r="4.4" fill="#FFE8D6" opacity="0" />
+                  <circle id="s8-chart-dot" cx="566" cy="58" r="0" fill="#FFD0B5" stroke="#F26039" stroke-width="4" opacity="0" />
+                </g>
+              </svg>
+            </div>
+          </div>
+          <div class="s8-line" id="s8-line"></div>
+
+          <!-- 压暗层：47.92 换景时背景压暗到 35% -->
+          <div class="s8-dim" id="s8-dim"></div>
+
+          <!-- ============ 第二段：追平跑道 47.92–50.13 ============ -->
+          <div class="s8-p2" id="s8-p2">
+            <div class="s8-runway" id="s8-runway"></div>
+            <div id="s8-rticks"></div>
+
+            <div class="s8-mk mk-l" id="s8-mk-l" data-layout-allow-overlap><b>Opus</b><span>5.5</span></div>
+            <div class="s8-mk mk-r" id="s8-mk-r" data-layout-allow-overlap><b>Sonnet</b><span>5.6</span></div>
+
+            <!-- 锁合处的橙色对齐括号 ][ -->
+            <svg class="s8-bracket" id="s8-bracket" viewBox="0 0 160 252" aria-hidden="true">
+              <path d="M 58 14 H 78 V 238 H 58" fill="none" stroke="#FF7B52" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M 102 14 H 82 V 238 H 102" fill="none" stroke="#FF7B52" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <svg class="s8-ray-svg" id="s8-rays" viewBox="0 0 1920 1080" aria-hidden="true"><g id="s8-rays-g"></g></svg>
+            <div class="s8-ring"><i id="s8-ring1"></i><i id="s8-ring2"></i></div>
+
+            <!-- 「= 追平」徽标 -->
+            <div class="s8-tie-wrap" id="s8-tie-wrap">
+              <div class="s8-tie" id="s8-tie" data-layout-allow-overlap>
+                <i><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="7" y="16" width="46" height="11" rx="5.5" fill="#F26039"/><rect x="7" y="33" width="46" height="11" rx="5.5" fill="#F26039"/></svg></i>
+                <span>追平</span>
+              </div>
+            </div>
+
+            <!-- 耗时轨道 -->
+            <div class="s8-trk" id="s8-trk">
+              <!-- 标签移出 trk-in：不随轨道 scaleX 被水平压缩，独立淡入 + 上移 -->
+              <div class="s8-trk-label" id="s8-trk-label"><i></i><span>耗时对比 · 示意</span></div>
+              <div class="s8-trk-in" id="s8-trk-in">
+                <div class="s8-track"></div>
+                <div id="s8-tticks"></div>
+              </div>
+              <div class="s8-gate" id="s8-gate"></div>
+              <div class="s8-gtag-wrap" id="s8-gtag-wrap"><div class="s8-gtag" id="s8-gtag" data-layout-allow-overlap>约？</div></div>
+              <div class="s8-trail" id="s8-trail"></div>
+              <div class="s8-dot" id="s8-dot"><div class="s8-dot-halo" id="s8-dot-halo"></div></div>
+            </div>
+          </div>
+
+          <!-- 聚光罩（49.66 → 50.13 收窄到 72%） -->
+          <div class="s8-spot" id="s8-spot"></div>
+        </div>
+      </div>
+
+      <script>
+(function (root) {
+  'use strict';
+  const ID = 'S8';
+  const SHOT = root.Kit.shot(ID), T0 = SHOT.start, DUR = SHOT.dur;
+  const U = root.U, E = U.E, cl = U.clamp;
+  const stage = document.querySelector('[data-hf-authored-id="S8-root"]') || document.getElementById('S8-root') || document.querySelector('[data-composition-id="S8"]');
+  const world = stage.querySelector('#S8-cam');
+  const $ = (id) => stage.querySelector('#' + id);
+
+  // 时间：plan 秒 → 镜头内秒；关键拍点用 Motion Score cue
+  // 终评修正（S8 [46.9s] 冻结 1.73s）：把第二阶段整体提前、把第一段的折线拉长到 47.40 并加扫描光点。
+  //   · 第一段 44.62–47.52：折线 46.05→47.40（power2.out）由左到右画出，笔尖带 4px 扫描光点；47.40 终端圆点弹出。
+  //   · 双圆节点 47.56 起入场（47.54 跑道），48.10 锁合，48.25「= 追平」徽标弹出，48.85 轨道＋「约？」门。
+  //   · 49.15–49.45 橙点跑到 48%（停在门前不越线）；49.50–49.87 聚光罩收窄（0.37 s 屏息），49.87–50.13 定住交给 S9。
+  //   · P2_hold_start（49.35）与 P2_hit（50.13）cue 不变；film.json 只读，旧的 S8_lock=48.700 / S8_tie=48.900 两个标记
+  //     已不再对应新时序，本镜按终评给的秒数直接定 T(…)，仍在 C4.fixes.json 注明请导演同步 film.json。
+  const T = (s) => s - T0;
+  const SW2 = T(47.52);                              // 镜内换景（压暗旧段 + 跑道/双圆进场）
+  const LOCK = T(48.10);                             // 两枚标记锁合
+  const TIE = T(48.25);                              // 「= 追平」徽标弹出
+  const HOLD = root.Kit.cue('P2_hold_start') - T0;    // 49.35（不变）圆点减速段里的光晕呼吸起点
+  const HIT = root.Kit.cue('P2_hit') - T0;            // 50.13（本镜结束）
+
+  const T_TITLE = T(44.64), T_UL = T(45.05), T_SUB = T(45.30), T_GLASS = T(45.90), T_LINE = T(46.50);
+  const T_CH0 = T(46.05), T_CH1 = T(47.40);           // 抽象折线由左到右缓缓画完（ease-out）
+  const T_RUN = T(47.54), T_MK = T(47.56), T_ANT0 = T(47.74), T_M0 = T(47.84);
+  const T_TRK = T(48.85), T_GATE = T(48.87), T_DOT0 = T(49.15), T_DOT1 = T(49.45);
+  const T_SPOT0 = T(49.50), T_SPOT1 = T(49.87);      // 0.37 s 聚光收窄（屏息），之后定住到 50.13
+
+  const seg = (t, a, b) => cl((t - a) / (b - a));
+  const outBack = (u, s) => { u = cl(u); const v = u - 1; return 1 + (s + 1) * v * v * v + s * v * v; };
+  const lerp = (a, b, k) => a + (b - a) * k;
+
+  // ---------- 节点 ----------
+  const p1 = $('s8-p1'), p2 = $('s8-p2'), dimEl = $('s8-dim'), spot = $('s8-spot');
+  const title = $('s8-title'), ul = $('s8-ul'), sub = $('s8-sub'), glass = $('s8-glass'), lineFull = $('s8-line');
+  const chartG = $('s8-chart-g'), lineMain = $('s8-line-main'), lineSub = $('s8-line-sub'), areaPath = $('s8-area-path'), chartDot = $('s8-chart-dot');
+  const scanCore = $('s8-scan-core'), scanGlow = $('s8-scan-glow'), scanTail = $('s8-scan-tail'), areaClipRect = $('s8-area-clip-rect');
+  const runway = $('s8-runway'), rticks = $('s8-rticks');
+  const mkL = $('s8-mk-l'), mkR = $('s8-mk-r');
+  const bracket = $('s8-bracket'), rays = $('s8-rays'), raysG = $('s8-rays-g'), ring1 = $('s8-ring1'), ring2 = $('s8-ring2');
+  const tieWrap = $('s8-tie-wrap'), tie = $('s8-tie');
+  const trk = $('s8-trk'), trkIn = $('s8-trk-in'), trkLabel = $('s8-trk-label'), gate = $('s8-gate'), gtagWrap = $('s8-gtag-wrap'), gtag = $('s8-gtag');
+  const trail = $('s8-trail'), dot = $('s8-dot'), halo = $('s8-dot-halo');
+  const dust = $('s8-dust');
+
+  // ---------- 确定性随机 ----------
+  function mkRng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+
+  // ---------- 玻璃卡内的原创抽象行情折线（无真实报价、无数字、无品牌） ----------
+  let chartCum = [];   // 主线各顶点的累计弧长（给扫描光点按笔尖进度取点用）
+  // 返回到主线弧长比例 p（0..1）处的 [x, y]；与 stroke-dashoffset 的显示进度一一对应
+  function chartHead(p) {
+    const cum = chartCum, n = cum.length; if (!n) return [14, 264];
+    const target = Math.max(0, Math.min(1, p)) * cum[n - 1];
+    let lo = 0, hi = n - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (cum[mid] <= target) lo = mid; else hi = mid; }
+    const a = chartMain[lo], b = chartMain[hi], segL = cum[hi] - cum[lo];
+    const k = segL > 0 ? (target - cum[lo]) / segL : 0;
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  }
+  let chartMain = [];
+  (function buildChart() {
+    const rnd = mkRng(80881222), N = 28;
+    const main = [], subPts = [];
+    for (let i = 0; i < N; i++) {
+      const u = i / (N - 1);
+      const x = 14 + u * 552;
+      let y = 264 - u * 170 + Math.sin(u * 9.2) * 16 + Math.sin(u * 21.5) * 6 + (rnd() - 0.5) * 15;
+      if (u > 0.56 && u < 0.72) y += 26 * Math.sin((u - 0.56) / 0.16 * Math.PI);   // 中段小回档
+      if (i === N - 1) y = 58;
+      y = Math.max(44, Math.min(296, y));
+      main.push([x, y]);
+      let ys = 244 - u * 60 + Math.sin(u * 7.4 + 1.1) * 13 + (rnd() - 0.5) * 10;
+      ys = Math.max(70, Math.min(296, ys));
+      subPts.push([x, ys]);
+    }
+    lineMain.setAttribute('points', main.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '));
+    chartMain = main;
+    chartCum = [0];
+    for (let i = 1; i < main.length; i++) chartCum.push(chartCum[i - 1] + Math.hypot(main[i][0] - main[i - 1][0], main[i][1] - main[i - 1][1]));
+    lineSub.setAttribute('points', subPts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '));
+    scanTail.setAttribute('points', main.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '));
+    areaPath.setAttribute('d', 'M ' + main.map((p) => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L ') + ' L 566 320 L 14 320 Z');
+    chartDot.setAttribute('cx', main[N - 1][0].toFixed(1));
+    chartDot.setAttribute('cy', main[N - 1][1].toFixed(1));
+  })();
+
+  // ---------- 跑道刻度 21 支 ----------
+  for (let i = 0; i <= 20; i++) {
+    const el = document.createElement('div');
+    el.className = 's8-rtick' + (i === 0 || i === 20 ? ' end' : '');
+    el.style.left = (250 + i * 71) + 'px';
+    rticks.appendChild(el);
+  }
+
+  // ---------- 耗时轨道刻度 ----------
+  const tticks = $('s8-tticks');
+  for (let i = 0; i <= 20; i++) {
+    const el = document.createElement('div');
+    el.className = 's8-ttick' + (i === 0 || i === 10 || i === 20 ? ' end' : '');
+    el.style.left = (250 + i * 71) + 'px';
+    tticks.appendChild(el);
+  }
+
+  // ---------- 锁合瞬间的放射短线（14 条，原创） ----------
+  const NS = 'http://www.w3.org/2000/svg';
+  for (let i = 0; i < 14; i++) {
+    const a = (i * 360 / 14 + 8) * Math.PI / 180;
+    const r1 = 190, r2 = r1 + (i % 3 === 0 ? 128 : 78);
+    const ln = document.createElementNS(NS, 'line');
+    ln.setAttribute('x1', (960 + r1 * Math.cos(a)).toFixed(1)); ln.setAttribute('y1', (540 + r1 * Math.sin(a)).toFixed(1));
+    ln.setAttribute('x2', (960 + r2 * Math.cos(a)).toFixed(1)); ln.setAttribute('y2', (540 + r2 * Math.sin(a)).toFixed(1));
+    ln.setAttribute('stroke', '#FFA070'); ln.setAttribute('stroke-width', '7'); ln.setAttribute('stroke-linecap', 'round');
+    raysG.appendChild(ln);
+  }
+
+  // ---------- 微尘粒子（景深） ----------
+  const dustArr = [];
+  (function buildDust() {
+    const rnd = mkRng(5150202);
+    for (let i = 0; i < 22; i++) {
+      const el = document.createElement('i');
+      const size = 3 + rnd() * 5;
+      el.style.width = size.toFixed(1) + 'px';
+      el.style.height = size.toFixed(1) + 'px';
+      dust.appendChild(el);
+      dustArr.push({ el, x: 60 + rnd() * 1800, y: 90 + rnd() * 850, ph: rnd() * 6.28, sp: 0.5 + rnd() * 0.9, op: 0.10 + rnd() * 0.22 });
+    }
+  })();
+
+  // ---------- 主更新：t 的纯函数 ----------
+  function update(lt) {
+    world.style.transform = root.Kit.cam(ID, lt);
+
+    // 微尘
+    for (let i = 0; i < dustArr.length; i++) {
+      const d = dustArr[i];
+      d.el.style.transform = 'translate(' + (d.x + Math.sin(lt * d.sp + d.ph) * 16).toFixed(1) + 'px,' + (d.y + Math.cos(lt * d.sp * 0.8 + d.ph) * 22 - lt * 9).toFixed(1) + 'px)';
+      d.el.style.opacity = (d.op * (0.62 + 0.38 * Math.sin(lt * 1.3 + d.ph))).toFixed(3);
+    }
+
+    // ===== 第一段：FrontierFinance（44.62–47.92） =====
+    const out1 = E['power2.inOut'](seg(lt, SW2, SW2 + 0.30));
+    p1.style.opacity = (1 - out1).toFixed(3);
+    p1.style.visibility = out1 >= 1 ? 'hidden' : 'visible';
+    lineFull.style.visibility = out1 >= 1 ? 'hidden' : 'visible';
+
+    const ut = seg(lt, T_TITLE, T_TITLE + 0.36);
+    title.style.transform = 'translate(' + (-440 * (1 - outBack(ut, 1.2)) - 140 * out1).toFixed(1) + 'px,0)';
+    title.style.opacity = String(cl(ut * 5));
+
+    const uu = E['power3.out'](seg(lt, T_UL, T_UL + 0.34));
+    ul.style.transform = 'scaleX(' + uu.toFixed(4) + ')';
+    ul.style.opacity = uu <= 0 ? '0' : '1';
+
+    const us = seg(lt, T_SUB, T_SUB + 0.30);
+    sub.style.opacity = String(cl(us * 4));
+    sub.style.transform = 'translateY(' + ((1 - E['power2.out'](us)) * 22).toFixed(1) + 'px)';
+
+    const ug = seg(lt, T_GLASS, T_GLASS + 0.42);
+    const eg = outBack(ug, 1.15);
+    glass.style.opacity = String(cl(ug * 4));
+    glass.style.transform = 'translate(' + ((1 - eg) * 150 + 140 * out1).toFixed(1) + 'px,' + ((1 - eg) * 34).toFixed(1) + 'px) rotate(' + (1.6 - eg * 1.6).toFixed(2) + 'deg)';
+
+    if (lt <= SW2 + 0.34) {
+      // 主线 46.05→47.40 由左到右缓缓画出：0.35 匀速 + 0.65 power2.out 的混合 ease-out，
+      // 起笔快、越画越慢，但收笔仍保持约 5–6 px/帧（不会慢到看起来停住）
+      const uch = seg(lt, T_CH0, T_CH1);
+      const pc = 0.35 * uch + 0.65 * E['power2.out'](uch);
+      const pcs = E['power1.out'](seg(lt, T_CH0 + 0.15, T_CH1 - 0.20));
+      const breathe = lt > T_CH1 ? Math.sin((lt - T_CH1) * 3.1) * 5.5 : 0;
+      chartG.setAttribute('transform', 'translate(0 ' + breathe.toFixed(1) + ')');
+      lineMain.setAttribute('stroke-dashoffset', (100 * (1 - pc)).toFixed(2));
+      lineSub.setAttribute('stroke-dashoffset', (100 * (1 - pcs)).toFixed(2));
+      areaPath.setAttribute('opacity', (0.96 * pc).toFixed(3));
+      // 面积填充随笔尖裁切：只露出已画到的 x 范围
+      areaClipRect.setAttribute('width', pc >= 1 ? '580' : (chartHead(pc)[0] + 3).toFixed(1));
+      // 扫描光点：始终贴在橙色主线笔尖（与 dashoffset 同一进度），身后拖一段橙色光带；画完即交给终端圆点
+      if (lt >= T_CH0 && pc < 1) {
+        const hp = chartHead(pc);
+        const pulse = 0.5 + 0.5 * Math.sin(lt * 15);
+        scanCore.setAttribute('cx', hp[0].toFixed(1)); scanCore.setAttribute('cy', hp[1].toFixed(1));
+        scanGlow.setAttribute('cx', hp[0].toFixed(1)); scanGlow.setAttribute('cy', hp[1].toFixed(1));
+        scanCore.setAttribute('r', (4.2 + 1.6 * pulse).toFixed(2));
+        scanCore.setAttribute('opacity', '1');
+        scanGlow.setAttribute('r', (13 + 5 * pulse).toFixed(2));
+        scanGlow.setAttribute('opacity', (0.26 + 0.18 * pulse).toFixed(3));
+        // 拖尾：6% 弧长的橙色光带，终点 = 笔尖（pathLength=100，dashoffset=−(pc−0.06)×100）
+        const tp = pc - 0.06;
+        if (tp > 0) { scanTail.setAttribute('opacity', '0.40'); scanTail.setAttribute('stroke-dashoffset', (-tp * 100).toFixed(2)); }
+        else scanTail.setAttribute('opacity', '0');
+      } else { scanCore.setAttribute('opacity', '0'); scanGlow.setAttribute('opacity', '0'); scanTail.setAttribute('opacity', '0'); }
+      // 终端圆点在 47.40 折线画完时弹出，之后随呼吸脉动
+      const done = seg(lt, T_CH1 - 0.06, T_CH1 + 0.14);
+      chartDot.setAttribute('opacity', done <= 0 ? '0' : '1');
+      chartDot.setAttribute('r', (7.5 * (0.4 + 0.6 * outBack(done, 2.8)) * (lt > T_CH1 + 0.14 ? 1 + 0.14 * Math.sin((lt - T_CH1) * 9) : 1)).toFixed(2));
+    }
+
+    const uln = E['power3.out'](seg(lt, T_LINE, T_LINE + 0.45));
+    lineFull.style.transform = 'scaleX(' + uln.toFixed(4) + ')';
+    lineFull.style.opacity = uln <= 0 ? '0' : '1';
+
+    // ===== 第二段：追平跑道（47.92–50.13） =====
+    dimEl.style.opacity = (0.62 * E['power2.inOut'](seg(lt, SW2, SW2 + 0.30))).toFixed(3);
+
+    if (lt < SW2) { p2.style.visibility = 'hidden'; }
+    else {
+      p2.style.visibility = 'visible';
+      p2.style.opacity = String(cl(seg(lt, SW2 + 0.02, SW2 + 0.22) * 1.4));
+
+      // 锁合瞬间 3 帧轻震（hero 冲击感，幅度 ≤ 4px）
+      let dx = 0, dy = 0;
+      const q = lt - LOCK;
+      if (q >= 0 && q < 0.13) {
+        const k = Math.floor(q * 30), amp = 4 * (1 - q / 0.13);
+        dx = [1, -1, 0.6, -0.4][k % 4] * amp;
+        dy = [0.5, 0.6, -0.7, 0.2][k % 4] * amp;
+      }
+      p2.style.transform = 'translate(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px)';
+
+      // 跑道 + 刻度
+      const ur = E['power3.out'](seg(lt, T_RUN, T_RUN + 0.24));
+      runway.style.transform = 'scaleX(' + ur.toFixed(4) + ')';
+      rticks.style.opacity = String(cl(ur * 1.25));
+
+      // 两枚圆形标记：47.56/47.62 弹出 → 47.74–47.84 预备外拉 → 47.84–48.10 相向移动 → 在 x=860/1060 锁合
+      const mIn = seg(lt, T_MK, T_MK + 0.22);
+      const mIn2 = seg(lt, T_MK + 0.06, T_MK + 0.28);
+      const eIn1 = outBack(mIn, 2.2), eIn2 = outBack(mIn2, 2.2);
+      const ua = E['power2.out'](seg(lt, T_ANT0, T_M0));
+      const um = E['power2.inOut'](seg(lt, T_M0, LOCK));
+      const cxL = 378 - 16 * ua + (860 - 378) * um;
+      const cxR = 1542 + 16 * ua + (1060 - 1542) * um;
+      mkL.style.opacity = String(cl(mIn * 4));
+      mkL.style.transform = 'translateX(' + (cxL - 100).toFixed(1) + 'px) scale(' + (0.4 + 0.6 * eIn1).toFixed(3) + ')';
+      mkR.style.opacity = String(cl(mIn2 * 4));
+      mkR.style.transform = 'translateX(' + (cxR - 100).toFixed(1) + 'px) scale(' + (0.4 + 0.6 * eIn2).toFixed(3) + ')';
+
+      // 锁合：对齐括号 + 冲击环 + 放射短线
+      const uq = seg(lt, LOCK, LOCK + 0.22);
+      const eq = outBack(uq, 2.6);
+      bracket.style.opacity = String(cl(uq * 6));
+      bracket.style.transform = 'scaleY(' + (0.2 + 0.8 * E['power2.out'](uq)).toFixed(3) + ') scale(' + (0.84 + 0.16 * eq).toFixed(3) + ')';
+
+      const rings = [ring1, ring2];
+      for (let i = 0; i < 2; i++) {
+        const qr = lt - LOCK - i * 0.07;
+        if (qr < 0 || qr > 0.42) { rings[i].style.opacity = '0'; continue; }
+        const pr = qr / 0.42;
+        rings[i].style.opacity = (0.9 * (1 - pr)).toFixed(3);
+        rings[i].style.transform = 'scale(' + (0.5 + 2.1 * E['power2.out'](pr)).toFixed(3) + ')';
+      }
+      const qy = lt - LOCK;
+      if (qy < 0 || qy > 0.36) rays.style.opacity = '0';
+      else {
+        const py = qy / 0.36;
+        rays.style.opacity = (0.95 * (1 - py)).toFixed(3);
+        rays.style.transform = 'rotate(' + (16 * py).toFixed(1) + 'deg) scale(' + (0.56 + 0.82 * E['power2.out'](py)).toFixed(3) + ')';
+      }
+
+      // 「= 追平」徽标 48.25
+      const utie = seg(lt, TIE, TIE + 0.26);
+      const etie = outBack(utie, 2.6);
+      tieWrap.style.opacity = String(cl(utie * 5));
+      if (utie < 1) tie.style.transform = 'translateY(' + ((1 - etie) * -56).toFixed(1) + 'px) rotate(-2deg) scale(' + (0.42 + 0.58 * etie).toFixed(3) + ')';
+      else {
+        const pu = 1 + 0.022 * Math.sin((lt - TIE) * 7) * cl((lt - TIE - 0.18) / 0.3);
+        tie.style.transform = 'rotate(-2deg) scale(' + pu.toFixed(4) + ')';
+      }
+
+      // 耗时轨道 48.85（只让轨道本体与刻度做 scaleX 展开；标签独立淡入 + 上移，不被压扁）
+      const utrk = seg(lt, T_TRK, T_TRK + 0.26);
+      trk.style.opacity = String(cl(utrk * 3.5));
+      trkIn.style.transform = 'scaleX(' + E['power3.out'](utrk).toFixed(4) + ')';
+      const ulbl = seg(lt, T_TRK + 0.03, T_TRK + 0.25);
+      trkLabel.style.opacity = String(cl(ulbl * 3));
+      trkLabel.style.transform = 'translateY(' + ((1 - E['power2.out'](ulbl)) * 14).toFixed(1) + 'px)';
+
+      const ugate = seg(lt, T_GATE, T_GATE + 0.28);
+      const egate = outBack(ugate, 2.4);
+      gate.style.opacity = String(cl(ugate * 4));
+      gate.style.transform = 'scaleY(' + (0.15 + 0.85 * E['power2.out'](ugate)).toFixed(3) + ')';
+      gtagWrap.style.opacity = String(cl(ugate * 5));
+      gtag.style.transform = 'rotate(-2deg) scale(' + (0.4 + 0.6 * egate).toFixed(3) + ')';
+
+      // 亮橙圆点：49.09 弹出，49.15 → 49.45 一口气跑到 48%（smoothstep 起步/刹停，停在门前不越线）
+      const udotIn = seg(lt, T_DOT0 - 0.06, T_DOT0 + 0.14);
+      const edotIn = outBack(udotIn, 2.4);
+      let f;
+      if (lt < T_DOT0) f = 0;
+      else if (lt < T_DOT1) f = 0.48 * U.smooth(seg(lt, T_DOT0, T_DOT1));
+      else f = 0.48;
+      const dotX = 250 + 1420 * f;
+      dot.style.opacity = String(cl(udotIn * 4));
+      dot.style.transform = 'translateX(' + (dotX - 22).toFixed(1) + 'px) scale(' + (0.3 + 0.7 * edotIn).toFixed(3) + ')';
+      trail.style.width = Math.max(0, dotX - 250).toFixed(1) + 'px';
+      // 光晕呼吸：从 P2_hold_start（49.35，cue 不变）开始起搏，圆点停稳后继续轻脉动
+      const paused = lt > HOLD ? cl((lt - HOLD) / 0.3) : 0;
+      halo.style.transform = 'scale(' + (1 + 0.22 * Math.sin((lt - HOLD) * 7.5) * paused).toFixed(3) + ')';
+
+      // 聚光罩：49.50–49.87 收窄到 72%（0.37 s 屏息），49.87–50.13 保持收窄后的静止画面
+      if (lt < T_SPOT0 - 0.02) spot.style.opacity = '0';
+      else {
+        const usp = E['power2.inOut'](seg(lt, T_SPOT0, T_SPOT1));
+        const rx = lerp(2400, 700, usp), ry = lerp(1500, 400, usp);
+        spot.style.opacity = '1';
+        spot.style.background = 'radial-gradient(ellipse ' + rx.toFixed(0) + 'px ' + ry.toFixed(0) + 'px at 960px 540px, rgba(5,8,16,0) 0%, rgba(5,8,16,0) 70%, rgba(5,8,16,.52) 90%, rgba(5,8,16,.90) 100%)';
+      }
+    }
+  }
+
+  // —— 时间轴：一条线性 tween 把镜头内时间从 0 推到 DUR；setter 直接呼叫 update（纯函数，seek 必触发）——
+  const clock = { _t: 0 };
+  Object.defineProperty(clock, 't', { get() { return this._t; }, set(v) { this._t = v; update(v); } });
+  const TL = gsap.timeline({ paused: true });
+  TL.to(clock, { t: DUR, duration: DUR, ease: 'none' });
+  window.__timelines = window.__timelines || {};
+  window.__timelines['S8'] = TL;
+  update(0);
+})(window);
+      </script>
+    </template>
+  </body>
+</html>

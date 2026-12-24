@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>S1 · 开场总览（0–5.84）</title>
+    <!-- 子合成（sub-composition）：<head> 会被丢掉，style 与 script 一律写在 <template> 里。 -->
+  </head>
+  <body>
+    <template id="S1-template">
+      <style>
+        @font-face { font-family: 'NSC900'; src: url('assets/fonts/NotoSansSC-Black.ttf') format('truetype'); font-weight: 900; font-display: block; }
+        @font-face { font-family: 'NSC700'; src: url('assets/fonts/NotoSansSC-Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+        [data-composition-id="S1"] { position: absolute; inset: 0; overflow: hidden; }
+[data-composition-id="S1"] { background: var(--cream); color: var(--navy); }
+/* ============================================================
+       * S1 · 开场总览：大标题 + 双主角字牌 + 双钩子卡 + 官方主视觉
+       * ============================================================ */
+      .s1-aura { position: absolute; right: -180px; top: -80px; width: 1300px; height: 1150px;
+        background: radial-gradient(circle at 55% 55%, rgba(255, 190, 120, .36) 0%, rgba(255, 205, 145, .14) 42%, rgba(255, 215, 160, 0) 70%); z-index: 2; }
+      .s1-source { position: absolute; right: 78px; top: 44px; z-index: 30; display: flex; align-items: center; gap: 12px;
+        font-family: 'NSC700'; font-size: 26px; color: rgba(28, 35, 51, .86); white-space: nowrap; transform-origin: 100% 50%; }
+      .s1-source i { width: 12px; height: 12px; border-radius: 50%; background: var(--orange); display: inline-block; }
+      .s1-title { position: absolute; left: 106px; top: 110px; z-index: 30; font-family: 'NSC900'; font-size: 148px; line-height: 1.06;
+        letter-spacing: -.015em; color: var(--navy); white-space: nowrap; }
+      .s1-title .tb { display: inline-block; transform-origin: 50% 12%; }
+      .s1-title .ai { color: var(--orange); position: relative; display: inline-block; padding: 0 6px; }
+      .s1-title .ai::after { content: ''; position: absolute; left: 2px; right: 0; bottom: 12px; height: 20px; background: rgba(242, 96, 57, .26); border-radius: 10px; z-index: -1;
+        transform-origin: 0 50%; transform: scaleX(var(--ai-sweep, 1)); }
+
+      .s1-plate { position: absolute; top: 300px; z-index: 34; height: 78px; display: flex; align-items: center; justify-content: center;
+        font-family: 'NSC900'; font-size: 42px; letter-spacing: .005em; white-space: nowrap; border-radius: 12px; color: #FFF9EA; }
+      .s1-plate.p1 { left: 108px; width: 384px; background: var(--orange); box-shadow: 6px 7px 0 rgba(28, 35, 51, .17); transform: rotate(-.8deg); }
+      .s1-plate.p2 { left: 508px; width: 432px; background: var(--navy); box-shadow: 6px 7px 0 rgba(28, 35, 51, .17); transform: rotate(.7deg); z-index: 33; }
+      .s1-plate .pl-u { position: absolute; left: 18px; right: 18px; bottom: 7px; height: 5px; border-radius: 3px; background: var(--teal);
+        transform-origin: 0 50%; transform: scaleX(0); }
+
+      .s1-hooks { position: absolute; left: 108px; top: 412px; z-index: 32; display: flex; gap: 24px; align-items: stretch; }
+      .s1-hook { height: 390px; border-radius: 14px; position: relative; overflow: hidden; }
+      .s1-hook.h-white { width: 366px; background: #FFFDF4; border: 4px solid var(--navy); color: var(--navy); box-shadow: 8px 9px 0 rgba(28, 35, 51, .16); transform-origin: 50% 62%; }
+      .s1-hook.h-navy { width: 420px; background: var(--navy); border: 4px solid var(--navy); color: #FFF9EA; box-shadow: 8px 9px 0 rgba(28, 35, 51, .16); }
+      .s1-hook .hk-label { display: flex; align-items: center; gap: 10px; padding: 24px 26px 0; font-family: 'NSC900'; font-size: 31px; letter-spacing: .02em; }
+      .s1-hook .hk-label i { width: 13px; height: 13px; border-radius: 50%; display: inline-block; background: var(--orange); }
+      .s1-hook.h-navy .hk-label { color: var(--lime); }
+      .s1-hook.h-navy .hk-label i { background: var(--lime); }
+      .s1-hook .big65 { position: absolute; left: 20px; top: 68px; font-family: 'NSC900'; font-size: 232px; line-height: .9; letter-spacing: -.05em; color: var(--orange); transform-origin: 24% 62%; }
+      .s1-hook .fen { position: absolute; left: 292px; top: 208px; font-family: 'NSC900'; font-size: 54px; color: var(--navy); }
+      .s1-hook .hk-foot { position: absolute; left: 26px; right: 22px; bottom: 22px; font-family: 'NSC700'; font-size: 21px; line-height: 1.36; color: rgba(28, 35, 51, .72); white-space: normal; }
+      .s1-hook.h-navy .line-a { position: absolute; left: 26px; top: 88px; font-family: 'NSC900'; font-size: 58px; color: #FFF9EA; }
+      .s1-hook.h-navy .line-b { position: absolute; left: 22px; top: 150px; font-family: 'NSC900'; font-size: 124px; line-height: 1; color: #FF8760; letter-spacing: -.03em; transform-origin: 36% 60%; }
+      .s1-hook.h-navy .hk-foot { color: rgba(251, 242, 214, .74); }
+      .s1-hook .corner-mark { position: absolute; right: 18px; top: 18px; width: 28px; height: 28px; border-top: 4px solid currentColor; border-right: 4px solid currentColor; opacity: .55; }
+
+      .s1-hero { position: absolute; left: 982px; top: 300px; width: 818px; z-index: 36; transform: rotate(1.3deg); }
+      .s1-hero .ev-frame { padding: 12px; }
+      .s1-hero img { display: block; width: 790px; height: 415px; object-fit: cover; border-radius: 5px; }
+      .s1-hero-cap { margin-top: 10px; padding-left: 14px; font-family: 'NSC700'; font-size: 23px; color: rgba(28, 35, 51, .78); white-space: nowrap; }
+      .s1-hero-cap b { font-family: 'NSC900'; color: var(--navy); }
+      .s1-tag { position: absolute; left: 982px; top: 800px; z-index: 38; display: flex; gap: 14px; align-items: center; }
+      .s1-tag span { display: inline-flex; align-items: center; height: 46px; padding: 0 18px; border-radius: 8px; font-family: 'NSC900'; font-size: 24px;
+        letter-spacing: .03em; color: var(--navy); background: rgba(255, 250, 236, .82); border: 2.5px solid rgba(28, 35, 51, .72); }
+      .s1-tag span.hot { background: var(--orange); border-color: var(--orange); color: #FFF9EA; }
+      [data-composition-id="S1"] .s1-title .ai { isolation: isolate; }
+
+      /* —— 入场用临时元素（终态在 4.75 s 前全部退场或到位，保持已核准构图不变）—— */
+      .s1-ul { position: absolute; left: 112px; top: 279px; width: 1088px; height: 9px; border-radius: 5px; background: var(--orange);
+        z-index: 29; transform-origin: 0 50%; opacity: 0; }
+      .s1-limtag { position: absolute; left: 112px; top: 304px; z-index: 31; height: 74px; padding: 0 30px; display: inline-flex; align-items: center; gap: 14px;
+        background: var(--lime); color: var(--navy); border: 3px solid var(--navy); border-radius: 10px;
+        font-family: 'NSC900'; font-size: 40px; letter-spacing: .02em; white-space: nowrap; box-shadow: 6px 7px 0 rgba(28, 35, 51, .16);
+        opacity: 0; transform-origin: 18% 60%; }
+      .s1-limtag i { width: 0; height: 0; border-left: 18px solid var(--orange); border-top: 11px solid transparent; border-bottom: 11px solid transparent; display: inline-block; }
+
+      .s1-bar { position: absolute; left: 108px; top: 336px; z-index: 33; width: 1128px; height: 194px; padding: 0 56px; display: flex; align-items: center; gap: 34px;
+        background: var(--navy); color: #FFF9EA; border-radius: 12px; box-shadow: 11px 13px 0 rgba(28, 35, 51, .18); opacity: 0; }
+      .s1-bar .bar-txt { font-family: 'NSC900'; font-size: 102px; letter-spacing: .015em; line-height: 1; white-space: nowrap; }
+      .s1-bar .bar-arrow { font-family: 'NSC900'; font-size: 118px; line-height: 1; color: var(--orange-hi); transform: translateY(-5px); }
+      .s1-bar .bar-u { position: absolute; left: 56px; bottom: 30px; width: 830px; height: 11px; border-radius: 6px; background: var(--orange);
+        transform-origin: 0 50%; transform: scaleX(0); }
+
+      .s1-link { position: absolute; left: 470px; top: 602px; width: 32px; height: 7px; border-radius: 4px; background: var(--orange); z-index: 35;
+        box-shadow: 0 0 0 3px rgba(251, 242, 214, .92); transform-origin: 0 50%; opacity: 0; }
+
+      </style>
+
+      <div id="S1-root" data-composition-id="S1" data-width="1920" data-height="1080" data-duration="5.840">
+        <div class="cam" id="S1-cam">
+        <div class="bg-paper"></div>
+        <div class="s1-aura"></div>
+        <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+
+        <div class="s1-source"><i></i><span>来源：Simon Willison · 12 月 21 日 23:59</span></div>
+        <div class="s1-title" data-layout-allow-overlap><span class="tb" data-layout-allow-overlap>每日</span> <span class="tb" data-layout-allow-overlap><span class="ai" data-layout-allow-overlap>AI</span></span> <span class="tb" data-layout-allow-overlap>科技</span><span class="tb" data-layout-allow-overlap>快报</span></div>
+
+        <div class="s1-ul" id="s1-ul"></div>
+        <div class="s1-limtag" id="s1-limtag" data-layout-allow-overlap><i data-layout-allow-overlap></i><span data-layout-allow-overlap>今天最值得看</span></div>
+        <div class="s1-bar" id="s1-bar" data-layout-allow-overlap>
+          <span class="bar-txt" data-layout-allow-overlap>今天这条最值得看</span><span class="bar-arrow" data-layout-allow-overlap>→</span>
+          <span class="bar-u" id="s1-bar-u" data-layout-allow-overlap></span>
+        </div>
+
+        <div class="s1-plate p1" id="s1-p1">Claude Opus 5.6</div>
+        <div class="s1-plate p2" id="s1-p2">Claude Sonnet 5.6<span class="pl-u" id="s1-p2-u"></span></div>
+
+        <div class="s1-hooks">
+          <div class="s1-hook h-white" id="s1-hook1">
+            <div class="corner-mark"></div>
+            <div class="hk-label"><i data-layout-allow-overlap></i><span data-layout-allow-overlap>智能指数</span></div>
+            <div class="big65" id="s1-big65" data-layout-allow-overlap>65</div><div class="fen" data-layout-allow-overlap>分</div>
+            <div class="hk-foot">Artificial Analysis<br/>智能指数榜单 · 最高档</div>
+          </div>
+          <div class="s1-hook h-navy" id="s1-hook2">
+            <div class="corner-mark" style="color:#D8E183;"></div>
+            <div class="hk-label"><i data-layout-allow-overlap></i><span data-layout-allow-overlap>使用成本</span></div>
+            <div class="line-a" data-layout-allow-overlap>不到</div>
+            <div class="line-b" id="s1-lineb" data-layout-allow-overlap>一半</div>
+            <div class="hk-foot">对比 Opus 5.6 旗舰</div>
+          </div>
+        </div>
+        <div class="s1-link" id="s1-link" data-layout-allow-overlap></div>
+
+        <div class="s1-hero" id="s1-hero">
+          <div class="ev-frame"><img src="assets/img/01_anthropic_opus56_sonnet56_hero.jpg" alt="Anthropic 官方双模型主视觉" /></div>
+          <div class="s1-hero-cap"><b>Claude Opus 5.6 × Sonnet 5.6</b> · 官方主视觉原图</div>
+        </div>
+        <div class="s1-tag" id="s1-tag">
+          <span class="hot">本期主角</span><span>旗舰 × 轻量</span><span>同日发布</span>
+        </div>
+        </div>
+      </div>
+
+      <script>
+(function (root) {
+  'use strict';
+  const ID = 'S1';
+  const SHOT = root.Kit.shot(ID), T0 = SHOT.start;
+  const U = root.U, clamp = U.clamp, lerp = U.lerp, E = U.E;
+  const stage = document.querySelector('[data-hf-authored-id="S1-root"]') || document.getElementById('S1-root') || document.querySelector('[data-composition-id="S1"]');
+  const world = stage.querySelector('#S1-cam');
+
+  // 元素
+  const blocks = Array.from(stage.querySelectorAll('.s1-title .tb'));
+  const ai = stage.querySelector('.s1-title .ai');
+  const src = stage.querySelector('.s1-source');
+  const ul = stage.querySelector('#s1-ul');
+  const limtag = stage.querySelector('#s1-limtag');
+  const bar = stage.querySelector('#s1-bar');
+  const barU = stage.querySelector('#s1-bar-u');
+  const p1 = stage.querySelector('#s1-p1');
+  const p2 = stage.querySelector('#s1-p2');
+  const p2u = stage.querySelector('#s1-p2-u');
+  const hook1 = stage.querySelector('#s1-hook1');
+  const hook2 = stage.querySelector('#s1-hook2');
+  const big65 = stage.querySelector('#s1-big65');
+  const lineB = stage.querySelector('#s1-lineb');
+  const link = stage.querySelector('#s1-link');
+  const hero = stage.querySelector('#s1-hero');
+  const tagItems = Array.from(stage.querySelectorAll('#s1-tag span'));
+
+  // 参考 #2 实测卡片入场曲线：0.33 s、回弹 11.9%
+  const BACK = U.bez(0.134, 0.712, 0.003, 1.465);
+  const POP = U.bez(0.34, 1.56, 0.64, 1);
+
+  // 计划时间（镜头内秒，S1 从 0.00 开始，与全片时间相同）
+  const T = {
+    title: [0.00, 0.06, 0.12, 0.18], titleDur: 0.16,
+    srcStamp: 0.22,
+    sweep0: 0.30, sweep1: 0.95,
+    ulOut0: 1.66, ulOut1: 1.92,
+    limIn: 0.60, limOut: 1.28, limGone: 1.46,
+    barIn: 1.34, barDur: 0.28, barU: 1.75, barOut: 2.52, barGone: 2.86,
+    p1: 2.98, p1Dur: 0.33,
+    p2: 3.45, p2Dur: 0.30, p2u: 3.50, p2uDur: 0.35,
+    hero: 3.70, heroDur: 0.33,
+    tags: 4.02, tagGap: 0.07, tagDur: 0.22,
+    hook1: 4.15, hook1Dur: 0.24,
+    hook2: 4.64, hook2Dur: 0.18,
+    link: 5.10, linkDur: 0.18
+  };
+
+  function update(lt) {
+    world.style.transform = root.Kit.cam(ID, lt);
+
+    // 1) 标题逐块落版：1.08 → 1.0，带 2 帧回弹
+    blocks.forEach((b, i) => {
+      const t0 = T.title[i];
+      const p = clamp((lt - t0) / T.titleDur);
+      let s = 1 + 0.08 * (1 - E['power3.out'](p));
+      const q = lt - (t0 + T.titleDur);
+      if (p >= 1 && q >= 0 && q < 0.067) s += 0.012 * Math.sin(Math.PI * q / 0.067);
+      b.style.transform = 'scale(' + s.toFixed(4) + ')';
+    });
+
+    // 2) 来源小字 0.22 s 印出（轻压印）
+    {
+      const p = clamp((lt - T.srcStamp) / 0.16);
+      const s = p > 0 ? 1 + 0.07 * (1 - E['power3.out'](p)) : 1.0;
+      src.style.transform = 'scale(' + s.toFixed(4) + ')';
+    }
+
+    // 3) 橙红下划线 0.30–0.95 从左向右扫出（整条标题下），1.66 起由深蓝横条接手时向左收掉
+    {
+      const v = E['power2.inOut'](clamp((lt - T.sweep0) / (T.sweep1 - T.sweep0)));
+      const out = clamp((lt - T.ulOut0) / (T.ulOut1 - T.ulOut0));
+      ul.style.opacity = Math.min(clamp((lt - T.sweep0) / 0.05), 1 - clamp((lt - T.ulOut1 - 0.08) / 0.10)).toFixed(3);
+      ul.style.transform = 'scaleX(' + (v * (1 - E['power2.in'](out))).toFixed(4) + ')';
+      const va = E['power2.inOut'](clamp((lt - T.sweep0) / (T.sweep1 - T.sweep0)));
+      ai.style.setProperty('--ai-sweep', va.toFixed(4));
+    }
+
+    // 4) 黄绿标签「今天最值得看」0.60 弹出，1.28 退场
+    {
+      const pin = clamp((lt - T.limIn) / 0.24);
+      const pout = clamp((lt - T.limOut) / (T.limGone - T.limOut));
+      const op = Math.min(clamp((lt - T.limIn) / 0.05), 1 - pout);
+      limtag.style.opacity = op.toFixed(3);
+      const sc = (pin > 0 ? 0.55 + 0.45 * POP(pin) : 0.55) * (1 - 0.10 * E['power2.in'](pout));
+      const dy = 46 * E['power2.in'](pout);
+      limtag.style.transform = 'translateY(' + dy.toFixed(2) + 'px) rotate(-1.2deg) scale(' + sc.toFixed(4) + ')';
+    }
+
+    // 5) 深蓝横条 1.34 滑入，1.75 下划线，2.52 退场
+    {
+      const pin = clamp((lt - T.barIn) / T.barDur);
+      const pout = clamp((lt - T.barOut) / (T.barGone - T.barOut));
+      const ein = E['power2.out'](pin), eout = E['power2.in'](pout);
+      const dx = -190 * (1 - ein) - 170 * eout;
+      const sc = 0.955 + 0.045 * ein - 0.06 * eout;
+      bar.style.opacity = Math.min(clamp((lt - T.barIn) / 0.05), 1 - clamp((lt - T.barOut - 0.12) / 0.14)).toFixed(3);
+      bar.style.transform = 'translateX(' + dx.toFixed(2) + 'px) scale(' + sc.toFixed(4) + ')';
+      const pu = E['power2.out'](clamp((lt - T.barU) / 0.25));
+      barU.style.transform = 'scaleX(' + pu.toFixed(4) + ')';
+    }
+
+    // 6) 双模型字牌：2.98 橙牌自上方 40 px 砸落（参考 #2 曲线）；3.45 深蓝牌自左滑入
+    {
+      const p = clamp((lt - T.p1) / T.p1Dur);
+      const e = BACK(p);
+      const dy = -40 * (1 - e), sc = 0.984 + 0.016 * e;
+      p1.style.opacity = clamp((lt - T.p1) / 0.045).toFixed(3);
+      p1.style.transform = 'translateY(' + dy.toFixed(2) + 'px) scale(' + sc.toFixed(4) + ') rotate(-0.8deg)';
+    }
+    {
+      const p = clamp((lt - T.p2) / T.p2Dur);
+      const e = E['power3.out'](p);
+      const dx = -130 * (1 - e);
+      p2.style.opacity = clamp((lt - T.p2) / 0.08).toFixed(3);
+      p2.style.transform = 'translateX(' + dx.toFixed(2) + 'px) rotate(0.7deg)';
+      const pu = E['power2.out'](clamp((lt - T.p2u) / T.p2uDur));
+      p2u.style.transform = 'scaleX(' + pu.toFixed(4) + ')';
+      p2u.style.opacity = lt >= T.p2u ? '1' : '0';
+    }
+
+    // 7) 官方主视觉 01 证据卡：3.70 从右上方弹入并逆时针转 −1.2°（终态 rotate 1.3deg）
+    {
+      const p = clamp((lt - T.hero) / T.heroDur);
+      const e = BACK(p);
+      const dx = 96 * (1 - e), dy = -62 * (1 - e);
+      const rot = 2.5 + (1.3 - 2.5) * e;
+      const sc = 0.92 + 0.08 * e;
+      hero.style.opacity = clamp((lt - T.hero) / 0.05).toFixed(3);
+      hero.style.transform = 'translate(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px) rotate(' + rot.toFixed(3) + 'deg) scale(' + sc.toFixed(4) + ')';
+    }
+
+    // 8) 主视觉下方三枚标签：4.02 起依序弹出
+    tagItems.forEach((el, i) => {
+      const t0 = T.tags + i * T.tagGap;
+      const p = clamp((lt - t0) / T.tagDur);
+      const e = POP(p);
+      el.style.opacity = clamp((lt - t0) / 0.05).toFixed(3);
+      el.style.transform = 'scale(' + (0.56 + 0.44 * e).toFixed(4) + ')';
+    });
+
+    // 9) 钩子一「65 分」4.15 弹出（字块 1.25 → 1.0）；钩子二「不到一半」4.64 从右弹入
+    {
+      const p = clamp((lt - T.hook1) / T.hook1Dur);
+      const e = E['power3.out'](p);
+      hook1.style.opacity = clamp((lt - T.hook1) / 0.04).toFixed(3);
+      hook1.style.transform = 'scale(' + (1 + 0.16 * (1 - e)).toFixed(4) + ')';
+      const p65 = clamp((lt - T.hook1) / 0.22);
+      const s65 = 1 + 0.25 * (1 - E['power3.out'](p65));
+      big65.style.transform = 'scale(' + s65.toFixed(4) + ')';
+    }
+    {
+      const p = clamp((lt - T.hook2) / T.hook2Dur);
+      const e = BACK(p);
+      hook2.style.opacity = clamp((lt - T.hook2) / 0.035).toFixed(3);
+      hook2.style.transform = 'translateX(' + (118 * (1 - e)).toFixed(2) + 'px)';
+      const pb = clamp((lt - T.hook2) / 0.20);
+      lineB.style.transform = 'scale(' + (1 + 0.22 * (1 - E['power3.out'](pb))).toFixed(4) + ')';
+    }
+
+    // 10) 5.10 两枚钩子之间的细橙线连接
+    {
+      const p = clamp((lt - T.link) / T.linkDur);
+      link.style.opacity = lt >= T.link ? '1' : '0';
+      link.style.transform = 'scaleX(' + E['power3.out'](p).toFixed(4) + ')';
+    }
+  }
+
+  // —— 时间轴：一条线性 tween 把「镜头内时间」从 0 推到 DUR；setter 直接呼叫 update，seek 一定触发（update 是 t 的纯函数）——
+  const DUR = SHOT.dur;
+  const clock = { _t: 0 };
+  Object.defineProperty(clock, 't', { get() { return this._t; }, set(v) { this._t = v; update(v); } });
+  const TL = gsap.timeline({ paused: true });
+  TL.to(clock, { t: DUR, duration: DUR, ease: 'none' });
+  window.__timelines = window.__timelines || {};
+  window.__timelines['S1'] = TL;
+  update(0);
+})(window);
+
+      </script>
+    </template>
+  </body>
+</html>

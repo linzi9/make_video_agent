@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Local Remotion MCP server (wraps remotion-project CLI without external network)."""
+import json
+import os
+import subprocess
+from pathlib import Path
+from mcp.server.fastmcp import FastMCP
+
+mcp = FastMCP("remotion-local")
+
+BASE = Path(os.environ.get("REMOTION_BASE", r"C:\Users\MECHREVO\Desktop\yingshihouqi\remotion-project"))
+FFPROBE = r"C:\Users\MECHREVO\Desktop\jiaoyu\runtime\ffmpeg\bin\ffprobe.exe"
+
+
+def _cli_cmd(extra):
+    cli = BASE / "node_modules" / ".bin" / "remotion.cmd"
+    env = dict(os.environ, REMOTION_TELEMETRY_DISABLED="1", NODE_NO_WARNINGS="1")
+    return (["cmd.exe", "/c", str(cli)] + extra, str(BASE), env)
+
+
+def _run(extra, timeout=600):
+    cmd, cwd, env = _cli_cmd(extra)
+    p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, stdin=subprocess.DEVNULL, text=True, timeout=timeout, encoding="utf-8", errors="replace")
+    return {"returncode": p.returncode, "ok": p.returncode == 0, "stdout": (p.stdout or "")[-12000:], "stderr": (p.stderr or "")[-6000:]}
+
+
+@mcp.tool()
+def remotion_info() -> dict:
+    """Return local Remotion installation status and entry file path."""
+    cli = BASE / "node_modules" / ".bin" / "remotion.cmd"
+    r = _run(["versions"], timeout=120)
+    return {"project_dir": str(BASE), "cli_exists": cli.exists(), "entry_point": str(BASE / "src" / "index.ts"), "versions": r["stdout"], "raw": r["stderr"][-500:] if not r["ok"] else ""}
+
+
+@mcp.tool()
+def remotion_compositions(entry_point: str = "", props: dict | None = None, project_dir: str = "") -> dict:
+    """List available Remotion composition IDs from an entry file (default: remotion-project/src/index.ts)."""
+    ep = entry_point or str(BASE / "src" / "index.ts")
+    args = ["compositions", ep]
+    if props:
+        args += ["--props", json.dumps(props, ensure_ascii=False)]
+    cwd = project_dir or str(BASE)
+    r = _run(args, timeout=300)
+    r["cwd"] = cwd
+    return r
+
+
+@mcp.tool()
+def remotion_still(composition_id: str, output_path: str, entry_point: str = "", frame: int = 0, props: dict | None = None, scale: float = 1.0) -> dict:
+    """Render a single PNG still frame from a Remotion composition (for style/keyframe verification)."""
+    ep = entry_point or str(BASE / "src" / "index.ts")
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    args = ["still", ep, composition_id, output_path, "--frame", str(frame), "--image-format", "png"]
+    if props:
+        args += ["--props", json.dumps(props, ensure_ascii=False)]
+    if scale and scale != 1.0:
+        args += ["--scale", str(scale)]
+    r = _run(args, timeout=600)
+    p = Path(output_path)
+    r["output_exists"] = p.exists() and p.stat().st_size > 0
+    r["size_bytes"] = p.stat().st_size if p.exists() else 0
+    return r
+
+
+@mcp.tool()
+def remotion_render(composition_id: str, output_path: str, entry_point: str = "", props: dict | None = None, codec: str = "h264", crf: int = 18, concurrency: int = 4, frames: str = "") -> dict:
+    """Render a Remotion composition (or frame range like '0-89') to MP4 and verify with ffprobe."""
+    ep = entry_point or str(BASE / "src" / "index.ts")
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+    args = ["render", ep, composition_id, output_path, "--codec", codec, "--crf", str(crf), "--concurrency", str(concurrency)]
+    if frames:
+        args += ["--frames", frames]
+    if props:
+        args += ["--props", json.dumps(props, ensure_ascii=False)]
+    r = _run(args, timeout=2400)
+    p = Path(output_path)
+    r["output_exists"] = p.exists() and p.stat().st_size > 0
+    r["size_bytes"] = p.stat().st_size if p.exists() else 0
+    if r["output_exists"] and os.path.exists(FFPROBE):
+        pr = subprocess.run([FFPROBE, "-v", "error", "-show_entries", "format=duration:stream=width,height,r_frame_rate,codec_name", "-of", "json", str(p)], capture_output=True, stdin=subprocess.DEVNULL, text=True)
+        r["ffprobe"] = pr.stdout
+    return r
+
+
+if __name__ == "__main__":
+    mcp.run(transport="stdio")

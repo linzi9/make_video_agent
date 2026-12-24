@@ -1,0 +1,114 @@
+[
+  {
+    "id": "A",
+    "name": "暖米纸感信息图（b8wu2 实测母本）",
+    "medium_hint": "2d-vector",
+    "board_image": "analysis/style_board_A.jpg",
+    "palette": {
+      "cream": "#FBF2D6",
+      "paper": "#FFFDF4",
+      "navy": "#1C2333",
+      "orange": "#F26039",
+      "lime": "#D8E183",
+      "teal": "#3D7D73"
+    },
+    "avg_brightness": 0.78,
+    "dark_chapter_ratio": 0.22,
+    "dark_brightness": 0.238,
+    "typography": "超粗无衬线黑体（NotoSansSC-Black），大标题关键词用橙红，大数字 96–160px 几何粗体，卡片深蓝描边 3–4px + 硬阴影",
+    "motifs": [
+      "深蓝胶带刊头",
+      "四角取景框",
+      "双卡深蓝卡头",
+      "大数字滚动+点阵进度",
+      "新闻/官网截图证据卡",
+      "印章斜盖"
+    ],
+    "motion": {
+      "ease_in": "back.out",
+      "bezier": [
+        0.134,
+        0.712,
+        0.003,
+        1.465
+      ],
+      "duration_s": 0.33,
+      "card_stagger_s": 0.22,
+      "title_char_stagger_s": 0.028
+    },
+    "fits": "科技快报、商业拆解、政策解读、知识科普等需要可信感+纸感杂志气质的 1 分钟口播"
+  },
+  {
+    "id": "B",
+    "name": "深空蓝硬核科技数据风",
+    "medium_hint": "2d-vector",
+    "board_image": "analysis/style_board_B.jpg",
+    "palette": {
+      "bg": "#0B1220",
+      "card": "#131C31",
+      "cyan": "#22D3EE",
+      "amber": "#F59E0B",
+      "white": "#F8FAFC"
+    },
+    "avg_brightness": 0.24,
+    "dark_chapter_ratio": 0.75,
+    "dark_brightness": 0.18,
+    "typography": "粗体无衬线英文/数字等宽感 + 白色中文黑体，青蓝发光描边或等宽数据标签，大号 KPI 数字",
+    "motifs": [
+      "细网格背景",
+      "霓虹数据折线/柱状图",
+      "KPI 指标卡",
+      "终端打字机日志",
+      "进度条与状态徽章"
+    ],
+    "motion": {
+      "ease_in": "expo.out",
+      "bezier": [
+        0.16,
+        1.0,
+        0.3,
+        1.0
+      ],
+      "duration_s": 0.28,
+      "card_stagger_s": 0.14,
+      "title_char_stagger_s": 0.02
+    },
+    "fits": "芯片算力、模型跑分、基础设施、参数对比、硬核技术拆解等强数据流主题"
+  },
+  {
+    "id": "C",
+    "name": "瑞士极简编辑海报风",
+    "medium_hint": "2d-vector",
+    "board_image": "analysis/style_board_C.jpg",
+    "palette": {
+      "bg": "#F4F3EE",
+      "ink": "#111111",
+      "red": "#E6322B",
+      "muted": "#8E8C85"
+    },
+    "avg_brightness": 0.86,
+    "dark_chapter_ratio": 0.12,
+    "dark_brightness": 0.12,
+    "typography": "超大号黑体左对齐、严格网格线与留白，黑底白字/朱红块标题，编号索引 01/02/03",
+    "motifs": [
+      "粗黑分隔线",
+      "巨型章节序号",
+      "纯文字大字报",
+      "单块朱红色块",
+      "硬切跳字"
+    ],
+    "motion": {
+      "ease_in": "power4.out",
+      "bezier": [
+        0.16,
+        1.0,
+        0.3,
+        1.0
+      ],
+      "duration_s": 0.22,
+      "card_stagger_s": 0.12,
+      "title_char_stagger_s": 0.018
+    },
+    "fits": "观点评论、犀利观点输出、人物言论金句、政策犀利点评等重观点轻素材的主题"
+  }
+]

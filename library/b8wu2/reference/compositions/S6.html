@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>S6 · 成本对照＋低推理档 59 反超（26.46–35.88）</title>
+    <!-- 子合成（sub-composition）：<head> 会被丢掉，style 与 script 一律写在 <template> 里。 -->
+  </head>
+  <body>
+    <template id="S6-template">
+      <style>
+        @font-face { font-family: 'NSC900'; src: url('assets/fonts/NotoSansSC-Black.ttf') format('truetype'); font-weight: 900; font-display: block; }
+        @font-face { font-family: 'NSC700'; src: url('assets/fonts/NotoSansSC-Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+        [data-composition-id="S6"] { position: absolute; inset: 0; overflow: hidden; }
+[data-composition-id="S6"] { background: var(--cream); color: var(--navy); }
+/* ============================================================
+       * S6 · 米黄信息图双模块同板：成本对照条 + 低推理档 59 反超 55
+       * ============================================================ */
+      .s6-title { position: absolute; left: 506px; top: 46px; z-index: 40; font-family: 'NSC900'; font-size: 54px; line-height: 1.12;
+        color: var(--navy); white-space: nowrap; letter-spacing: -.01em; transform-origin: 0 50%; }
+      .s6-title em { color: var(--orange); font-style: normal; }
+      .s6-title .strike55 { color: var(--teal-deep); }
+      .s6-src { position: absolute; right: 54px; top: 60px; z-index: 40; font-family: 'NSC700'; font-size: 22px; color: rgba(28, 35, 51, .72); white-space: nowrap; }
+
+      .s6-panel { position: absolute; top: 146px; z-index: 30; background: #FFFDF4; border: 4px solid var(--navy); border-radius: 14px;
+        box-shadow: 9px 10px 0 rgba(28, 35, 51, .16); height: 710px; overflow: hidden; }
+      .s6-panel.p-cost { left: 84px; width: 824px; }
+      .s6-panel.p-low { left: 944px; width: 892px; }
+      .s6-head { height: 64px; background: var(--navy); color: #FFF9EA; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; }
+      .s6-head .hl { font-family: 'NSC900'; font-size: 34px; letter-spacing: .02em; white-space: nowrap; }
+      .s6-head .hr { font-family: 'NSC700'; font-size: 25px; color: rgba(251, 242, 214, .84); white-space: nowrap; }
+
+      /* 左：成本对照 */
+      .s6-row-label { position: absolute; left: 28px; font-family: 'NSC900'; font-size: 32px; white-space: nowrap; opacity: 0; }
+      .s6-track { position: absolute; left: 250px; width: 430px; height: 54px; background: #F1E7CD; border-radius: 8px; }
+      .s6-fill { position: absolute; left: 0; top: 0; height: 100%; border-radius: 8px 6px 6px 8px; }
+      .s6-fill.f-navy { background: #1C2333; width: 0; }
+      .s6-fill.f-orange { background: #F26039; width: 0; box-shadow: 4px 0 0 rgba(28, 35, 51, .16); }
+      .s6-val { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-family: 'NSC900'; font-size: 26px; color: #FFF9EA; opacity: 0; white-space: nowrap; }
+      .s6-half { position: absolute; left: 465px; top: 78px; height: 300px; border-left: 4px dashed var(--orange-deep); z-index: 6; opacity: 0; transform-origin: 50% 0; }
+      .s6-half-tag { position: absolute; left: 448px; top: 72px; z-index: 7; background: var(--orange-deep); color: #FFF9EA; font-family: 'NSC900'; font-size: 22px; padding: 3px 10px; border-radius: 6px; white-space: nowrap; opacity: 0; transform-origin: 50% 50%; }
+      .s6-lowtag { position: absolute; left: 452px; top: 222px; z-index: 7; background: #FFF9EA; border: 3px solid var(--orange); color: var(--orange-deep);
+        font-family: 'NSC900'; font-size: 26px; padding: 4px 12px; border-radius: 8px; white-space: nowrap; opacity: 0; transform-origin: 50% 50%; }
+      .s6-frac { position: absolute; left: 26px; top: 318px; z-index: 7; font-family: 'NSC900'; font-size: 196px; line-height: .95; letter-spacing: -.045em;
+        color: var(--orange); white-space: nowrap; text-shadow: 8px 9px 0 rgba(28, 35, 51, .15); opacity: 0; transform-origin: 50% 55%; }
+      .s6-ev11 { position: absolute; left: 556px; top: 328px; width: 234px; z-index: 8; background: #FFFDF4; border: 3px solid var(--navy); border-radius: 8px; padding: 7px; opacity: 0;
+        box-shadow: 5px 6px 0 rgba(28, 35, 51, .14); transform-origin: 50% 50%; }
+      .s6-ev11 img { display: block; width: 100%; height: auto; border-radius: 3px; }
+      .s6-ev11 .cap { margin-top: 5px; font-family: 'NSC700'; font-size: 18px; color: rgba(28, 35, 51, .78); text-align: center; white-space: nowrap; }
+      .s6-note { position: absolute; left: 28px; bottom: 22px; font-family: 'NSC700'; font-size: 22px; color: rgba(28, 35, 51, .58); white-space: nowrap; opacity: 0; }
+
+      /* 右：低推理档 59 反超 55 */
+      .s6-lever-track { position: absolute; left: 32px; top: 86px; width: 220px; height: 48px; border-radius: 26px; background: #EDE2C7; border: 3px solid var(--navy); z-index: 6; }
+      .s6-lever-knob { position: absolute; left: 5px; top: 4px; width: 104px; height: 34px; border-radius: 18px; background: #8C94A3; box-shadow: 2px 3px 0 rgba(28, 35, 51, .22); z-index: 7; }
+      .s6-lever-knob::after { content: attr(data-txt); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'NSC900'; font-size: 22px; color: #FFF9EA; white-space: nowrap; }
+      .s6-lever-lab { position: absolute; left: 36px; top: 138px; width: 212px; display: flex; justify-content: space-between; font-family: 'NSC700'; font-size: 21px; color: rgba(28, 35, 51, .55); z-index: 6; }
+      .s6-lever-lab b { color: var(--orange-deep); font-family: 'NSC900'; }
+
+      /* 30.16 右欄滑入時就預先畫好：0–60 刻度尺＋55 虛線＋「上一代最高檔 55」＋對勾徽章（皆為靜態預畫，不隨時間變化） */
+      .s6-ruler { position: absolute; left: 0; top: 0; width: 884px; height: 702px; z-index: 5; pointer-events: none; }
+      .s6-line55 { position: absolute; left: 56px; top: 241px; width: 298px; border-top: 4px dashed var(--navy); z-index: 5; }
+      .s6-line55-tag { position: absolute; left: 60px; top: 178px; z-index: 8; font-family: 'NSC900'; font-size: 26px; color: var(--navy); white-space: nowrap; background: #FFFDF4; padding: 0 6px; }
+      .s6-check { position: absolute; left: 272px; top: 176px; width: 42px; height: 42px; z-index: 8; border-radius: 50%; background: var(--orange-deep); box-shadow: 3px 4px 0 rgba(28, 35, 51, .2); opacity: 0; transform-origin: 50% 50%; }
+      .s6-check svg { position: absolute; left: 6px; top: 6px; width: 30px; height: 30px; }
+      .s6-bar59 { position: absolute; left: 76px; top: 222px; width: 164px; height: 278px; z-index: 4; border-radius: 10px 10px 3px 3px;
+        background: repeating-linear-gradient(135deg, #F26039 0 18px, #F77450 18px 36px); box-shadow: 7px 8px 0 rgba(28, 35, 51, .16); border: 3px solid var(--navy); opacity: 0; }
+      .s6-bar59-lab { position: absolute; left: 70px; top: 512px; width: 176px; text-align: center; z-index: 5; font-family: 'NSC900'; font-size: 28px; color: var(--orange-deep); white-space: nowrap; opacity: 0; }
+      .s6-big59 { position: absolute; left: 366px; top: 112px; z-index: 6; font-family: 'NSC900'; font-size: 300px; line-height: .92; letter-spacing: -.055em; color: var(--orange);
+        white-space: nowrap; text-shadow: 10px 12px 0 rgba(28, 35, 51, .16); opacity: 0; transform-origin: 42% 62%; }
+      .s6-beat { position: absolute; left: 640px; top: 356px; z-index: 9; background: var(--orange-deep); color: #FFF9EA; font-family: 'NSC900'; font-size: 33px;
+        padding: 6px 16px; border-radius: 10px; white-space: nowrap; opacity: 0; box-shadow: 4px 5px 0 rgba(28, 35, 51, .18); transform-origin: 50% 50%; }
+      .s6-ev10 { position: absolute; left: 390px; top: 432px; width: 464px; z-index: 8; background: #FFFDF4; border: 3px solid var(--navy); border-radius: 8px; padding: 6px 7px 5px; opacity: 0;
+        box-shadow: 5px 6px 0 rgba(28, 35, 51, .13); transform-origin: 50% 50%; }
+      .s6-ev10 img { display: block; width: 100%; height: auto; border-radius: 3px; }
+      .s6-ev10 .cap { margin-top: 4px; font-family: 'NSC700'; font-size: 18px; color: rgba(28, 35, 51, .78); text-align: center; white-space: nowrap; }
+      .s6-low-src { position: absolute; right: 26px; bottom: 22px; font-family: 'NSC700'; font-size: 19px; color: rgba(28, 35, 51, .56); white-space: nowrap; }
+
+      /* 越线爆发：放射线（柱后）+ 橙色上穿箭头（柱外） */
+      .s6-burst { position: absolute; left: 0; top: 0; width: 884px; height: 702px; z-index: 3; pointer-events: none; opacity: 0; transform-origin: 158px 224px; }
+      .s6-arrow { position: absolute; left: 0; top: 0; width: 884px; height: 702px; z-index: 7; pointer-events: none; overflow: visible; }
+      .s6-arrow .shaft-back { fill: none; stroke: #FFFDF4; stroke-width: 28; stroke-linecap: round; opacity: .92; }
+      .s6-arrow .shaft { fill: none; stroke: #F26039; stroke-width: 17; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+      .s6-arrow .head { fill: #F26039; stroke: #FFF9EA; stroke-width: 5; stroke-linejoin: round; opacity: 0; }
+
+      </style>
+
+      <div id="S6-root" data-composition-id="S6" data-width="1920" data-height="1080" data-duration="9.420">
+        <div class="cam" id="S6-cam">
+        <div class="bg-paper"></div>
+        <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+        <div class="s6-title" id="s6-title">完成每个任务的平均成本</div>
+        <div class="s6-src">数据来源：Artificial Analysis 官方图表（整图引用）</div>
+
+        <div class="s6-panel p-cost" id="s6-cost">
+          <div class="s6-head"><span class="hl">成本不到一半</span><span class="hr">对比 Fable 5.2</span></div>
+          <div class="s6-row-label" id="s6-l1" style="top:110px; color:#1C2333;" data-layout-allow-overlap>Fable 5.2</div>
+          <div class="s6-track" style="top:102px;"><div class="s6-fill f-navy" id="s6-fill1"></div><span class="s6-val" id="s6-v100">100%</span></div>
+          <div class="s6-half" id="s6-half"></div><div class="s6-half-tag" id="s6-halftag">一半</div>
+          <div class="s6-row-label" id="s6-l2" style="top:228px; color:#D8431F;" data-layout-allow-overlap>Opus 5.6</div>
+          <div class="s6-track" style="top:218px;"><div class="s6-fill f-orange" id="s6-fill2"><span class="s6-val" id="s6-v42">42%</span></div></div>
+          <div class="s6-lowtag" id="s6-lowtag" data-layout-allow-overlap>成本不到一半</div>
+          <div class="s6-frac" id="s6-frac" data-layout-allow-overlap>＜1/2</div>
+          <div class="s6-ev11" id="s6-ev11"><img src="assets/img/11_aa_intelligence_vs_cost_section.png" alt="AA 智能指数与成本散点图" /><div class="cap">AA 原始散点图（整图）</div></div>
+          <div class="s6-note" id="s6-note">相对长度示意，非绝对金额</div>
+        </div>
+
+        <div class="s6-panel p-low" id="s6-low">
+          <div class="s6-head"><span class="hl">低推理档 · 智能指数</span><span class="hr">Opus 5.6</span></div>
+          <div class="s6-lever-track"><div class="s6-lever-knob" id="s6-knob" data-txt="最高档"></div></div>
+          <div class="s6-lever-lab"><span id="s6-lab-hi">最高档</span><b id="s6-lab-lo">低推理档</b></div>
+          <svg class="s6-ruler" id="s6-ruler" viewBox="0 0 884 702" aria-hidden="true"></svg>
+          <div class="s6-line55" id="s6-line55"></div><div class="s6-line55-tag" id="s6-line55-tag">上一代最高档 55</div>
+          <div class="s6-check" id="s6-check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.6 L10 18.1 L19.5 6.4" fill="none" stroke="#FFF9EA" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <svg class="s6-burst" id="s6-burst" viewBox="0 0 884 702" aria-hidden="true"></svg>
+          <div class="s6-bar59" id="s6-bar59"></div><div class="s6-bar59-lab" id="s6-bar59-lab">Opus 5.6 低推理档</div>
+          <svg class="s6-arrow" id="s6-arrow" viewBox="0 0 884 702" aria-hidden="true">
+            <path class="shaft-back" id="s6-arrow-back" d="M 322 368 Q 310 300 262 248" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+            <path class="shaft" id="s6-arrow-shaft" d="M 322 368 Q 310 300 262 248" pathLength="1"/>
+            <path class="head" id="s6-arrow-head" d="M 246 210 L 285 246 L 247 264 Z"/>
+          </svg>
+          <div class="s6-big59" id="s6-big59" data-layout-allow-overlap data-layout-allow-occlusion>59</div>
+          <div class="s6-beat" id="s6-beat" data-layout-allow-overlap>反超 55</div>
+          <div class="s6-ev10" id="s6-ev10"><img src="assets/img/10_aa_intelligence_index_section.png" alt="AA 智能指数榜单单段截图" /><div class="cap">AA 智能指数截图（整图）</div></div>
+          <div class="s6-low-src">分数：Artificial Analysis 官方榜单</div>
+        </div>
+        </div>
+      </div>
+
+      <script>
+(function (root) {
+  'use strict';
+  const ID = 'S6';
+  const U = root.U, E = U.E;
+  const P3IO = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);   // Kit 的 E 表没有这两条，自备
+  const P4O = (u) => 1 - Math.pow(1 - u, 4);
+  const SHOT = root.Kit.shot(ID), T0 = SHOT.start, DUR = SHOT.dur;
+  const T = (name) => root.Kit.cue(name) - T0;     // Motion Score 关键时间（镜头内秒）
+  const B = (n) => root.Kit.beat(n) - T0;          // 拍 → 镜头内秒（不写死秒数）
+
+  const SWITCH = T('S6_low_switch');               // 30.16 左右两栏同板
+  const CROSS = T('S6_59_cross');                  // 32.76 橙柱越线
+  const T_TITLE_IN = B(67.13);                     // 26.50 标题滑入
+  const T_BAR1 = B(67.39);                         // 26.60 Fable 5.2 蓝条扫出
+  const AT = (s) => s - T0;                        // 全局秒 → 镜头内秒（旁白逐字实测见 out/check/shots/C3.fixes.json）
+  const T_BAR2 = AT(27.15);                        // 27.15 Opus 5.6 橙条 0→42% 一次长完（0.45 s ease-out）
+  const T_HALF = AT(27.60);                        // 27.60 50% 虚线「一半」落下
+  const T_LOWTAG = AT(27.85);                      // 27.85「成本不到一半」章＋「＜1/2」
+  const T_EV11 = AT(28.42);                        // 28.42 官方散点图 11 证据卡
+  const T_NOTE = AT(29.15);                        // 29.15 灰色注记
+  const T_LEVER0 = B(76.89), T_LEVER1 = B(78.79);// 30.35–31.10 拨杆推到低推理档
+  const T_BAR59 = AT(30.55);                       // 30.55 橙柱 0→50（0.5 s ease-out）
+  const T_CREEP0 = AT(31.05);                      // 31.05 到 50 后缓慢爬升 50→53
+  const T_CREEP1 = AT(32.32);                      // 32.32「也有」起拍：加速逼近 55 线 53→54
+  const T_JUMP = CROSS - 0.024;                    // 32.736 起跳：32.76（第 83 拍）弹簧正好跨过 55 虚线
+  const T_BIG59 = CROSS - 0.02;                    // 32.74 巨型 59 落点（旁白「59」实测 32.58–32.92）
+  const T_CHECK = CROSS + 0.06;                    // 32.82 对勾徽章
+  const T_ARROW = B(84.11);                        // 33.20 上穿箭头
+  const T_BEAT = B(84.60);                         // 33.40 反超 55 标签
+  const T_EV10 = B(85.38);                         // 33.70 官方截图 10
+  const T_FINAL = B(87.15);                        // 34.40 顶部大标题换成结论
+
+  const stage = document.querySelector('[data-hf-authored-id="S6-root"]') || document.getElementById('S6-root') || document.querySelector('[data-composition-id="S6"]');
+  const q = (s) => stage.querySelector(s);
+  const world = q('#S6-cam');
+  const title = q('#s6-title'), cost = q('#s6-cost'), low = q('#s6-low');
+  const l1 = q('#s6-l1'), l2 = q('#s6-l2');
+  const fill1 = q('#s6-fill1'), v100 = q('#s6-v100');
+  const half = q('#s6-half'), halfTag = q('#s6-halftag');
+  const fill2 = q('#s6-fill2'), v42 = q('#s6-v42');
+  const lowtag = q('#s6-lowtag'), frac = q('#s6-frac'), ev11 = q('#s6-ev11'), note = q('#s6-note');
+  const knob = q('#s6-knob'), labHi = q('#s6-lab-hi'), labLo = q('#s6-lab-lo');
+  const ruler = q('#s6-ruler'), check = q('#s6-check');
+  const bar59 = q('#s6-bar59'), bar59Lab = q('#s6-bar59-lab');
+  const burst = q('#s6-burst'), big59 = q('#s6-big59'), beat = q('#s6-beat'), ev10 = q('#s6-ev10');
+  const arrowBack = q('#s6-arrow-back'), arrowShaft = q('#s6-arrow-shaft'), arrowHead = q('#s6-arrow-head');
+
+  root.FX.rays(burst, 158, 224, 70707, { n: 14, r0: 84, r1: 120, squash: 0.95, ring: 76, colors: ['#FFB48F', '#F26039'] });
+
+  // —— 0–60 刻度尺（靜態預畫，隨右欄一起滑入）：柱底 y=500，59 分 → y=222（278 px），每分 278/59 px ——
+  const PXPT = 278 / 59, HV = (v) => PXPT * v;
+  (function buildRuler() {
+    const NS = 'http://www.w3.org/2000/svg';
+    const yOf = (v) => 500 - HV(v);
+    const add = (tag, attrs, text) => {
+      const el = document.createElementNS(NS, tag);
+      for (const k in attrs) el.setAttribute(k, attrs[k]);
+      if (text !== undefined) el.textContent = text;
+      ruler.appendChild(el);
+    };
+    add('line', { x1: 56, y1: yOf(0), x2: 56, y2: yOf(60) - 4, stroke: '#1C2333', 'stroke-width': 3, 'stroke-linecap': 'round' });
+    for (let v = 0; v <= 60; v += 5) {
+      const major = v % 10 === 0;
+      add('line', { x1: major ? 40 : 47, y1: yOf(v), x2: 56, y2: yOf(v), stroke: major ? '#1C2333' : 'rgba(28,35,51,.55)', 'stroke-width': major ? 3 : 2, 'stroke-linecap': 'round' });
+      if (major) add('text', { x: 34, y: yOf(v) + 1, 'text-anchor': 'end', 'dominant-baseline': 'central', 'font-family': 'NSC700', 'font-size': 22, fill: 'rgba(28,35,51,.62)' }, String(v));
+    }
+  })();
+
+  const SLAM = U.bez(0.18, 1.72, 0.32, 1);      // back.out ≈ 8% 回弹（徽标砸下）
+  const POP = U.bez(0.16, 1.62, 0.30, 1);       // 带弹簧过冲的弹出（巨型 59 / 反超标签）
+  const f3 = (v) => v.toFixed(3);
+  const CL = U.clamp;
+
+  // 橙柱 59：30.55 起 0→50（0.5 s ease-out）→ 缓慢爬升到 53 →「也有」起拍加速到 54（貼近 55 虛線）→ 32.736 起跳越線到 59（欠阻尼彈簧）
+  const H50 = HV(50), H53 = HV(53), H54 = HV(54), H59 = 278;
+  function barH(lt) {
+    if (lt < T_BAR59) return { h: 0, on: 0 };
+    const on = CL((lt - T_BAR59) / 0.08);
+    if (lt < T_CREEP0) {
+      return { h: H50 * E['power3.out'](CL((lt - T_BAR59) / (T_CREEP0 - T_BAR59))), on };
+    }
+    if (lt < T_CREEP1) {
+      return { h: H50 + (H53 - H50) * E['power2.out'](CL((lt - T_CREEP0) / (T_CREEP1 - T_CREEP0))), on };
+    }
+    if (lt < T_JUMP) {
+      const u = CL((lt - T_CREEP1) / (T_JUMP - T_CREEP1));
+      return { h: H53 + (H54 - H53) * u * u, on };
+    }
+    const tc = lt - T_JUMP, k = 12, w = 12, wd = w * Math.sqrt(1 - (k / (2 * w)) * (k / (2 * w)));
+    const f = 1 - Math.exp(-k * tc) * (Math.cos(wd * tc) + (k / wd) * Math.sin(wd * tc));
+    return { h: H54 + (H59 - H54) * f, on };
+  }
+
+  function update(lt) {
+    world.style.transform = root.Kit.cam(ID, lt);
+
+    const shE = P3IO(CL((lt - SWITCH) / 0.26));                // 30.16 左栏先走 0.26 s
+    const uLow = CL((lt - SWITCH - 0.10) / 0.26), eLow = E['power3.out'](uLow);   // 右栏晚 0.10 s 滑入：两栏全程不重叠
+
+    // ---- 顶部大标题 ----
+    const inE = E['power2.out'](CL((lt - T_TITLE_IN) / 0.28));
+    const popP = CL((lt - T_FINAL) / 0.28), popE = POP(popP);
+    const tScale = lt >= T_FINAL ? 1.16 - 0.16 * popE : 1;      // 34.40 结论标题 pop
+    const tY = lt >= T_FINAL ? -10 * (1 - popE) : 0;
+    title.style.opacity = (0.35 + 0.65 * inE).toFixed(3);
+    title.style.transform = 'translate(' + ((150 * (1 - shE)) - 26 * (1 - inE)).toFixed(2) + 'px,' + (tY - 8 * (1 - inE)).toFixed(2) + 'px) scale(' + f3(tScale) + ')';
+    let html;
+    if (lt < SWITCH - 1e-6) html = '完成每个任务的<em>平均成本</em>';
+    else if (lt < T_FINAL - 1e-6) html = '低推理档 · <em>智能指数</em>';
+    else html = '低推理档 <em>59</em> ＞ 上一代最高档 55';
+    if (title.dataset.html !== html) { title.innerHTML = html; title.dataset.html = html; }
+
+    // ---- 左栏（模块一居中，30.16 滑到左栏保留为可读摘要） ----
+    cost.style.transform = 'translateX(' + (464 * (1 - shE)).toFixed(2) + 'px)';
+
+    const eL1 = E['power2.out'](CL((lt - (T_BAR1 - 0.10)) / 0.22));
+    l1.style.opacity = eL1.toFixed(3);
+    l1.style.transform = 'translateX(' + (-22 * (1 - eL1)).toFixed(1) + 'px)';
+
+    // Fable 5.2 蓝条 26.60–27.20 扫到 100%
+    const p1 = CL((lt - T_BAR1) / 0.56), e1 = E['power3.out'](p1);
+    fill1.style.width = (430 * e1).toFixed(2) + 'px';
+    const v1p = CL((p1 - 0.70) / 0.18);
+    v100.style.opacity = v1p.toFixed(3);
+    if (v1p <= 0) v100.style.transform = 'translateY(-50%) scale(0.01)';
+    else v100.style.transform = 'translateY(-50%) rotate(' + (-8 * (1 - v1p)).toFixed(1) + 'deg) scale(' + f3(1.35 - 0.35 * E['power2.out'](v1p)) + ')';
+
+    // 27.60 50% 虚线「一半」落下
+    const uh = lt - T_HALF;
+    if (uh < 0) { half.style.opacity = '0'; halfTag.style.opacity = '0'; }
+    else {
+      const ph = CL(uh / 0.26), eh = E['power2.out'](ph);
+      half.style.opacity = CL(uh / 0.05).toFixed(3);
+      half.style.transform = 'scaleY(' + f3(eh) + ')';
+      const pt = CL((uh - 0.02) / 0.24), et = POP(pt);
+      halfTag.style.opacity = CL((uh - 0.02) / 0.05).toFixed(3);
+      halfTag.style.transform = 'translateY(' + (-26 * (1 - et)).toFixed(1) + 'px) scale(' + f3(0.72 + 0.28 * et) + ')';
+    }
+
+    // 27.35 官方散点图 11 证据卡
+    const ue11 = CL((lt - T_EV11) / 0.40), ee11 = POP(ue11);
+    ev11.style.opacity = CL((lt - T_EV11) / 0.07).toFixed(3);
+    ev11.style.transform = 'translate(' + (42 * (1 - ee11)).toFixed(1) + 'px,' + (24 * (1 - ee11)).toFixed(1) + 'px) rotate(' + (1.5 + 8.5 * (1 - ee11)).toFixed(2) + 'deg) scale(' + f3(0.86 + 0.14 * ee11) + ')';
+
+    // 27.15 Opus 5.6 橙条：0.45 s ease-out 一次长到 42%（停在 50% 虚线左侧）
+    const eL2 = E['power2.out'](CL((lt - (T_BAR2 - 0.12)) / 0.22));
+    l2.style.opacity = eL2.toFixed(3);
+    l2.style.transform = 'translateX(' + (-22 * (1 - eL2)).toFixed(1) + 'px)';
+    const fr = 0.42 * E['power3.out'](CL((lt - T_BAR2) / 0.45));
+    fill2.style.width = (430 * fr).toFixed(2) + 'px';
+    const v2p = CL((lt - T_BAR2 - 0.40) / 0.16);
+    v42.style.opacity = v2p.toFixed(3);
+    if (v2p <= 0) v42.style.transform = 'translateY(-50%) scale(0.01)';
+    else v42.style.transform = 'translateY(-50%) rotate(' + (-8 * (1 - v2p)).toFixed(1) + 'deg) scale(' + f3(1.35 - 0.35 * E['power2.out'](v2p)) + ')';
+
+    // 28.80「成本不到一半」砸下 +「＜1/2」放大 1.05 再回 1.0
+    const ul = lt - T_LOWTAG;
+    if (ul < 0) { lowtag.style.opacity = '0'; frac.style.opacity = '0'; }
+    else {
+      const pl = CL(ul / 0.26), el = SLAM(pl);
+      lowtag.style.opacity = CL(ul / 0.05).toFixed(3);
+      lowtag.style.transform = 'rotate(' + (-2 - 12 * (1 - CL(pl * 1.2))).toFixed(2) + 'deg) scale(' + f3(2.15 - 1.15 * el) + ')';
+      const pf = CL(ul / 0.44);
+      let sf;
+      if (pf < 0.46) sf = 1.34 + (1.05 - 1.34) * E['power3.out'](pf / 0.46);
+      else sf = 1.05 - 0.05 * E['power2.inOut']((pf - 0.46) / 0.54);
+      frac.style.opacity = CL(ul / 0.05).toFixed(3);
+      frac.style.transform = 'rotate(' + (-2 - 7 * (1 - CL(pf * 2.2))).toFixed(2) + 'deg) scale(' + f3(sf) + ')';
+    }
+
+    // 29.15 注记
+    const un = E['power2.out'](CL((lt - T_NOTE) / 0.28));
+    note.style.opacity = un.toFixed(3);
+    note.style.transform = 'translateY(' + (8 * (1 - un)).toFixed(1) + 'px)';
+
+    // ---- 右栏 30.16 滑入（0–60 刻度尺、55 虚线、「上一代最高档 55」都已在栏内，随栏一起滑入） ----
+    low.style.opacity = CL((lt - SWITCH - 0.10) / 0.06).toFixed(3);
+    low.style.transform = 'translateX(' + (620 * (1 - eLow)).toFixed(2) + 'px)';
+
+    // 档位拨杆 30.35–31.10 最高档 → 低推理档
+    const pLev = E['power2.inOut'](CL((lt - T_LEVER0) / (T_LEVER1 - T_LEVER0)));
+    const on = pLev >= 0.5;
+    knob.style.left = (5 + 100 * pLev).toFixed(2) + 'px';
+    knob.style.transform = 'scale(' + f3(1 + 0.07 * Math.sin(Math.PI * pLev)) + ')';
+    knob.style.background = on ? 'var(--orange)' : '#8C94A3';
+    const kt = on ? '低推理档' : '最高档';
+    if (knob.dataset.txt !== kt) knob.dataset.txt = kt;
+    labHi.style.color = on ? 'rgba(28,35,51,.52)' : '#1C2333';
+    labHi.style.fontFamily = on ? 'NSC900' : 'NSC700';
+    labLo.style.color = on ? '#D8431F' : 'rgba(28,35,51,.52)';
+    labLo.style.fontFamily = on ? 'NSC900' : 'NSC700';
+
+    // 30.55 橙柱生长 → 31.05 缓爬 → 32.32 加速 → 32.736 起跳越线（32.76 跨过 55 虚线）
+    const bh = barH(lt);
+    bar59.style.opacity = bh.on.toFixed(3);
+    bar59.style.top = (500 - bh.h).toFixed(2) + 'px';
+    bar59.style.height = bh.h.toFixed(2) + 'px';
+    const pLab = E['power2.out'](CL((lt - T_BAR59) / 0.25));
+    bar59Lab.style.opacity = pLab.toFixed(3);
+    bar59Lab.style.transform = 'translateY(' + (8 * (1 - pLab)).toFixed(1) + 'px)';
+
+    // 32.76 越线放射线
+    const ub = CL((lt - CROSS) / 0.42);
+    if (ub <= 0) burst.style.opacity = '0';
+    else {
+      const eb = POP(ub);
+      burst.style.opacity = (CL(ub / 0.10) * (0.95 - 0.30 * CL((ub - 0.45) / 0.55))).toFixed(3);
+      burst.style.transform = 'scale(' + f3(0.58 + 0.42 * eb) + ')';
+    }
+
+    // 32.82 对勾徽章（越线后补上「超过上一代最高档」的确认，贴在「上一代最高档 55」标签右侧）
+    const uck = lt - T_CHECK;
+    if (uck < 0) check.style.opacity = '0';
+    else {
+      const pck = CL(uck / 0.28), eck = POP(pck);
+      check.style.opacity = CL(uck / 0.05).toFixed(3);
+      check.style.transform = 'scale(' + f3(0.3 + 0.7 * eck) + ') rotate(' + (-14 * (1 - eck)).toFixed(1) + 'deg)';
+    }
+
+    // 巨型 59 弹出
+    const ub59 = lt - T_BIG59;
+    if (ub59 < 0) big59.style.opacity = '0';
+    else {
+      const pb = CL(ub59 / 0.30), eb = POP(pb);
+      const alive = 1 + 0.014 * Math.sin((ub59 - 0.30) * Math.PI * 2 / 1.7) * CL((ub59 - 0.30) / 0.45);   // 落定后极轻的呼吸，尾段不僵死
+      big59.style.opacity = CL(ub59 / 0.05).toFixed(3);
+      big59.style.transform = 'translateY(' + (30 * (1 - eb)).toFixed(1) + 'px) rotate(' + (-6 * (1 - eb)).toFixed(2) + 'deg) scale(' + f3((0.55 + 0.45 * eb) * alive) + ')';
+    }
+
+    // 33.20 橙柱外侧上穿箭头 + 33.40「反超 55」标签
+    const uar = lt - T_ARROW;
+    if (uar < 0) {
+      arrowBack.style.strokeDashoffset = '1'; arrowShaft.style.strokeDashoffset = '1'; arrowHead.style.opacity = '0';
+      beat.style.opacity = '0';
+    } else {
+      const pa = E['power2.out'](CL(uar / 0.30));
+      arrowBack.style.strokeDashoffset = (1 - pa).toFixed(3);
+      arrowShaft.style.strokeDashoffset = (1 - pa).toFixed(3);
+      const php = CL((uar - 0.16) / 0.20), ehd = POP(php);
+      arrowHead.style.opacity = CL((uar - 0.16) / 0.05).toFixed(3);
+      arrowHead.setAttribute('transform', 'translate(263 240) scale(' + f3(0.25 + 0.75 * ehd) + ') translate(-263 -240)');
+    }
+    const ubt = lt - T_BEAT;
+    if (ubt < 0) beat.style.opacity = '0';
+    else {
+      const pbt = CL(ubt / 0.26), ebt = POP(pbt);
+      beat.style.opacity = CL(ubt / 0.05).toFixed(3);
+      beat.style.transform = 'rotate(' + (-4 - 13 * (1 - CL(pbt * 1.15))).toFixed(2) + 'deg) scale(' + f3(1.95 - 0.95 * ebt) + ')';
+    }
+
+    // 33.70 官方截图 10 窄幅证据条
+    const ue10 = CL((lt - T_EV10) / 0.40), ee10 = POP(ue10);
+    ev10.style.opacity = CL((lt - T_EV10) / 0.07).toFixed(3);
+    ev10.style.transform = 'translateY(' + (76 * (1 - ee10)).toFixed(1) + 'px) rotate(' + (-0.6 + 5.6 * (1 - ee10)).toFixed(2) + 'deg) scale(' + f3(0.88 + 0.12 * ee10) + ')';
+  }
+
+  // —— 时间轴：一条线性 tween 把「镜头内时间」从 0 推到 DUR；setter 直接呼叫 update，seek 一定触发（update 是 t 的纯函数）——
+  const clock = { _t: 0 };
+  Object.defineProperty(clock, 't', { get() { return this._t; }, set(v) { this._t = v; update(v); } });
+  const TL = gsap.timeline({ paused: true });
+  TL.to(clock, { t: DUR, duration: DUR, ease: 'none' });
+  window.__timelines = window.__timelines || {};
+  window.__timelines['S6'] = TL;
+  update(0);
+})(window);
+
+      </script>
+    </template>
+  </body>
+</html>

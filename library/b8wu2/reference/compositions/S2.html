@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>S2 · 成本不到一半（5.84–9.28）</title>
+    <!-- 子合成（sub-composition）：<head> 会被丢掉，style 与 script 一律写在 <template> 里。 -->
+  </head>
+  <body>
+    <template id="S2-template">
+      <style>
+        @font-face { font-family: 'NSC900'; src: url('assets/fonts/NotoSansSC-Black.ttf') format('truetype'); font-weight: 900; font-display: block; }
+        @font-face { font-family: 'NSC700'; src: url('assets/fonts/NotoSansSC-Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+        [data-composition-id="S2"] { position: absolute; inset: 0; overflow: hidden; }
+[data-composition-id="S2"] { background: var(--cream); color: var(--navy); }
+/* ============================================================
+       * S2 · 成本钩子板：左「完成任务，成本不到一半」＋巨型 ＜1/2；
+       *      右相对成本对比板（Fable 5.2 = 100%，Opus 5.6 停在 50% 虚线左侧）＋官方 05 图表证据卡
+       * ============================================================ */
+      .s2-aura { position: absolute; left: -240px; top: 60px; width: 1180px; height: 1050px;
+        background: radial-gradient(circle at 50% 50%, rgba(255, 190, 120, .30) 0%, rgba(255, 205, 145, .11) 44%, rgba(255, 215, 160, 0) 70%); z-index: 2; }
+
+      /* —— 左：标题与巨型 ＜1/2 —— */
+      .s2-title { position: absolute; left: 84px; top: 118px; z-index: 20; font-family: 'NSC900'; font-size: 82px; line-height: 1.18;
+        letter-spacing: -.012em; white-space: nowrap; }
+      .s2-title .tl1 { color: var(--navy); }
+      .s2-title .tl2 { color: var(--orange); position: relative; display: inline-block; isolation: isolate; }
+      .s2-tu { position: absolute; left: 4px; right: 8px; bottom: 4px; height: 12px; border-radius: 6px; background: var(--orange-deep);
+        opacity: .42; z-index: -1; transform-origin: 0 50%; transform: scaleX(1); }
+
+      .s2-giant { position: absolute; left: 64px; top: 342px; z-index: 22; font-family: 'NSC900'; font-size: 252px; line-height: .9;
+        letter-spacing: -.045em; white-space: nowrap; transform-origin: 38% 56%; }
+      .s2-giant .g-lt { color: var(--orange); }
+      .s2-giant .g-one { color: var(--navy); }
+      .s2-giant .g-two { color: var(--orange); }
+      .s2-giant-shadow { position: absolute; left: 64px; top: 342px; z-index: 21; font-family: 'NSC900'; font-size: 252px; line-height: .9;
+        letter-spacing: -.045em; white-space: nowrap; color: rgba(28, 35, 51, .14); transform-origin: 38% 56%; pointer-events: none; }
+
+      .s2-sub { position: absolute; left: 86px; top: 642px; z-index: 22; display: flex; align-items: center; gap: 16px;
+        font-family: 'NSC700'; font-size: 31px; letter-spacing: .01em; color: rgba(28, 35, 51, .84); white-space: nowrap; }
+      .s2-sub i { width: 72px; height: 10px; border-radius: 5px; background: var(--orange); display: inline-block; flex: none; }
+      .s2-sub b { font-family: 'NSC900'; color: var(--navy); }
+
+      /* —— 右：成本对比板 —— */
+      .s2-panel { position: absolute; left: 800px; top: 132px; width: 540px; height: 730px; z-index: 30;
+        background: #FFFDF4; border: 4px solid var(--navy); border-radius: 14px; box-shadow: 9px 10px 0 rgba(28, 35, 51, .16); overflow: hidden; }
+      .s2-head { height: 64px; background: var(--navy); color: #FFF9EA; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; }
+      .s2-head .hl { font-family: 'NSC900'; font-size: 34px; letter-spacing: .02em; white-space: nowrap; }
+      .s2-head .hr { font-family: 'NSC700'; font-size: 22px; color: rgba(251, 242, 214, .84); white-space: nowrap; }
+
+      .s2-rl { position: absolute; left: 34px; font-family: 'NSC900'; font-size: 40px; line-height: 1.1; white-space: nowrap; }
+      .s2-rl.l1 { top: 84px; color: var(--navy); }
+      .s2-rl.l2 { top: 260px; color: var(--orange-deep); }
+      .s2-track { position: absolute; left: 34px; width: 472px; height: 82px; background: #F1E7CD; border-radius: 10px; overflow: hidden;
+        background-image: repeating-linear-gradient(90deg, rgba(28, 35, 51, 0) 0, rgba(28, 35, 51, 0) calc(10% - 2px), rgba(28, 35, 51, .10) calc(10% - 2px), rgba(28, 35, 51, .10) 10%); }
+      .s2-track.t1 { top: 140px; }
+      .s2-track.t2 { top: 316px; }
+      .s2-bar { position: absolute; left: 0; top: 0; height: 100%; width: 0; border-radius: 9px 7px 7px 9px; }
+      .s2-bar.fable { background: linear-gradient(180deg, #2A3247 0%, #1C2333 60%, #141B2A 100%); box-shadow: 4px 0 0 rgba(28, 35, 51, .16); }
+      .s2-bar.opus { background: linear-gradient(168deg, #FF7E54 0%, #F26039 46%, #E44F29 100%); box-shadow: 4px 0 0 rgba(28, 35, 51, .18); }
+      .s2-bar.opus::before { content: ''; position: absolute; inset: 0; border-radius: inherit;
+        background: repeating-linear-gradient(116deg, rgba(255, 255, 255, .09) 0 8px, rgba(255, 255, 255, 0) 8px 24px); }
+      .s2-bar.opus::after { content: ''; position: absolute; right: 0; top: 0; bottom: 0; width: 7px; background: rgba(255, 236, 214, .82); }
+      .s2-val { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-family: 'NSC900'; font-size: 31px; color: #FFF9EA; z-index: 3; }
+
+      .s2-half { position: absolute; left: 270px; top: 102px; width: 0; height: 0; border-left: 4px dashed var(--orange-deep); z-index: 6; }
+      .s2-half-tag { position: absolute; left: 270px; top: 64px; z-index: 7; background: var(--orange-deep); color: #FFF9EA;
+        font-family: 'NSC900'; font-size: 24px; line-height: 1.3; padding: 3px 11px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -44px); opacity: 0; }
+
+      .s2-badge { position: absolute; left: 144px; top: 430px; z-index: 55; padding: 8px 22px 10px; border-radius: 12px;
+        background: var(--orange); color: #FFF9EA; border: 4px solid #FFF9EA; font-family: 'NSC900'; font-size: 46px; letter-spacing: .03em; white-space: nowrap;
+        box-shadow: 0 0 0 4px rgba(242, 96, 57, .38), 7px 8px 0 rgba(28, 35, 51, .20); transform-origin: 30% 6%; opacity: 0; }
+      .s2-badge::before { content: ''; position: absolute; left: 80px; top: -21px; border-left: 15px solid transparent; border-right: 15px solid transparent;
+        border-bottom: 17px solid var(--orange); filter: drop-shadow(0 -4px 0 #FFF9EA); }
+      #s2-shards { position: absolute; inset: 0; z-index: 54; pointer-events: none; }
+      #s2-shards .s9-shard { position: absolute; opacity: 0; border-radius: 2px; }
+
+      .s2-anno { position: absolute; left: 34px; top: 534px; z-index: 20; display: flex; align-items: center; gap: 12px;
+        font-family: 'NSC700'; font-size: 30px; color: rgba(28, 35, 51, .88); white-space: nowrap; opacity: 0; }
+      .s2-anno i { color: var(--orange-deep); font-family: 'NSC900'; font-size: 34px; line-height: 1; }
+      .s2-note { position: absolute; left: 34px; bottom: 22px; z-index: 20; font-family: 'NSC700'; font-size: 22px; color: rgba(28, 35, 51, .58); white-space: nowrap; opacity: 0; }
+
+      /* —— 右上：官方 05 图表证据卡 —— */
+      .s2-ev05 { left: 1364px; top: 142px; width: 500px; transform: rotate(1.5deg); }
+      .s2-ev05 .ev-frame { padding: 12px; }
+      .s2-ev05 .ev-label { margin-top: 8px; padding-left: 2px; font-size: 22px; text-align: center; letter-spacing: -.01em; }
+
+      /* —— 右下：读图图例 —— */
+      .s2-legend { position: absolute; left: 1366px; top: 642px; width: 500px; z-index: 36; padding: 20px 26px 18px;
+        background: #FFFDF4; border: 3px dashed rgba(28, 35, 51, .42); border-radius: 14px; box-shadow: 7px 8px 0 rgba(28, 35, 51, .10);
+        transform: rotate(1.1deg); opacity: 0; }
+      .s2-legend .lg-row { display: flex; align-items: center; gap: 14px; font-family: 'NSC700'; font-size: 25px; line-height: 1.5;
+        color: rgba(28, 35, 51, .9); white-space: nowrap; }
+      .s2-legend .lg-row + .lg-row { margin-top: 8px; }
+      .s2-legend .lg-row b { font-family: 'NSC900'; color: var(--navy); }
+      .s2-legend .lg-dash { flex: none; width: 0; height: 34px; border-left: 5px dashed var(--orange-deep); }
+      .s2-legend .lg-bar { flex: none; width: 34px; height: 18px; border-radius: 4px; background: var(--orange); box-shadow: 2px 3px 0 rgba(28, 35, 51, .16); margin: 0 4px; }
+      .s2-legend .lg-foot { margin-top: 12px; padding-top: 10px; border-top: 2px dashed rgba(28, 35, 51, .20); font-family: 'NSC700'; font-size: 20px;
+        color: rgba(28, 35, 51, .60); white-space: nowrap; }
+
+      </style>
+
+      <div id="S2-root" data-composition-id="S2" data-width="1920" data-height="1080" data-duration="3.440">
+        <div class="cam" id="S2-cam">
+        <div class="bg-paper"></div>
+        <div class="s2-aura"></div>
+        <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+
+        <!-- 左：标题＋巨型＜1/2 -->
+        <div class="s2-title">
+          <div class="tl1" data-layout-allow-overlap>完成任务，</div>
+          <div class="tl2" data-layout-allow-overlap>成本不到一半<span class="s2-tu" id="s2-tu" data-layout-allow-overlap></span></div>
+        </div>
+        <div class="s2-giant-shadow" id="s2-giant-shadow" aria-hidden="true">＜1/2</div>
+        <div class="s2-giant" id="s2-giant" data-layout-allow-overlap><span class="g-lt" data-layout-allow-overlap>＜</span><span class="g-one" data-layout-allow-overlap>1</span><span class="g-two" data-layout-allow-overlap>/2</span></div>
+        <div class="s2-sub"><i></i><span>对比第一名 <b>Fable 5.2</b> 的每任务成本</span></div>
+
+        <!-- 右：相对成本对比板 -->
+        <div class="s2-panel" id="s2-panel">
+          <div class="s2-head"><span class="hl">成本对比</span><span class="hr">每完成任务 · 相对长度</span></div>
+
+          <div class="s2-rl l1" data-layout-allow-overlap>Fable 5.2</div>
+          <div class="s2-track t1">
+            <div class="s2-bar fable" id="s2-fable"></div>
+            <div class="s2-val" id="s2-val100">100%</div>
+          </div>
+
+          <div class="s2-rl l2" data-layout-allow-overlap>Opus 5.6</div>
+          <div class="s2-track t2">
+            <div class="s2-bar opus" id="s2-opus"></div>
+          </div>
+
+          <div class="s2-half-tag" id="s2-halftag">一半</div>
+          <div class="s2-half" id="s2-half"></div>
+
+          <div class="s2-badge" id="s2-badge" data-layout-allow-overlap>不到一半</div>
+          <div id="s2-shards" aria-hidden="true"></div>
+
+          <div class="s2-anno" id="s2-anno"><i>↑</i><span>橙色条停在 50% 虚线左侧</span></div>
+          <div class="s2-note" id="s2-note">相对长度示意，非绝对金额</div>
+        </div>
+
+        <!-- 右上：官方 05 图表证据卡（整图，不裁切） -->
+        <div class="ev-card s2-ev05" id="s2-ev05">
+          <div class="ev-frame"><img src="assets/img/05_anthropic_aa_intelligence_cost_chart.png" alt="Anthropic 官方图表：智能指数 vs 成本" /></div>
+          <div class="ev-label">Anthropic 官方图表：智能指数 vs 成本</div>
+        </div>
+
+        <!-- 右下：读图图例 -->
+        <div class="s2-legend" id="s2-legend">
+          <div class="lg-row"><i class="lg-dash"></i><span><b>虚线</b> = Fable 5.2 的一半（50%）</span></div>
+          <div class="lg-row"><i class="lg-bar"></i><span><b>橙条</b> = Opus 5.6，停在虚线左侧</span></div>
+          <div class="lg-foot">100% = Fable 5.2 的每任务成本（相对长度示意）</div>
+        </div>
+        </div>
+      </div>
+
+      <script>
+(function (root) {
+  'use strict';
+  const ID = 'S2';
+  const SHOT = root.Kit.shot(ID), T0 = SHOT.start, FPS = root.Kit.fps();
+  const U = root.U, clamp = U.clamp, E = U.E;
+  const stage = document.querySelector('[data-hf-authored-id="S2-root"]') || document.getElementById('S2-root') || document.querySelector('[data-composition-id="S2"]');
+  const world = stage.querySelector('#S2-cam');
+
+  // 元素
+  const tu = stage.querySelector('#s2-tu');
+  const giant = stage.querySelector('#s2-giant');
+  const giantShadow = stage.querySelector('#s2-giant-shadow');
+  const fable = stage.querySelector('#s2-fable');
+  const val100 = stage.querySelector('#s2-val100');
+  const opus = stage.querySelector('#s2-opus');
+  const half = stage.querySelector('#s2-half');
+  const halfTag = stage.querySelector('#s2-halftag');
+  const badge = stage.querySelector('#s2-badge');
+  const anno = stage.querySelector('#s2-anno');
+  const note = stage.querySelector('#s2-note');
+  const ev05 = stage.querySelector('#s2-ev05');
+  const legend = stage.querySelector('#s2-legend');
+  const shardLayer = stage.querySelector('#s2-shards');
+
+  // 徽标落定纸屑
+  const SHARD_POS = [
+    [122, 418, -30, 14, 24], [438, 430, 26, 12, 20], [150, 512, 40, 10, 24], [430, 514, -36, 15, 20],
+    [300, 404, 16, 10, 16], [108, 470, 52, 9, 18], [454, 468, -18, 8, 14], [350, 524, 30, 9, 16]
+  ];
+  const shards = root.FX.paperShards(shardLayer, SHARD_POS);
+
+  // 参考 #2 实测卡片入场曲线：0.33 s、回弹 11.9%；POP 为通用弹出回弹
+  const BACK = U.bez(0.134, 0.712, 0.003, 1.465);
+  const POP = U.bez(0.34, 1.56, 0.64, 1);
+
+  // 计划时间（全片秒，减去 T0 得到镜头内时间）
+  const G = (s) => s - T0;
+  const T = {
+    tu0: G(5.86), tu1: G(6.16),                 // 标题橙红下划线扫出
+    giantPop: G(6.05),                          // 巨型＜1/2 压印弹出
+    fable0: G(6.15), fable1: G(6.75),           // Fable 5.2 参考条扫满
+    half0: G(6.85),                             // 50% 虚线落下
+    ev0: G(6.95),                               // 官方 05 证据卡弹入
+    legend0: G(7.34),                           // 图例卡滑入
+    opus0: G(7.55), opusMid: G(7.85), opusPeak: G(8.25), opusSettle: G(8.25) + 0.28,  // 橙条生长→过冲→回弹
+    badge0: G(8.35),                            // 徽标「不到一半」砸下
+    anno0: G(8.47),                             // 说明小字
+    giantPulse: G(8.55),                        // 巨型数字放大 1.05 再回 1.0
+    note0: G(8.80)                              // 免责声明
+  };
+
+  // 橙条生长曲线（相对长度 %，停在 42%，50% 虚线在左/右）
+  function opusWidth(lt) {
+    if (lt <= T.opus0) return 0;
+    if (lt < T.opusMid) { // 7.55–7.85 起步：0 → 12%
+      const p = (lt - T.opus0) / (T.opusMid - T.opus0);
+      return 12 * E['power2.in'](p);
+    }
+    if (lt < T.opusPeak) { // 7.85–8.25 加速冲：12% → 45.5%
+      const p = (lt - T.opusMid) / (T.opusPeak - T.opusMid);
+      return 12 + (45.5 - 12) * E['power2.in'](p);
+    }
+    const q = lt - T.opusPeak; // 8.25 之后压回并回弹，落到 42%
+    if (q >= 0.34) return 42;
+    return 42 + 3.5 * Math.exp(-11 * q) * Math.cos(24 * q);
+  }
+
+  function update(lt) {
+    world.style.transform = root.Kit.cam(ID, lt);
+
+    // 标题橙红下划线扫出
+    {
+      const p = E['power2.out'](clamp((lt - T.tu0) / (T.tu1 - T.tu0)));
+      tu.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+    }
+
+    // 巨型＜1/2：6.05 压印弹出（1.42 → 1.0 带微回弹），8.55 放大 1.05 再回 1.0
+    {
+      let s = 1.42, op = 0;
+      if (lt >= T.giantPop) {
+        const p = clamp((lt - T.giantPop) / 0.28);
+        s = 1.42 - 0.42 * BACK(p);
+        op = clamp((lt - T.giantPop) / 0.04);
+      }
+      const pp = clamp((lt - T.giantPulse) / 0.30);
+      s *= 1 + 0.05 * Math.sin(Math.PI * pp);
+      giant.style.transform = 'scale(' + s.toFixed(4) + ')';
+      giantShadow.style.transform = 'translate(10px, 12px) scale(' + s.toFixed(4) + ')';
+      giant.style.opacity = op.toFixed(3);
+      giantShadow.style.opacity = op.toFixed(3);
+    }
+
+    // Fable 5.2 参考条 6.15–6.75 扫满 100%（「100%」等条快满时才浮现，避免白字压浅底）
+    {
+      const p = clamp((lt - T.fable0) / (T.fable1 - T.fable0));
+      const e = E['power2.inOut'](p);
+      fable.style.width = (100 * e).toFixed(3) + '%';
+      val100.style.opacity = clamp((lt - T.fable0 - 0.52) / 0.08).toFixed(3);
+    }
+
+    // 50% 橙色虚线 6.85 垂直落下（带轻微回弹），「一半」标签跟着落下
+    {
+      const p = clamp((lt - T.half0) / 0.28);
+      let h = 322 * E['power3.out'](p);
+      const q = lt - (T.half0 + 0.28);
+      if (p >= 1 && q >= 0 && q < 0.11) h += 16 * Math.sin(Math.PI * q / 0.11);
+      half.style.height = Math.max(0, h).toFixed(2) + 'px';
+      const pt = clamp((lt - T.half0) / 0.26);
+      const et = POP(pt);
+      halfTag.style.opacity = clamp((lt - T.half0) / 0.05).toFixed(3);
+      halfTag.style.transform = 'translate(-50%, ' + (-44 * (1 - et)).toFixed(2) + 'px) scale(' + (0.72 + 0.28 * et).toFixed(3) + ')';
+    }
+
+    // Opus 5.6 橙条 7.55 开始生长 → 8.25 加速到 45.5% → 压回并回弹落在 42%
+    {
+      const w = Math.max(0, opusWidth(lt));
+      opus.style.width = w.toFixed(3) + '%';
+    }
+
+    // 徽标「不到一半」8.35 砸在条尾（1.5 → 1.0，落定 2 帧微震）+ 纸屑
+    {
+      const p = clamp((lt - T.badge0) / 0.16);
+      const e = Math.pow(p, 4.2);
+      const sc = 1.5 - 0.5 * e;
+      const q = lt - (T.badge0 + 0.16);
+      let dx = 0, dy = 0;
+      if (q >= 0 && q < 0.067) { const k = Math.floor(q * FPS); dx = (k % 2 ? 2 : -2); dy = (k % 2 ? -1 : 1); }
+      badge.style.opacity = clamp(p * 4).toFixed(3);
+      badge.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(-3.5deg) scale(' + sc.toFixed(3) + ')';
+      const on = lt >= T.badge0 + 0.14;
+      shards.forEach((d, i) => {
+        d.style.opacity = on ? '0.92' : '0';
+        const qq = clamp((lt - (T.badge0 + 0.14)) / 0.22);
+        const push = 1 + 0.24 * E['power3.out'](qq);
+        d.style.transform = 'translate(' + ((SHARD_POS[i][0] - 270) * (push - 1) * 0.36).toFixed(1) + 'px,' +
+          ((SHARD_POS[i][1] - 462) * (push - 1) * 0.36).toFixed(1) + 'px) ' + d.dataset.baseTransform;
+      });
+    }
+
+    // 说明小字 8.47 滑入；免责声明 8.80 淡入
+    {
+      const p = E['power2.out'](clamp((lt - T.anno0) / 0.18));
+      anno.style.opacity = clamp((lt - T.anno0) / 0.10).toFixed(3);
+      anno.style.transform = 'translateY(' + (10 * (1 - p)).toFixed(2) + 'px)';
+    }
+    {
+      const p = E['power2.out'](clamp((lt - T.note0) / 0.16));
+      note.style.opacity = p.toFixed(3);
+      note.style.transform = 'translateY(' + (8 * (1 - p)).toFixed(2) + 'px)';
+    }
+
+    // 官方 05 证据卡 6.95 从右上方弹入并逆时针转（终态 rotate 1.5deg）
+    {
+      const p = clamp((lt - T.ev0) / 0.35);
+      const e = BACK(p);
+      const dx = 86 * (1 - e), dy = -58 * (1 - e);
+      const rot = 3.7 + (1.5 - 3.7) * e;
+      const sc = 0.88 + 0.12 * e;
+      ev05.style.opacity = clamp((lt - T.ev0) / 0.05).toFixed(3);
+      ev05.style.transform = 'translate(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px) rotate(' + rot.toFixed(3) + 'deg) scale(' + sc.toFixed(4) + ')';
+    }
+
+    // 图例卡 7.34 滑入
+    {
+      const p = E['power2.out'](clamp((lt - T.legend0) / 0.26));
+      legend.style.opacity = clamp((lt - T.legend0) / 0.10).toFixed(3);
+      legend.style.transform = 'translateY(' + (28 * (1 - p)).toFixed(2) + 'px) rotate(1.1deg)';
+    }
+  }
+
+  // —— 时间轴：一条线性 tween 把「镜头内时间」从 0 推到 DUR；setter 直接呼叫 update，seek 一定触发（update 是 t 的纯函数）——
+  const DUR = SHOT.dur;
+  const clock = { _t: 0 };
+  Object.defineProperty(clock, 't', { get() { return this._t; }, set(v) { this._t = v; update(v); } });
+  const TL = gsap.timeline({ paused: true });
+  TL.to(clock, { t: DUR, duration: DUR, ease: 'none' });
+  window.__timelines = window.__timelines || {};
+  window.__timelines['S2'] = TL;
+  update(0);
+})(window);
+
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+[Unit]
+Description=zongkong AI Video Pipeline Orchestrator
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/yingshihouqi/zongkong
+Environment=PYTHONUTF8=1
+Environment=ZK_CONFIG=/opt/yingshihouqi/zongkong/config.json
+ExecStart=/opt/yingshihouqi/.venv/bin/python run.py serve --host 0.0.0.0 --port 8780
+Restart=always
+RestartSec=5
+# 如需定时抓 Horizon / 并发限制，请在 config.json 的 schedule 与 horizon 中调整
+
+[Install]
+WantedBy=multi-user.target

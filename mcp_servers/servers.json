@@ -1,0 +1,45 @@
+{
+  "photocraft": {
+    "command": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\PhotoCraft\\photocraft-cli.exe",
+    "args": [
+      "mcp"
+    ],
+    "description": "PhotoCraft 官方本地 MCP（图像精修、图层文档、批量命令、导出）"
+  },
+  "vectorcraft": {
+    "command": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\VectorCraft\\vectorcraft-cli.exe",
+    "args": [
+      "mcp"
+    ],
+    "description": "VectorCraft 官方本地 MCP（矢量图形、图标、Logo、图表绘制与导出）"
+  },
+  "effectcraft": {
+    "command": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\EffectCraft\\effectcraft-cli.exe",
+    "args": [
+      "mcp"
+    ],
+    "description": "EffectCraft 官方本地 MCP（AE 类合成、关键帧、特效与脚本驱动动效）"
+  },
+  "remotion": {
+    "command": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\ai-copywriter-agent\\.venv\\Scripts\\python.exe",
+    "args": [
+      "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\zongkong\\mcp_servers\\remotion_mcp.py"
+    ],
+    "env": {
+      "PYTHONIOENCODING": "utf-8",
+      "REMOTION_TELEMETRY_DISABLED": "1"
+    },
+    "description": "本地 Remotion MCP（调用 remotion-project 的 CLI 查合成、截定帧、渲染 MP4）"
+  },
+  "hyperframes": {
+    "command": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\ai-copywriter-agent\\.venv\\Scripts\\python.exe",
+    "args": [
+      "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\zongkong\\mcp_servers\\hyperframes_mcp.py"
+    ],
+    "env": {
+      "PYTHONIOENCODING": "utf-8",
+      "HYPERFRAMES_NO_TELEMETRY": "1"
+    },
+    "description": "本地 HyperFrames MCP（封装本地已装 0.8.80 / 0.10.65 CLI 的 lint/check/snapshot/render）"
+  }
+}

@@ -1,0 +1,29 @@
+---
+name: effectcraft
+description: EffectCraft 合成动效：用本地 EffectCraft MCP（27 个工具）驱动 AE 类合成工程（图层、表达式、关键帧、内置特效）并批量执行脚本与导出预览帧。当需要复杂合成动效、关键帧曲线或 AE 式特效时使用。
+---
+
+# effectcraft
+
+官方 MCP 已存在（不重写）：`C:\Users\MECHREVO\Desktop\yingshihouqi\EffectCraft\effectcraft-cli.exe mcp`（服务器名 `effectcraft`）。
+
+## 常用工具（已经过 MCP tools/list 实测）
+- `list_commands(compact=true, filter="...")` / `describe_command(id="...")` / `execute_command(command="..." 或 id="...", params={...})`：查询与执行内部命令（时间轴、合成、图层、导出等）。
+- `run_script(code="...", name="...")`：直接运行扩展脚本批量建图层/改属性（复杂动效一次性脚本化最高效）。
+- `get_project()` / `get_comp(comp="...")` / `get_layer(comp="...", layer=..., depth=2)`：读取当前工程/合成/图层树结构。
+- `set_property(comp="...", layer=..., path="...", value=..., time=...)` / `add_keyframe(comp="...", layer=..., path="...", value=..., time=..., interpolation="bezier")`：设置属性与关键帧。
+- `add_effect(comp="...", layer=..., effect="...", values={...})` / `list_effects(compact=true, filter="...")`：添加特效。
+- `render_frame(path="C:/.../frame.png", time=1.5, max_side=1920)` / `render_preview(times=[0,1,2], columns=3)`：渲染指定时间点预览帧并核对效果。
+- `open_project(path="...")` / `save_project(path="...")`：打开或保存工程文件。
+
+## 建议
+用 `render_preview(times=[...])` 多时间点拼图核对动效节奏；导出的透明序列或预览图可放入 HyperFrames 资产目录复用。
+
+## 两种调用方式（任选其一，豆包 CLI 环境下方式 B 百分百可用）
+- **方式 A（原生 MCP 客户端，如 Claude Code / 已导入豆包桌面的连接器）**：复制份根目录 `.mcp.json` 已注册 `photocraft`、`vectorcraft`、`effectcraft`、`remotion`、`hyperframes` 五个服务器，客户端直接以工具调用。
+- **方式 B（任何带终端/Bash 的智能体通用调用桥，推荐豆包 CLI 使用）**：用 Python 运行 `call_mcp.py`（位于 `C:\Users\MECHREVO\Desktop\yingshihouqi\zongkong\mcp_servers\call_mcp.py`，解释器用 `C:\Users\MECHREVO\Desktop\yingshihouqi\ai-copywriter-agent\.venv\Scripts\python.exe`）：
+  ```bash
+  "C:\Users\MECHREVO\Desktop\yingshihouqi\ai-copywriter-agent\.venv\Scripts\python.exe" "C:\Users\MECHREVO\Desktop\yingshihouqi\zongkong\mcp_servers\call_mcp.py" --server <photocraft|vectorcraft|effectcraft|remotion|hyperframes> --tool <工具名> --args '<JSON 参数对象>'
+  ```
+  首次不确定工具参数时先执行 `--list-tools` 查看 inputSchema（Windows PowerShell 注意双引号转义，或把 `--args` 写成 JSON 文件再读入后传入）。所有路径参数用**绝对路径**。
+

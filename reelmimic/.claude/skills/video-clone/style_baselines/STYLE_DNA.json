@@ -1,0 +1,64 @@
+{
+  "source_project": "reelmimic/projects/20261222-b8wu2",
+  "source_analysis": "analysis/STYLE.md, analysis/report.json, STORYBOARD.md, build/MIX.md",
+  "palette": {
+    "cream": "#FBF2D6",
+    "creamHi": "#FFF7E4",
+    "paper": "#FFFDF4",
+    "navy": "#1C2333",
+    "navyDeep": "#141B2A",
+    "orange": "#F26039",
+    "orangeDeep": "#D8431F",
+    "orangeHi": "#FF7B52",
+    "orangeSub": "#FF8760",
+    "lime": "#D8E183",
+    "teal": "#84A2A4",
+    "tealDeep": "#3D7D73",
+    "euBlue": "#294D8C",
+    "ink": "#181E2B"
+  },
+  "fonts": {
+    "black": "NSC900",
+    "bold": "NSC700",
+    "heavy": "SourceHanHeavy"
+  },
+  "motion": {
+    "back_out_cubic_bezier": [0.134, 0.712, 0.003, 1.465],
+    "back_out_duration_sec": 0.33,
+    "back_out_overshoot_pct": 11.9,
+    "card_stagger_sec": 0.22,
+    "title_char_stagger_sec": 0.028,
+    "subtitle_fade_in_sec": 0.08,
+    "subtitle_fade_out_sec": 0.1,
+    "shake_frames": 4,
+    "shake_amplitude_px": 2,
+    "stamp_slam_duration_sec": 0.08,
+    "hero_hold_sec": 1.3,
+    "slow_pull_zoom_delta": -0.0172,
+    "slow_pull_translate_y_pct": 1.18,
+    "bloom_max_opacity": 0.12,
+    "bloom_up_sec": 0.03,
+    "bloom_down_sec": 0.52,
+    "fade_out_end_black": false
+  },
+  "color_arc": {
+    "rule": "亮米黄开场 -> 中段深蓝暗场讲方法/流程 -> 回暖米黄看结果与收尾",
+    "dark_target_brightness": 0.238,
+    "dark_ratio_target": 0.22,
+    "dark_ratio_min": 0.15,
+    "dark_ratio_max": 0.3
+  },
+  "audio": {
+    "bgm_duck_target_db_below_voice": 12.0,
+    "bgm_fade_out_tail_sec": 2.2,
+    "sfx_gain_db": {
+      "pop": -22.5,
+      "whoosh": -24.0,
+      "chime": -20.0,
+      "impact": -11.5,
+      "stamp": -14.0,
+      "riser": -25.0
+    },
+    "sfx_track_peak_dbfs_target": -9.5
+  }
+}

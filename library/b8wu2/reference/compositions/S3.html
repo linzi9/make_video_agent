@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>S3 · 深蓝章：两大模型同日发布</title>
+    <!-- 子合成（sub-composition）：<head> 会被丢掉，style 与 script 一律写在 <template> 里。 -->
+  </head>
+  <body>
+    <template id="S3-template">
+      <style>
+        @font-face { font-family: 'NSC900'; src: url('assets/fonts/NotoSansSC-Black.ttf') format('truetype'); font-weight: 900; font-display: block; }
+        @font-face { font-family: 'NSC700'; src: url('assets/fonts/NotoSansSC-Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+        [data-composition-id="S3"] { position: absolute; inset: 0; overflow: hidden; background: #141B2A; color: #FBF2D6; font-family: 'NSC900', sans-serif; }
+        [data-composition-id="S3"] .cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+
+        /* ---------- 背景：深蓝纸纹 + 细格 + 蓝调机房照片 + 底部橙光 ---------- */
+        .s3-bg { position: absolute; inset: 0; z-index: 0; background: url('assets/paper_dark.png') center/cover no-repeat #141B2A; }
+        .s3-grid { position: absolute; inset: 0; z-index: 1;
+          background-image: linear-gradient(rgba(251,242,214,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(251,242,214,.05) 1px, transparent 1px);
+          background-size: 84px 84px; background-position: 16px 22px; }
+        .s3-photo-clip { position: absolute; left: 660px; top: 0; width: 1260px; height: 1080px; z-index: 2; overflow: hidden;
+          -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.42) 20%, #000 46%);
+          mask-image: linear-gradient(90deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.42) 20%, #000 46%); }
+        .s3-photo-box { position: absolute; left: 0; top: 0; width: 1260px; height: 1080px; }
+        .s3-photo { position: absolute; left: -40px; top: -30px; width: 1340px; height: 1140px; object-fit: cover; object-position: 58% 46%;
+          filter: grayscale(.55) brightness(.40) contrast(1.16) saturate(.65); }
+        .s3-photo-tint { position: absolute; inset: 0; background: linear-gradient(160deg, #1C2333 0%, #2E4F8E 55%, #141B2A 100%); mix-blend-mode: color; opacity: .74; }
+        .s3-photo-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(20,27,42,.92) 0%, rgba(20,27,42,.30) 38%, rgba(20,27,42,.52) 100%), linear-gradient(180deg, rgba(20,27,42,.55) 0%, rgba(20,27,42,0) 30%, rgba(20,27,42,.55) 100%); }
+        .s3-glow { position: absolute; left: -240px; bottom: -300px; width: 1180px; height: 960px; z-index: 2;
+          background: radial-gradient(circle at 50% 50%, rgba(242,96,57,.24) 0%, rgba(242,96,57,.08) 40%, rgba(242,96,57,0) 68%); }
+        .s3-dim { position: absolute; inset: 0; z-index: 3; background: #0B101C; opacity: 0; }
+        .s3-c { position: absolute; width: 84px; height: 84px; border: 5px solid rgba(251,242,214,.26); z-index: 6; }
+        .s3-c.tl { left: 40px; top: 40px; border-right: 0; border-bottom: 0; }
+        .s3-c.tr { right: 40px; top: 40px; border-left: 0; border-bottom: 0; }
+        .s3-c.bl { left: 40px; bottom: 40px; border-right: 0; border-top: 0; }
+        .s3-c.br { right: 40px; bottom: 40px; border-left: 0; border-top: 0; }
+
+        /* ---------- 第一段：同场发布 ---------- */
+        .s3-kick { position: absolute; left: 524px; top: 50px; z-index: 20; display: flex; align-items: center; gap: 12px;
+          font-family: 'NSC700'; font-size: 28px; letter-spacing: .06em; color: rgba(251,242,214,.82); white-space: nowrap; }
+        .s3-kick i { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: #F26039; box-shadow: 0 0 12px rgba(242,96,57,.9); }
+
+        .s3-title { position: absolute; left: 96px; top: 126px; z-index: 22; font-size: 172px; line-height: 1.0; letter-spacing: -.025em; white-space: nowrap; }
+        .s3-title .w { color: #FBF2D6; text-shadow: 9px 11px 0 rgba(0,0,0,.32); }
+        .s3-title .o { color: #F26039; text-shadow: 9px 11px 0 rgba(0,0,0,.32); }
+
+        .s3-two { position: absolute; left: 104px; top: 356px; z-index: 23; height: 90px; display: inline-flex; align-items: center; padding: 0 38px;
+          background: linear-gradient(180deg, #FF7A50, #F26039 58%, #E0502B); color: #FFF9EA; font-size: 50px; letter-spacing: .02em;
+          border-radius: 13px; box-shadow: 9px 10px 0 rgba(0,0,0,.38), inset 0 8px 0 rgba(255,255,255,.16); white-space: nowrap;
+          transform-origin: 18% 50%; opacity: 0; }
+
+        .s3-hero { position: absolute; left: 978px; top: 122px; width: 890px; z-index: 24; opacity: 0; }
+        [data-composition-id="S3"] .s3-hero .ev-frame { padding: 14px 14px 12px; border: 4px solid #1C2333; border-radius: 16px;
+          box-shadow: 15px 17px 0 rgba(0,0,0,.44); background: #FFFDF4; }
+        [data-composition-id="S3"] .s3-hero img { display: block; width: 854px; height: 448px; border-radius: 5px; object-fit: cover; }
+        .s3-hero-cap { display: flex; align-items: center; gap: 26px; margin-top: 11px; padding: 0 4px; white-space: nowrap; }
+        .s3-hero-cap b { font-family: 'NSC900'; font-size: 30px; line-height: 1.12; color: #1C2333; padding-bottom: 3px; }
+        .s3-hero-cap b.u-o { border-bottom: 6px solid #F26039; }
+        .s3-hero-cap b.u-t { border-bottom: 6px solid #84A2A4; }
+        .s3-hero-cap em { margin-left: auto; font-style: normal; font-family: 'NSC700'; font-size: 22px; color: rgba(28,35,51,.62); }
+
+        .s3-plate { position: absolute; z-index: 26; height: 112px; display: flex; align-items: center; justify-content: center;
+          font-family: 'NSC900'; font-size: 54px; letter-spacing: -.005em; white-space: nowrap; border-radius: 14px;
+          transform-origin: 50% 100%; opacity: 0; }
+        .s3-p1 { left: 100px; top: 486px; width: 540px; background: linear-gradient(180deg, #FF7A50 0%, #F26039 55%, #E0502B 100%);
+          color: #FFF9EA; border: 4px solid #FFD5C4; box-shadow: 10px 12px 0 rgba(0,0,0,.40), inset 0 10px 0 rgba(255,255,255,.16); }
+        .s3-p2 { left: 150px; top: 636px; width: 620px; background: #FFFDF4; color: #1C2333; border: 4px solid #1C2333; border-left: 20px solid #84A2A4;
+          box-shadow: 10px 12px 0 rgba(0,0,0,.40); }
+
+        .s3-links { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; z-index: 25; pointer-events: none; }
+        .s3-sametag { position: absolute; left: 734px; top: 566px; z-index: 27; height: 54px; display: inline-flex; align-items: center; padding: 0 18px;
+          background: #FBF2D6; color: #1C2333; font-size: 28px; border-radius: 10px; box-shadow: 5px 6px 0 rgba(0,0,0,.38); white-space: nowrap;
+          transform-origin: 30% 50%; opacity: 0; }
+
+        /* ---------- 第二段：证据墙 ---------- */
+        .s3-ev { position: absolute; z-index: 30; background: #FFFDF4; border: 4px solid #1C2333; border-radius: 16px; padding: 14px 14px 12px;
+          box-shadow: 14px 16px 0 rgba(0,0,0,.44); opacity: 0; }
+        .s3-shot { position: relative; border-radius: 5px; }
+        [data-composition-id="S3"] .s3-ev .s3-shot > img { display: block; width: 100%; height: auto; border-radius: 4px; }
+        .s3-cap { margin-top: 11px; padding: 0 2px; }
+        .s3-cap b { display: flex; align-items: center; gap: 9px; font-family: 'NSC900'; font-size: 27px; line-height: 1.24; color: #1C2333; white-space: nowrap; }
+        .s3-cap b i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; background: #F26039; flex: none; }
+        .s3-cap b i.teal { background: #84A2A4; }
+        .s3-cap span { display: block; margin-top: 4px; font-family: 'NSC700'; font-size: 20px; line-height: 1.25; color: rgba(28,35,51,.62); white-space: nowrap; }
+
+        .s3-c04 { left: 70px; top: 186px; width: 560px; }
+        .s3-c06 { left: 658px; top: 176px; width: 620px; }
+        .s3-c03 { left: 1302px; top: 236px; width: 556px; }
+
+        /* 04 表「General intelligence × Opus 5.6」格：橙色框呼应 */
+        .s3-cellbox { position: absolute; left: 126px; top: 189px; width: 79px; height: 40px; border: 4px solid #F26039; border-radius: 7px;
+          background: rgba(242,96,57,.12); box-shadow: 0 0 0 4px rgba(242,96,57,.22); z-index: 3; opacity: 0; transform-origin: 50% 50%; }
+
+        /* 03 卡片上的橙色放大镜环 */
+        .s3-ring { position: absolute; left: 0; top: 0; width: 108px; height: 108px; margin-left: -54px; margin-top: -54px; border-radius: 50%;
+          border: 6px solid #F26039; box-shadow: 0 0 0 5px rgba(242,96,57,.28), 0 0 26px rgba(242,96,57,.55), inset 0 0 18px rgba(242,96,57,.22);
+          background: rgba(242,96,57,.06); z-index: 5; opacity: 0; pointer-events: none; transform-origin: 50% 50%; }
+        .s3-ring::after { content: ''; position: absolute; right: -17px; bottom: -24px; width: 12px; height: 36px; border-radius: 6px;
+          background: #F26039; transform: rotate(-40deg); box-shadow: 0 0 12px rgba(242,96,57,.5); }
+
+        .s3-read { position: absolute; left: 1302px; top: 596px; width: 556px; z-index: 31; padding: 16px 20px 18px; border-radius: 16px;
+          background: rgba(23,31,50,.92); border: 3px solid rgba(251,242,214,.22); box-shadow: 10px 12px 0 rgba(0,0,0,.36); opacity: 0; }
+        .s3-read-h { display: flex; align-items: center; gap: 10px; font-family: 'NSC700'; font-size: 22px; letter-spacing: .04em;
+          color: rgba(251,242,214,.70); margin-bottom: 10px; white-space: nowrap; }
+        .s3-read-h i { display: inline-block; width: 24px; height: 24px; border-radius: 50%; border: 4px solid #F26039; }
+        .s3-rrow { display: flex; align-items: center; gap: 13px; height: 50px; padding: 0 12px; border-radius: 10px; border-left: 8px solid transparent; opacity: .26; }
+        .s3-rrow + .s3-rrow { margin-top: 8px; }
+        .s3-rrow.on { opacity: 1; background: rgba(242,96,57,.15); border-left-color: #F26039; }
+        .s3-rrow .sw { width: 14px; height: 30px; border-radius: 4px; flex: none; }
+        .s3-rrow .sw.o { background: #F26039; }
+        .s3-rrow .sw.t { background: #84A2A4; }
+        .s3-rrow .nm { font-family: 'NSC900'; font-size: 29px; color: #FBF2D6; white-space: nowrap; }
+        .s3-rrow em { margin-left: auto; font-style: normal; font-family: 'NSC900'; font-size: 40px; line-height: 1; color: #FF7B52; }
+        .s3-rrow small { font-family: 'NSC700'; font-size: 20px; color: rgba(251,242,214,.78); padding: 3px 9px; border: 2px solid rgba(251,242,214,.34); border-radius: 8px; white-space: nowrap; }
+        .s3-rrow.on small { border-color: #F26039; color: #FFF3EC; }
+        .s3-note { position: absolute; left: 1306px; top: 800px; z-index: 31; font-family: 'NSC700'; font-size: 21px; letter-spacing: .03em;
+          color: rgba(251,242,214,.52); white-space: nowrap; opacity: 0; }
+
+        .s3-top { position: absolute; left: 520px; top: 44px; z-index: 40; height: 64px; display: inline-flex; align-items: center; padding: 0 28px 0 22px; gap: 12px;
+          background: linear-gradient(180deg, #FF7A50, #F26039 58%, #E0502B); color: #FFF9EA; font-size: 33px; letter-spacing: .01em; border-radius: 12px;
+          box-shadow: 7px 8px 0 rgba(0,0,0,.40), inset 0 7px 0 rgba(255,255,255,.16); white-space: nowrap; transform-origin: 0% 50%; opacity: 0; }
+        .s3-top i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #FFF9EA; }
+      </style>
+
+      <div id="S3-root" data-composition-id="S3" data-width="1920" data-height="1080" data-duration="5.060" data-layout-allow-overlap>
+        <div class="cam" id="S3-cam">
+          <div class="s3-bg"></div>
+          <div class="s3-grid"></div>
+          <div class="s3-photo-clip">
+            <div class="s3-photo-box">
+              <img class="s3-photo" id="s3-photo" src="assets/img/15_scene_data_center.jpg" alt="">
+              <div class="s3-photo-tint"></div>
+              <div class="s3-photo-shade"></div>
+            </div>
+          </div>
+          <div class="s3-glow"></div>
+          <div class="s3-c tl"></div><div class="s3-c tr"></div><div class="s3-c bl"></div><div class="s3-c br"></div>
+          <div class="s3-dim" id="s3-dim"></div>
+
+          <!-- 第一段：同场发布 -->
+          <div class="s3-kick" id="s3-kick"><i></i>Anthropic 官方发布 · 双模型</div>
+          <div class="s3-title" id="s3-title" data-layout-allow-overlap><span class="w">同场</span><span class="o">发布</span></div>
+          <div class="s3-two" id="s3-two" data-layout-allow-overlap>2 个模型</div>
+
+          <div class="s3-hero" id="s3-hero" data-layout-allow-overlap>
+            <div class="ev-frame">
+              <img src="assets/img/01_anthropic_opus56_sonnet56_hero.jpg" alt="">
+              <div class="s3-hero-cap">
+                <b class="u-o">Claude Opus 5.6</b>
+                <b class="u-t">Claude Sonnet 5.6</b>
+                <em>官方主视觉 · 原图</em>
+              </div>
+            </div>
+          </div>
+
+          <div class="s3-plate s3-p1" id="s3-p1" data-layout-allow-overlap>Claude Opus 5.6</div>
+          <div class="s3-plate s3-p2" id="s3-p2" data-layout-allow-overlap>Claude Sonnet 5.6</div>
+          <svg class="s3-links" viewBox="0 0 1920 1080" width="1920" height="1080">
+            <g id="s3-linkg" opacity="0">
+              <path id="s3-linkpath" d="M 640 542 H 714 V 632" pathLength="166" fill="none" stroke="#FF7B52" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="166" stroke-dashoffset="166"/>
+              <circle id="s3-node1" cx="640" cy="542" r="10" fill="#FBF2D6" stroke="#141B2A" stroke-width="3"/>
+              <circle id="s3-node2" cx="714" cy="630" r="9" fill="#FF7B52" stroke="#141B2A" stroke-width="3"/>
+            </g>
+          </svg>
+          <div class="s3-sametag" id="s3-sametag" data-layout-allow-overlap>同一场发布</div>
+
+          <!-- 第二段：证据墙 -->
+          <div class="s3-ev s3-c04" id="s3-c04" data-layout-allow-overlap>
+            <div class="s3-shot">
+              <img src="assets/img/04_anthropic_benchmark_table.png" alt="">
+              <div class="s3-cellbox" id="s3-cellbox"></div>
+            </div>
+            <div class="s3-cap">
+              <b><i></i>Anthropic 官方基准对比表</b>
+              <span>General intelligence 行 · 整图引用</span>
+            </div>
+          </div>
+
+          <div class="s3-ev s3-c06" id="s3-c06" data-layout-allow-overlap>
+            <div class="s3-shot">
+              <img src="assets/img/06_anthropic_frontiercode_cost_chart.png" alt="">
+            </div>
+            <div class="s3-cap">
+              <b><i class="teal"></i>FrontierCode 2.0 成本图</b>
+              <span>Anthropic 官方图表 · 只作基准材料展示</span>
+            </div>
+          </div>
+
+          <div class="s3-ev s3-c03" id="s3-c03" data-layout-allow-overlap>
+            <div class="s3-shot">
+              <img src="assets/img/03_aa_intelligence_index_leaderboard.png" alt="">
+              <div class="s3-ring" id="s3-ring"></div>
+            </div>
+            <div class="s3-cap">
+              <b><i></i>Artificial Analysis 智能指数榜</b>
+              <span>第三方榜单 v5.1 · 整图引用</span>
+            </div>
+          </div>
+
+          <div class="s3-read" id="s3-read" data-layout-allow-overlap>
+            <div class="s3-read-h"><i></i>放大镜 · 智能指数榜单一角</div>
+            <div class="s3-rrow" id="s3-r1"><b class="sw o"></b><span class="nm">Claude Opus 5.6</span><em>65</em><small>榜首</small></div>
+            <div class="s3-rrow" id="s3-r2"><b class="sw t"></b><span class="nm">Claude Sonnet 5.6</span><em>59</em><small>同场发布</small></div>
+          </div>
+          <div class="s3-note" id="s3-note">截图整图引用 · 未改动图内文字</div>
+
+          <div class="s3-top" id="s3-top" data-layout-allow-overlap><i></i>官方材料＋第三方榜单，原图上桌</div>
+        </div>
+      </div>
+
+      <script>
+(function (root) {
+  'use strict';
+  const ID = 'S3';
+  const SHOT = root.Kit.shot(ID), T0 = SHOT.start, DUR = SHOT.dur;
+  const U = root.U, clamp = U.clamp;
+  const B = (n) => root.Kit.beat(n) - T0;   // 全片拍点 -> 镜内秒
+  const world = document.getElementById('S3-cam');
+  const $ = (id) => document.getElementById(id);
+  const op = (v) => Math.max(0, Math.min(1, v)).toFixed(3);
+
+  // 缓动小工具
+  const backOut = (p, s) => { s = (s == null ? 1.70158 : s); return p <= 0 ? 0 : 1 + (s + 1) * Math.pow(p - 1, 3) + s * Math.pow(p - 1, 2); };
+  const outCubic = (p) => 1 - Math.pow(1 - clamp(p), 3);
+  const EZ = U.bez(0.2, 0.9, 0.25, 1.12);            // 卡片滑入：微回弹
+  const HERO = U.bez(0.134, 0.712, 0.003, 1.465);    // 主视觉卡弹入：回弹约 11.9%
+  const inOut2 = U.E['power2.inOut'];
+
+  // 事件时间（全部由拍点换算）
+  const T = {
+    two: B(23.94), hero: B(24.32),
+    p1: B(26.22), p2: B(27.49),
+    link: B(29.01), same: B(29.26), out: B(30.02),
+    c04: B(30.78), c06: B(31.79), c03: B(32.81),
+    ring: B(33.95), hit65: B(34.34), move2: B(34.77), hit59: B(35.12), top: B(35.47)
+  };
+
+  const E = {
+    photo: $('s3-photo'), dim: $('s3-dim'), kick: $('s3-kick'), title: $('s3-title'), two: $('s3-two'),
+    hero: $('s3-hero'), p1: $('s3-p1'), p2: $('s3-p2'), linkg: $('s3-linkg'), linkpath: $('s3-linkpath'),
+    node1: $('s3-node1'), node2: $('s3-node2'), same: $('s3-sametag'),
+    c04: $('s3-c04'), c06: $('s3-c06'), c03: $('s3-c03'), cellbox: $('s3-cellbox'), ring: $('s3-ring'),
+    read: $('s3-read'), r1: $('s3-r1'), r2: $('s3-r2'), note: $('s3-note'), top: $('s3-top')
+  };
+
+  // 03 卡片内放大镜环坐标（相对 520px 宽的截图：scale = 520/898）
+  const RING = { x0: 446, x1: 25.5, x2: 98.1, y: 118 };
+
+  function plateState(lt, t0) {
+    const p = clamp((lt - t0) / 0.30);
+    let y = -230, sy = 1, sx = 1, o = 0;
+    if (p > 0 && p < 0.56) { const q = p / 0.56; y = -230 * (1 - q * q * q); o = clamp(q * 4); }
+    else if (p >= 0.56) { const q = (p - 0.56) / 0.44; y = 0; o = 1; sy = 0.90 + 0.10 * backOut(q, 1.8); sx = 1 + (1 - sy) * 0.8; }
+    return { y, sy, sx, o };
+  }
+
+  function update(lt) {
+    world.style.transform = root.Kit.cam(ID, lt);
+    const prog = clamp(lt / DUR);
+
+    // 背景照片极慢漂移
+    E.photo.style.transform = 'translate(' + (14 - 30 * prog).toFixed(1) + 'px,' + (-8 + 14 * prog).toFixed(1) + 'px) scale(1.0)';
+
+    const qOut = clamp((lt - T.out) / 0.34);
+    const eOut = inOut2(qOut);
+    const fadeOut = 1 - clamp((qOut - 0.42) / 0.58);
+    E.dim.style.opacity = op(0.36 * clamp((lt - T.out + 0.05) / 0.42));
+
+    // ===== 第一段：同场发布 =====
+    E.kick.style.opacity = op(clamp(lt / 0.10) * fadeOut);
+
+    const pT = clamp(lt / 0.30);
+    const eT = backOut(pT, 1.70158);
+    E.title.style.opacity = op(clamp(lt / 0.07) * fadeOut);
+    E.title.style.transform = 'translate(' + (-160 * eOut).toFixed(1) + 'px,' + (-210 * (1 - eT)).toFixed(1) + 'px)';
+
+    const pTwo = clamp((lt - T.two) / 0.26);
+    const sTwo = backOut(pTwo, 2.2);
+    E.two.style.opacity = op((pTwo > 0 ? clamp(pTwo * 5) : 0) * fadeOut);
+    E.two.style.transform = 'translate(' + (-230 * eOut).toFixed(1) + 'px,0px) rotate(-1.6deg) scale(' + (0.15 + 0.85 * sTwo).toFixed(4) + ')';
+
+    const pH = clamp((lt - T.hero) / 0.33);
+    const eH = HERO(pH);
+    E.hero.style.opacity = op((pH > 0 ? clamp(pH * 6) : 0) * fadeOut);
+    E.hero.style.transform = 'translate(' + (620 * (1 - eH) + 580 * eOut).toFixed(1) + 'px,' + (-42 * (1 - eH)).toFixed(1) + 'px) rotate(' + (1.4 + 7.5 * (1 - eH) + 4.5 * eOut).toFixed(2) + 'deg)';
+
+    const p1 = plateState(lt, T.p1), p2 = plateState(lt, T.p2);
+    E.p1.style.opacity = op(p1.o * fadeOut);
+    E.p1.style.transform = 'translate(' + (-480 * eOut).toFixed(1) + 'px,' + p1.y.toFixed(1) + 'px) rotate(-1deg) scale(' + p1.sx.toFixed(3) + ',' + p1.sy.toFixed(3) + ')';
+    E.p2.style.opacity = op(p2.o * fadeOut);
+    E.p2.style.transform = 'translate(' + (-580 * eOut).toFixed(1) + 'px,' + p2.y.toFixed(1) + 'px) rotate(0.8deg) scale(' + p2.sx.toFixed(3) + ',' + p2.sy.toFixed(3) + ')';
+
+    const pL = clamp((lt - T.link) / 0.22);
+    const eL = 1 - Math.pow(1 - pL, 2);
+    E.linkpath.style.strokeDashoffset = (166 * (1 - eL)).toFixed(1);
+    E.linkg.setAttribute('transform', 'translate(' + (-480 * eOut).toFixed(1) + ' 0)');
+    E.linkg.setAttribute('opacity', op(lt >= T.link ? clamp((lt - T.link) / 0.04) * (1 - clamp(qOut / 0.5)) : 0));
+    E.node1.setAttribute('opacity', lt >= T.link ? '1' : '0');
+    E.node2.setAttribute('opacity', lt >= T.link + 0.14 ? '1' : '0');
+
+    const pS = clamp((lt - T.same) / 0.24);
+    E.same.style.opacity = op((pS > 0 ? clamp(pS * 5) : 0) * fadeOut);
+    E.same.style.transform = 'translate(' + (-500 * eOut).toFixed(1) + 'px,0px) scale(' + (0.35 + 0.65 * backOut(pS, 2.0)).toFixed(3) + ')';
+
+    // ===== 第二段：证据墙 =====
+    const p04 = clamp((lt - T.c04) / 0.42), e04 = EZ(p04);
+    E.c04.style.opacity = op(clamp(p04 * 6));
+    E.c04.style.transform = 'translate(' + (-640 * (1 - e04)).toFixed(1) + 'px,0px) rotate(' + (-1.4 - 7 * (1 - e04)).toFixed(2) + 'deg)';
+
+    const p06 = clamp((lt - T.c06) / 0.42), e06 = EZ(p06);
+    E.c06.style.opacity = op(clamp(p06 * 6));
+    E.c06.style.transform = 'translate(0px,' + (560 * (1 - e06)).toFixed(1) + 'px) rotate(' + (1.3 + 6 * (1 - e06)).toFixed(2) + 'deg)';
+
+    const p03 = clamp((lt - T.c03) / 0.42), e03 = EZ(p03);
+    E.c03.style.opacity = op(clamp(p03 * 6));
+    E.c03.style.transform = 'translate(' + (620 * (1 - e03)).toFixed(1) + 'px,0px) rotate(' + (-1.1 - 6 * (1 - e03)).toFixed(2) + 'deg)';
+
+    // 放大镜环：右侧滑入 -> 65 柱（停）-> 59 柱附近（停）
+    let rcx = RING.x0, rcy = RING.y, rop = 0, rsc = 1;
+    if (lt >= T.ring) {
+      rop = clamp((lt - T.ring) / 0.07);
+      if (lt <= T.hit65) {
+        const e1 = outCubic(clamp((lt - T.ring) / (T.hit65 - T.ring)));
+        rcx = RING.x0 + (RING.x1 - RING.x0) * e1;
+      } else if (lt <= T.move2) {
+        rcx = RING.x1;
+        const k = clamp((lt - T.hit65) / 0.18);
+        rsc = 1 + 0.12 * Math.sin(Math.PI * k);
+      } else {
+        const e2 = U.E['sine.inOut'](clamp((lt - T.move2) / (T.hit59 - T.move2)));
+        rcx = RING.x1 + (RING.x2 - RING.x1) * e2;
+        if (lt >= T.hit59) {
+          const k = clamp((lt - T.hit59) / 0.18);
+          rsc = 1 + 0.14 * Math.sin(Math.PI * k);
+        }
+      }
+    }
+    E.ring.style.opacity = op(rop);
+    E.ring.style.left = rcx.toFixed(1) + 'px';
+    E.ring.style.top = (rcy + 3 * Math.sin(lt * 2.2)).toFixed(1) + 'px';
+    E.ring.style.transform = 'scale(' + rsc.toFixed(3) + ')';
+
+    const pCell = clamp((lt - T.hit65) / 0.18);
+    E.cellbox.style.opacity = op(pCell > 0 ? clamp(pCell * 4) : 0);
+    E.cellbox.style.transform = 'scale(' + (1.3 - 0.3 * backOut(pCell, 1.6)).toFixed(3) + ')';
+
+    const pR = clamp((lt - (T.hit65 - 0.02)) / 0.22);
+    E.read.style.opacity = op(clamp(pR * 3));
+    E.read.style.transform = 'translateY(' + (26 * (1 - backOut(pR, 1.4))).toFixed(1) + 'px)';
+
+    const on1 = lt >= T.hit65 + 0.02, on2 = lt >= T.hit59 + 0.02;
+    E.r1.classList.toggle('on', on1);
+    E.r2.classList.toggle('on', on2);
+    E.r1.style.transform = 'scale(' + (on1 ? 1 + 0.03 * Math.sin(Math.PI * clamp((lt - T.hit65 - 0.02) / 0.2)) : 1).toFixed(4) + ')';
+    E.r2.style.transform = 'scale(' + (on2 ? 1 + 0.03 * Math.sin(Math.PI * clamp((lt - T.hit59 - 0.02) / 0.2)) : 1).toFixed(4) + ')';
+    E.note.style.opacity = op(clamp((lt - (T.hit65 + 0.15)) / 0.25) * 0.85);
+
+    const pTop = clamp((lt - T.top) / 0.22);
+    E.top.style.opacity = op(pTop > 0 ? clamp(pTop * 5) : 0);
+    E.top.style.transform = 'rotate(-1deg) scale(' + (0.35 + 0.65 * backOut(pTop, 2.2)).toFixed(3) + ')';
+  }
+
+  const clock = { _t: 0 };
+  Object.defineProperty(clock, 't', { get() { return this._t; }, set(v) { this._t = v; update(v); } });
+  const TL = gsap.timeline({ paused: true });
+  TL.to(clock, { t: DUR, duration: DUR, ease: 'none' });
+  window.__timelines = window.__timelines || {};
+  window.__timelines[ID] = TL;
+  update(0);
+})(window);
+      </script>
+    </template>
+  </body>
+</html>

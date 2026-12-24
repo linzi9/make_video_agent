@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>S11 · 欧盟数据驻留三步流程（60.74–65.74）</title>
+    <!-- 子合成（sub-composition）：<head> 会被丢掉，style 与 script 一律写在 <template> 里。 -->
+  </head>
+  <body>
+    <template id="S11-template">
+      <style>
+        @font-face { font-family: 'NSC900'; src: url('assets/fonts/NotoSansSC-Black.ttf') format('truetype'); font-weight: 900; font-display: block; }
+        @font-face { font-family: 'NSC700'; src: url('assets/fonts/NotoSansSC-Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+        [data-composition-id="S11"] { position: absolute; inset: 0; overflow: hidden; }
+[data-composition-id="S11"] { background: var(--cream); color: var(--navy); }
+/* ============================================================
+       * S11 · 欧盟数据驻留三步流程：米黄 + 欧洲蓝 #294D8C + 灰青 + 橙红
+       * ============================================================ */
+      .s11-aura { position: absolute; right: -240px; top: -200px; width: 1500px; height: 1300px; z-index: 2;
+        background: radial-gradient(circle at 50% 50%, rgba(41, 77, 140, .13) 0%, rgba(41, 77, 140, .05) 44%, rgba(41, 77, 140, 0) 70%); }
+      .s11-map { position: absolute; left: 18px; top: 476px; width: 540px; height: 450px; z-index: 4; opacity: .86; transform: rotate(-4deg); }
+      .s11-title { position: absolute; left: 506px; top: 38px; z-index: 45; font-family: 'NSC900'; font-size: 88px; line-height: 1.1; color: var(--navy); letter-spacing: -.015em; white-space: nowrap; }
+      .s11-title .accent { color: var(--orange); position: relative; display: inline-block; }
+      .s11-title .accent::after { content: ''; position: absolute; left: 2px; right: 0; bottom: 8px; height: 13px; background: rgba(242, 96, 57, .25); border-radius: 7px; z-index: -1; }
+      .s11-src { position: absolute; right: 56px; top: 60px; z-index: 45; font-family: 'NSC700'; font-size: 23px; color: rgba(28, 35, 51, .72); white-space: nowrap; }
+
+      .s11-crumb { position: absolute; left: 0; right: 0; top: 182px; z-index: 46; margin: auto; width: max-content; display: flex; align-items: center; gap: 14px; }
+      .s11-crumb .step { height: 52px; display: inline-flex; align-items: center; gap: 8px; padding: 0 20px; border-radius: 12px; white-space: nowrap;
+        font-family: 'NSC900'; font-size: 28px; background: #FFFDF4; box-shadow: 4px 5px 0 rgba(28, 35, 51, .12); }
+      .s11-crumb .step.s1 { border: 3px solid #294D8C; color: #294D8C; }
+      .s11-crumb .step.s2 { border: 3px solid var(--teal-deep); color: var(--teal-deep); }
+      .s11-crumb .step.s3 { border: 3px solid var(--orange-deep); background: var(--orange-deep); color: #FFF9EA; }
+      .s11-crumb .arr { font-family: 'NSC900'; font-size: 30px; color: var(--teal); }
+
+      .s11-card { position: absolute; z-index: 32; background: #FFFDF4; border-radius: 16px; overflow: hidden; transform-origin: 0 0; }
+      .s11-card.c1 { left: 84px; top: 456px; width: 356px; height: 384px; border: 4px solid #294D8C; box-shadow: 8px 9px 0 rgba(28, 35, 51, .16); }
+      .s11-card.c2 { left: 530px; top: 320px; width: 550px; height: 520px; border: 4px solid var(--teal-deep); box-shadow: 8px 9px 0 rgba(28, 35, 51, .16); }
+      .s11-card.c3 { left: 1164px; top: 280px; width: 676px; height: 560px; border: 6px solid var(--orange-deep); box-shadow: 10px 11px 0 rgba(216, 67, 31, .20); }
+      .s11-ch { height: 62px; display: flex; align-items: center; padding: 0 24px; font-family: 'NSC900'; font-size: 31px; letter-spacing: .01em; color: #FFF9EA; white-space: nowrap; }
+      .s11-card.c2 .s11-ch { background: var(--teal-deep); }
+      .s11-card.c3 .s11-ch { background: var(--orange-deep); }
+      .s11-chip1 { position: absolute; left: 20px; top: 20px; height: 48px; display: inline-flex; align-items: center; padding: 0 18px; background: #294D8C; color: #FFF9EA;
+        border-radius: 10px; font-family: 'NSC900'; font-size: 28px; white-space: nowrap; }
+      .s11-term { position: absolute; left: 50%; top: 86px; width: 184px; margin-left: -92px; }
+      .s11-term svg { display: block; width: 184px; height: 126px; filter: drop-shadow(5px 6px 0 rgba(28, 35, 51, .14)); }
+      .s11-c1-title { position: absolute; left: 0; right: 0; top: 222px; text-align: center; font-family: 'NSC900'; font-size: 58px; color: var(--navy); line-height: 1.1; }
+      .s11-c1-sub { position: absolute; left: 0; right: 0; top: 298px; text-align: center; font-family: 'NSC700'; font-size: 24px; color: rgba(28, 35, 51, .65); }
+
+      .s11-ring { position: absolute; border-radius: 50%; }
+      .s11-ring.r2 { left: 50%; top: 62px; width: 256px; height: 256px; margin-left: -128px; border: 5px dashed #84A2A4; background: radial-gradient(circle, rgba(132, 162, 164, .12) 0%, rgba(132, 162, 164, 0) 70%); }
+      .s11-ring.r2 .dot { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: var(--teal-deep); }
+      .s11-ring.r3 { left: 50%; top: 62px; width: 302px; height: 302px; margin-left: -151px; border: 6px solid rgba(242, 96, 57, .62);
+        background: radial-gradient(circle, rgba(255, 190, 140, .30) 0%, rgba(255, 205, 160, .10) 55%, rgba(255, 205, 160, 0) 72%);
+        box-shadow: 0 0 0 10px rgba(242, 96, 57, .08), inset 0 0 0 8px rgba(255, 249, 234, .72); transform-origin: 50% 50%; }
+      .s11-ring.r3 .nd { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border-radius: 50%; background: var(--orange-deep);
+        border: 4px solid #FFF9EA; box-shadow: 0 0 0 2px rgba(216, 67, 31, .35); }
+      .s11-lock { position: absolute; left: 50%; top: 94px; width: 150px; height: 164px; margin-left: -75px; z-index: 6; transform-origin: 50% 54%; }
+      .s11-lock svg { display: block; width: 150px; height: 164px; filter: drop-shadow(5px 6px 0 rgba(28, 35, 51, .14)); overflow: visible; }
+      .s11-c2-main { position: absolute; left: 0; right: 0; top: 338px; text-align: center; font-family: 'NSC900'; font-size: 39px; color: var(--navy); white-space: nowrap; }
+      .s11-c2-main em { font-style: normal; color: var(--orange-deep); position: relative; display: inline-block; padding: 0 4px; }
+      .s11-c2-main em .s11-ul { position: absolute; left: 0; right: 0; bottom: 0px; height: 9px; background: var(--orange); border-radius: 5px; opacity: .82;
+        transform-origin: 0 50%; transform: scaleX(0); }
+      .s11-c2-tag { position: absolute; left: 50%; top: 408px; transform: translateX(-50%); height: 46px; display: inline-flex; align-items: center; padding: 0 20px;
+        background: rgba(61, 125, 115, .12); border: 2px solid rgba(61, 125, 115, .55); border-radius: 10px; font-family: 'NSC700'; font-size: 25px; color: var(--teal-deep); white-space: nowrap; }
+
+      .s11-rack { position: absolute; left: 50%; top: 96px; width: 200px; height: 234px; margin-left: -100px; z-index: 7; filter: drop-shadow(6px 7px 0 rgba(28, 35, 51, .16)); }
+      .s11-rack svg { display: block; width: 200px; height: 234px; overflow: visible; }
+      .s11-orb { position: absolute; left: 0; top: 0; width: 30px; height: 30px; z-index: 60; border-radius: 50%; background: #FF7A45; opacity: 0;
+        box-shadow: 0 0 0 8px rgba(242, 96, 57, .26), 0 0 0 18px rgba(242, 96, 57, .14), 0 0 24px 6px rgba(242, 96, 57, .55); }
+      .s11-orb::after { content: ''; position: absolute; inset: 6px; border-radius: 50%; background: #FFE4CF; }
+      .s11-c3-tag { position: absolute; left: 24px; right: 24px; top: 392px; height: 66px; display: flex; align-items: center; justify-content: center;
+        background: var(--orange-deep); color: #FFF9EA; border-radius: 14px; font-family: 'NSC900'; font-size: 30px; letter-spacing: .01em; white-space: nowrap;
+        box-shadow: 5px 6px 0 rgba(28, 35, 51, .16); transform-origin: 50% 50%; }
+      .s11-c3-foot { position: absolute; left: 0; right: 0; top: 478px; text-align: center; font-family: 'NSC700'; font-size: 23px; color: rgba(28, 35, 51, .60); white-space: nowrap; }
+
+      .s11-link { position: absolute; z-index: 34; height: 0; border-top: 4px dashed var(--teal); }
+      .s11-link::after { content: ''; position: absolute; right: -4px; top: -10px; width: 14px; height: 14px; border-top: 4px solid var(--teal); border-right: 4px solid var(--teal); transform: rotate(45deg); }
+      .s11-link.a1 { left: 444px; top: 600px; width: 80px; }
+      .s11-link.a2 { left: 1084px; top: 560px; width: 72px; }
+      [data-composition-id="S11"] .s11-title .accent { isolation: isolate; }
+
+      </style>
+
+      <div id="S11-root" data-composition-id="S11" data-width="1920" data-height="1080" data-duration="5.000">
+        <div class="cam" id="S11-cam">
+        <div class="bg-paper"></div>
+        <div class="s11-aura"></div>
+        <div id="s11-confetti" class="confetti-layer" aria-hidden="true"></div>
+        <svg class="s11-map" viewBox="0 0 560 460" aria-hidden="true">
+          <circle cx="300" cy="245" r="188" fill="none" stroke="#294D8C" stroke-width="2.5" stroke-dasharray="3 14" opacity=".24"/>
+          <path d="M60 340 L84 300 L74 268 L104 246 L142 254 L176 286 L214 306 L246 322 L260 360 L286 392 L304 426 L326 420 L314 372 L296 330 L316 300 L348 318 L382 338 L410 322 L436 292 L462 306 L486 294 L500 318 L476 340 L448 356 L452 384 L420 376 L396 352 L372 366 L340 386 L300 400 L270 376 L236 352 L196 340 L160 352 L126 372 L96 360 Z"
+            fill="rgba(41,77,140,.055)" stroke="#294D8C" stroke-width="3.2" stroke-dasharray="7 9" stroke-linejoin="round" opacity=".62"/>
+          <path d="M292 120 L318 70 L340 32 L368 24 L384 52 L374 96 L354 132 L330 156 L310 150 Z" fill="rgba(41,77,140,.05)" stroke="#294D8C" stroke-width="3" stroke-dasharray="7 9" stroke-linejoin="round" opacity=".58"/>
+          <path d="M170 150 L196 120 L220 128 L226 160 L210 190 L186 184 Z" fill="rgba(41,77,140,.05)" stroke="#294D8C" stroke-width="3" stroke-dasharray="6 8" stroke-linejoin="round" opacity=".55"/>
+          <path d="M144 162 L160 144 L174 158 L162 180 L148 178 Z" fill="none" stroke="#294D8C" stroke-width="2.6" stroke-dasharray="5 7" opacity=".45"/>
+          <circle cx="222" cy="246" r="4.5" fill="#294D8C" opacity=".38"/>
+          <circle cx="302" cy="266" r="5" fill="#294D8C" opacity=".42"/>
+          <circle cx="366" cy="246" r="4.5" fill="#294D8C" opacity=".36"/>
+          <circle cx="340" cy="318" r="4.5" fill="#294D8C" opacity=".34"/>
+        </svg>
+        <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+
+        <div class="s11-title">欧盟<span class="accent">数据驻留</span>路由</div>
+        <div class="s11-src">来源：OpenRouter 官方页面（整图引用）</div>
+
+        <div class="s11-crumb">
+          <div class="step s1" id="s11-cr1">① 请求</div><div class="arr">→</div>
+          <div class="step s2" id="s11-cr2">② 欧盟境内解密</div><div class="arr">→</div>
+          <div class="step s3" id="s11-cr3">③ 欧洲共享供应商端点</div>
+        </div>
+
+        <div class="s11-card c1" id="s11-c1">
+          <div class="s11-chip1">① 请求</div>
+          <div class="s11-term">
+            <svg viewBox="0 0 200 140" aria-hidden="true">
+              <rect x="6" y="8" width="188" height="124" rx="16" fill="#1C2333"/>
+              <path d="M6 24 C6 15 13 8 22 8 H178 C187 8 194 15 194 24 V36 H6 Z" fill="#294D8C"/>
+              <circle cx="27" cy="22" r="5" fill="#F26039"/><circle cx="44" cy="22" r="5" fill="#D8E183"/><circle cx="61" cy="22" r="5" fill="#FBF2D6"/>
+              <text x="24" y="94" font-family="Consolas, monospace" font-weight="700" font-size="46" fill="#D8E183">&gt;_</text>
+              <rect x="110" y="64" width="13" height="36" rx="2" fill="#F26039"/>
+              <rect x="24" y="112" width="86" height="6" rx="3" fill="rgba(251,242,214,.45)"/>
+            </svg>
+          </div>
+          <div class="s11-c1-title">请求</div>
+          <div class="s11-c1-sub">从你的应用发出</div>
+        </div>
+
+        <div class="s11-link a1" id="s11-a1"></div>
+        <div class="s11-link a2" id="s11-a2"></div>
+
+        <div class="s11-card c2" id="s11-c2">
+          <div class="s11-ch">② 欧盟境内解密</div>
+          <div class="s11-ring r2">
+            <span class="dot" style="transform: rotate(0deg) translateY(-128px);"></span>
+            <span class="dot" style="transform: rotate(30deg) translateY(-128px);"></span>
+            <span class="dot" style="transform: rotate(60deg) translateY(-128px);"></span>
+            <span class="dot" style="transform: rotate(90deg) translateY(-128px);"></span>
+            <span class="dot" style="transform: rotate(120deg) translateY(-128px);"></span>
+            <span class="dot" style="transform: rotate(150deg) translateY(-128px);"></span>
+            <span class="dot" style="transform: rotate(180deg) translateY(-128px);"></span>
+            <span class="dot" style="transform: rotate(210deg) translateY(-128px);"></span>
+            <span class="dot" style="transform: rotate(240deg) translateY(-128px);"></span>
+            <span class="dot" style="transform: rotate(270deg) translateY(-128px);"></span>
+            <span class="dot" style="transform: rotate(300deg) translateY(-128px);"></span>
+            <span class="dot" style="transform: rotate(330deg) translateY(-128px);"></span>
+          </div>
+          <div class="s11-lock" id="s11-lock">
+            <svg viewBox="0 0 160 176" aria-hidden="true">
+              <g id="s11-shk">
+                <path d="M42 84 V52 C42 26 62 8 88 8 C112 8 130 22 134 44" fill="none" stroke="#1C2333" stroke-width="17" stroke-linecap="round"/>
+                <path id="s11-leg" d="M134 44 V84" fill="none" stroke="#1C2333" stroke-width="17" stroke-linecap="round"/>
+              </g>
+              <rect x="22" y="82" width="116" height="88" rx="18" fill="#3D7D73" stroke="#1C2333" stroke-width="6"/>
+              <circle id="s11-key-c" cx="80" cy="118" r="14" fill="#1C2333" stroke="#1C2333" stroke-width="4"/>
+              <rect id="s11-key-r" x="74" y="124" width="12" height="28" rx="5" fill="#1C2333" stroke="#1C2333" stroke-width="4"/>
+              <path d="M42 96 H118" stroke="rgba(251,242,214,.28)" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="s11-c2-main">请求在<em>欧盟境内<span class="s11-ul" id="s11-ul"></span></em>解密</div>
+          <div class="s11-c2-tag" id="s11-tag2">在欧盟境内解密</div>
+        </div>
+
+        <div class="s11-card c3" id="s11-c3">
+          <div class="s11-ch">③ 欧洲的共享供应商端点</div>
+          <div class="s11-ring r3" id="s11-ring3">
+            <span class="nd" data-rot="0" style="transform: rotate(0deg) translateY(-151px);"></span>
+            <span class="nd" data-rot="45" style="transform: rotate(45deg) translateY(-151px);"></span>
+            <span class="nd" data-rot="90" style="transform: rotate(90deg) translateY(-151px);"></span>
+            <span class="nd" data-rot="135" style="transform: rotate(135deg) translateY(-151px);"></span>
+            <span class="nd" data-rot="180" style="transform: rotate(180deg) translateY(-151px);"></span>
+            <span class="nd" data-rot="225" style="transform: rotate(225deg) translateY(-151px);"></span>
+            <span class="nd" data-rot="270" style="transform: rotate(270deg) translateY(-151px);"></span>
+            <span class="nd" data-rot="315" style="transform: rotate(315deg) translateY(-151px);"></span>
+          </div>
+          <div class="s11-rack">
+            <svg viewBox="0 0 200 234" aria-hidden="true">
+              <rect x="6" y="6" width="188" height="62" rx="12" fill="#1C2333"/>
+              <rect x="6" y="86" width="188" height="62" rx="12" fill="#1C2333"/>
+              <rect x="6" y="166" width="188" height="62" rx="12" fill="#1C2333"/>
+              <rect x="24" y="26" width="56" height="10" rx="5" fill="rgba(251,242,214,.55)"/>
+              <rect x="24" y="112" width="56" height="10" rx="5" fill="rgba(251,242,214,.55)"/>
+              <rect x="24" y="192" width="56" height="10" rx="5" fill="rgba(251,242,214,.55)"/>
+              <circle class="s11-led" data-on="o" cx="120" cy="37" r="9" fill="#3A445C"/><circle class="s11-led" data-on="l" cx="148" cy="37" r="9" fill="#3A445C"/>
+              <circle class="s11-led" data-on="o" cx="120" cy="117" r="9" fill="#3A445C"/><circle class="s11-led" data-on="l" cx="148" cy="117" r="9" fill="#3A445C"/>
+              <circle class="s11-led" data-on="o" cx="120" cy="197" r="9" fill="#3A445C"/><circle class="s11-led" data-on="l" cx="148" cy="197" r="9" fill="#3A445C"/>
+              <rect x="104" y="26" width="8" height="10" rx="2" fill="rgba(251,242,214,.30)"/>
+              <rect x="104" y="112" width="8" height="10" rx="2" fill="rgba(251,242,214,.30)"/>
+              <rect x="104" y="192" width="8" height="10" rx="2" fill="rgba(251,242,214,.30)"/>
+              <path d="M164 26 V48 M164 112 V134 M164 192 V214" stroke="rgba(251,242,214,.28)" stroke-width="4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="s11-c3-tag" id="s11-tag3">只路由到欧洲的共享供应商端点</div>
+        </div>
+
+        <div class="s11-orb" id="s11-orb"></div>
+        </div>
+      </div>
+
+      <script>
+(function (root) {
+  'use strict';
+  const ID = 'S11';
+  const SHOT = root.Kit.shot(ID), T0 = SHOT.start, DUR = SHOT.dur;
+  const U = root.U, E = U.E, clamp = U.clamp, lerp = U.lerp;
+  // 動作時間全部從 Motion Score 的拍點推出來（B(n) = 第 n 拍減鏡頭起點）
+  const B = (n) => root.Kit.beat(n) - T0;
+  const ENTER1 = B(154.25);   // 60.888 卡①自左彈入
+  const ORB_IN = B(154.60);   // 61.026 請求光點出現在卡①
+  const MOVE1  = B(155.30);   // 61.302 光點沿箭頭①滑向卡②（0.55 s）
+  const K2_T   = B(156.48);   // 61.768 卡②亮起
+  const UNLOCK = B(157.00);   // 61.974 鎖梁彈開（0.22 s）
+  const SWEEP  = B(157.70);   // 62.250 「歐盟境內」下劃線掃出（0.30 s）
+  const TAG2   = B(158.00);   // 62.368 卡②底部小標彈出
+  const RELAY  = B(160.10);   // 63.197 鏡內重排（0.35 s，power2.inOut）
+  const MOVE2  = B(161.00);   // 63.553 光點沿箭頭②滑向卡③（0.45 s）
+  const LIGHT3 = B(162.20);   // 64.026 卡③亮起＋服務器燈逐層點亮
+  const TAG3   = B(162.45);   // 64.125 卡③橙色小簽彈出
+  const RING3  = B(163.30);   // 64.461 保護環出現＋8 節點依次亮
+  const ALLCR  = B(164.30);   // 64.855 三步麵包屑同時亮脈衝
+
+  const backOut = (u, s = 1.70158) => 1 + (s + 1) * Math.pow(u - 1, 3) + s * Math.pow(u - 1, 2);
+  const BACK_CARD = U.bez(0.134, 0.712, 0.003, 1.465);
+  const mix = (a, b, k) => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * k));
+  const rgb = (c) => 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+
+  const stage = document.querySelector('[data-hf-authored-id="S11-root"]') || document.getElementById('S11-root') || document.querySelector('[data-composition-id="S11"]');
+  root.FX.confetti(stage.querySelector('#s11-confetti'), 20261224, [[70, 50, 480, 140], [490, 170, 1420, 250], [60, 270, 442, 855], [520, 310, 1090, 850], [1150, 270, 1850, 850], [0, 900, 1920, 1080]], 26);
+
+  const world = stage.querySelector('#S11-cam');
+  const c1 = stage.querySelector('#s11-c1'), c2 = stage.querySelector('#s11-c2'), c3 = stage.querySelector('#s11-c3');
+  const link1 = stage.querySelector('#s11-a1'), link2 = stage.querySelector('#s11-a2');
+  const orb = stage.querySelector('#s11-orb');
+  const ul = stage.querySelector('#s11-ul');
+  const tag2 = stage.querySelector('#s11-tag2'), tag3 = stage.querySelector('#s11-tag3');
+  const shk = stage.querySelector('#s11-shk'), leg = stage.querySelector('#s11-leg'), lock = stage.querySelector('#s11-lock');
+  const keyC = stage.querySelector('#s11-key-c'), keyR = stage.querySelector('#s11-key-r');
+  const ring3 = stage.querySelector('#s11-ring3');
+  const nds = Array.from(stage.querySelectorAll('#s11-ring3 .nd'));
+  const leds = Array.from(stage.querySelectorAll('.s11-led'));
+  const crs = [stage.querySelector('#s11-cr1'), stage.querySelector('#s11-cr2'), stage.querySelector('#s11-cr3')];
+
+  // 版面 A（重排前）→ 版面 B（核准定調的靜態版面）：卡②③放大 1.12 倍、卡①縮到約 74%
+  const BASE = {
+    c1: { x: 84, y: 456, w: 356, h: 384 },
+    c2: { x: 530, y: 320, w: 550, h: 520 },
+    c3: { x: 1164, y: 280, w: 676, h: 560 },
+  };
+  const AA = {
+    c1: { cx: 266, cy: 648, s: 1.33 },
+    c2: { cx: 800, cy: 580, s: 1 / 1.12 },
+    c3: { cx: 1478, cy: 560, s: 1 / 1.12 },
+  };
+  function rectAt(key, e) {
+    const b = BASE[key], a = AA[key];
+    const aw = b.w * a.s, ah = b.h * a.s, ax = a.cx - aw / 2, ay = a.cy - ah / 2;
+    return { x: lerp(ax, b.x, e), y: lerp(ay, b.y, e), w: lerp(aw, b.w, e), h: lerp(ah, b.h, e), s: lerp(a.s, 1, e) };
+  }
+
+  function placeCard(el, r, lit, dx, filter, extraShadow) {
+    el.style.left = r.x.toFixed(2) + 'px';
+    el.style.top = r.y.toFixed(2) + 'px';
+    el.style.transform = 'translate(' + dx.toFixed(2) + 'px,0px) scale(' + r.s.toFixed(5) + ')';
+    el.style.filter = filter;
+    if (lit <= 0.001) {
+      el.style.borderStyle = 'dashed';
+      el.style.borderColor = 'rgba(28,35,51,.30)';
+      el.style.boxShadow = 'none';
+    } else if (lit >= 0.5) {
+      el.style.borderStyle = '';
+      el.style.borderColor = '';
+      el.style.boxShadow = extraShadow || '';
+    }
+  }
+
+  function update(lt) {
+    world.style.transform = root.Kit.cam(ID, lt);
+
+    const rel = E['power2.inOut'](clamp((lt - RELAY) / 0.35));
+    const r1 = rectAt('c1', rel), r2 = rectAt('c2', rel), r3 = rectAt('c3', rel);
+
+    // 卡①：自左彈入（back.out）並亮起
+    const u1 = clamp((lt - ENTER1) / 0.36);
+    const e1 = u1 > 0 ? BACK_CARD(u1) : 0;
+    const dx1 = -130 * (1 - e1);
+    const k1 = clamp((lt - ENTER1) / 0.22);
+    const fade1 = u1 <= 0 ? 0 : clamp(u1 * 4);
+    const glow1 = Math.sin(Math.PI * clamp((lt - ENTER1) / 0.60));
+    const sh1 = glow1 > 0.005 ? '8px 9px 0 rgba(28,35,51,.16), 0 0 0 ' + (10 * glow1).toFixed(1) + 'px rgba(242,96,57,' + (0.28 * glow1).toFixed(3) + ')' : '';
+    placeCard(c1, r1, k1, dx1, 'grayscale(' + (0.85 * (1 - k1)).toFixed(3) + ') opacity(' + fade1.toFixed(3) + ')', sh1);
+
+    // 卡②：光點到達前亮起
+    const k2 = clamp((lt - K2_T) / 0.20);
+    const f2 = k2 >= 0.999 ? '' : 'grayscale(' + (0.85 * (1 - k2)).toFixed(3) + ')';
+    placeCard(c2, r2, k2, 0, f2, '');
+
+    // 卡③：64.03 亮起（橙紅邊＋保護環閃）
+    const k3 = clamp((lt - LIGHT3) / 0.26);
+    const f3 = k3 >= 0.999 ? '' : 'grayscale(' + (0.85 * (1 - k3)).toFixed(3) + ')';
+    const glow3 = Math.sin(Math.PI * clamp((lt - RING3) / 0.55));
+    const sh3 = glow3 > 0.005 ? '10px 11px 0 rgba(216,67,31,.20), 0 0 0 ' + (12 * glow3).toFixed(1) + 'px rgba(242,96,57,' + (0.16 * glow3).toFixed(3) + ')' : '';
+    placeCard(c3, r3, k3, 0, f3, sh3);
+
+    // 虛線箭頭：兩端跟著卡片邊緣走
+    const l1x = r1.x + dx1 + r1.w + 4, l1w = Math.max(10, r2.x - (r1.x + dx1 + r1.w) - 12);
+    link1.style.left = l1x.toFixed(1) + 'px';
+    link1.style.top = '600px';
+    link1.style.width = l1w.toFixed(1) + 'px';
+    link1.style.opacity = clamp((lt - ENTER1) / 0.25).toFixed(2);
+    link2.style.left = (r2.x + r2.w + 4).toFixed(1) + 'px';
+    link2.style.top = '560px';
+    link2.style.width = Math.max(10, r3.x - (r2.x + r2.w) - 12).toFixed(1) + 'px';
+    link2.style.opacity = (0.80 + 0.20 * clamp((lt - MOVE2) / 0.15)).toFixed(2);
+
+    // 頂部三步麵包屑：未到為虛線待機，完成即亮；64.86 三格同時亮脈衝
+    const pall = clamp((lt - ALLCR) / 0.34);
+    const pulse = Math.sin(Math.PI * pall);
+    const CR = [
+      { el: crs[0], at: ENTER1 + 0.08, bg: '#FFFDF4', bd: '3px solid #294D8C', col: '#294D8C' },
+      { el: crs[1], at: SWEEP, bg: '#FFFDF4', bd: '3px solid #3D7D73', col: '#3D7D73' },
+      { el: crs[2], at: LIGHT3 + 0.06, bg: '#D8431F', bd: '3px solid #D8431F', col: '#FFF9EA' },
+    ];
+    CR.forEach((d) => {
+      const u = clamp((lt - d.at) / 0.26);
+      if (u <= 0) {
+        d.el.style.background = 'rgba(255,253,244,.45)';
+        d.el.style.border = '3px dashed rgba(28,35,51,.28)';
+        d.el.style.color = 'rgba(28,35,51,.33)';
+        d.el.style.boxShadow = 'none';
+        d.el.style.opacity = '0.9';
+        d.el.style.transform = 'scale(0.96)';
+      } else {
+        d.el.style.background = d.bg;
+        d.el.style.border = d.bd;
+        d.el.style.color = d.col;
+        d.el.style.opacity = '1';
+        const bs = '4px 5px 0 rgba(28,35,51,.12)' + (pulse > 0.01 ? ', 0 0 0 ' + (8 * pulse).toFixed(1) + 'px rgba(242,96,57,' + (0.26 * pulse).toFixed(3) + ')' : '');
+        d.el.style.boxShadow = bs;
+        d.el.style.transform = 'scale(' + ((0.86 + 0.14 * backOut(u)) * (1 + 0.08 * pulse)).toFixed(4) + ')';
+      }
+    });
+
+    // 鎖樑：61.97 向上彈開（back.out 0.22 s），鎖孔亮橙
+    const uk = clamp((lt - UNLOCK) / 0.22);
+    const uke = uk > 0 ? backOut(uk) : 0;
+    leg.style.transform = 'translate(0,' + (-30 * uke).toFixed(2) + 'px)';
+    leg.style.opacity = uk <= 0 ? '1' : (1 - clamp(uk * 2.0)).toFixed(3);
+    shk.style.transform = 'translate(0,' + (-3 * Math.sin(Math.PI * uk)).toFixed(2) + 'px)';
+    lock.style.transform = 'scale(' + (1 + 0.06 * Math.sin(Math.PI * uk)).toFixed(4) + ')';
+    const kk = clamp((lt - UNLOCK) / 0.18);
+    const kc = rgb(mix([28, 35, 51], [255, 135, 96], kk));
+    const kg = Math.sin(Math.PI * clamp((lt - UNLOCK) / 0.55));
+    const kf = kg > 0.01 ? 'drop-shadow(0 0 ' + (7 * kg).toFixed(1) + 'px rgba(255,135,96,' + (0.85 * kg).toFixed(2) + '))' : '';
+    keyC.setAttribute('fill', kc); keyR.setAttribute('fill', kc);
+    keyC.style.filter = kf; keyR.style.filter = kf;
+
+    // 「歐盟境內」下劃線掃出 + 卡②小標彈出
+    ul.style.transform = 'scaleX(' + E['power2.out'](clamp((lt - SWEEP) / 0.30)).toFixed(4) + ')';
+    const t2u = clamp((lt - TAG2) / 0.28);
+    tag2.style.opacity = clamp(t2u * 4).toFixed(3);
+    tag2.style.transform = 'translateX(-50%) translateY(' + (12 * (1 - t2u)).toFixed(2) + 'px) scale(' + (0.55 + 0.45 * backOut(t2u)).toFixed(4) + ')';
+
+    // 卡③：伺服器燈逐層點亮（0.30 s）
+    leds.forEach((el, li) => {
+      const layer = Math.floor(li / 2);
+      const isO = el.dataset.on === 'o';
+      const target = isO ? [255, 135, 96] : [216, 225, 131];
+      const t0 = LIGHT3 + layer * 0.10;
+      const k = clamp((lt - t0) / 0.10);
+      el.setAttribute('fill', rgb(mix([58, 68, 92], target, k)));
+      const g = Math.sin(Math.PI * clamp((lt - t0) / 0.45));
+      el.style.filter = g > 0.01 ? 'drop-shadow(0 0 ' + (5 * g).toFixed(1) + 'px ' + (isO ? 'rgba(255,135,96,' : 'rgba(216,225,131,') + (0.8 * g).toFixed(2) + '))' : '';
+    });
+    const t3u = clamp((lt - TAG3) / 0.30);
+    tag3.style.opacity = clamp(t3u * 4).toFixed(3);
+    tag3.style.transform = 'translateY(' + (16 * (1 - t3u)).toFixed(2) + 'px) scale(' + (0.55 + 0.45 * backOut(t3u)).toFixed(4) + ')';
+
+    // 卡③保護環：64.46 彈出，8 節點依次亮起到 64.85
+    const ru = clamp((lt - RING3) / 0.34);
+    ring3.style.opacity = clamp(ru * 4).toFixed(3);
+    ring3.style.transform = 'scale(' + (0.68 + 0.32 * (ru > 0 ? backOut(ru) : 0)).toFixed(4) + ')';
+    nds.forEach((el, i) => {
+      const rot = el.dataset.rot;
+      const t0 = RING3 + 0.05 + i * 0.045;
+      const k = clamp((lt - t0) / 0.09);
+      el.style.background = rgb(mix([205, 191, 162], [216, 67, 31], k));
+      el.style.borderColor = 'rgba(255,249,234,' + (0.55 + 0.45 * k).toFixed(3) + ')';
+      el.style.boxShadow = '0 0 0 ' + (2 * k).toFixed(1) + 'px rgba(216,67,31,' + (0.35 * k).toFixed(3) + ')';
+      el.style.opacity = (0.35 + 0.65 * k).toFixed(3);
+      el.style.transform = 'rotate(' + rot + 'deg) translateY(-151px) scale(' + (0.72 + 0.28 * (k > 0 ? backOut(k) : 0)).toFixed(3) + ')';
+    });
+
+    // 橙色請求光點：卡① → 箭頭① → 卡②（停住等重排）→ 箭頭② → 卡③
+    const A1 = { x: r1.x + dx1 + r1.w * 0.80, y: r1.y + r1.h * 0.44 };
+    const A2 = { x: r2.x + r2.w * (147 / 550), y: r2.y + r2.h * (190 / 520) };
+    const A3 = { x: r3.x + r3.w * (165 / 676), y: r3.y + r3.h * (211 / 560) };
+    const m1 = E['sine.inOut'](clamp((lt - MOVE1) / 0.55));
+    let ox, oy;
+    if (lt < MOVE2) {
+      ox = lerp(A1.x, A2.x, m1); oy = lerp(A1.y, A2.y, m1);
+    } else {
+      const u = E['power2.inOut'](clamp((lt - MOVE2) / 0.45));
+      const cx1 = r2.x + r2.w + 8, cx2 = r3.x - 14, cy = 560, q = 1 - u;
+      ox = q * q * q * A2.x + 3 * q * q * u * cx1 + 3 * q * u * u * cx2 + u * u * u * A3.x;
+      oy = q * q * q * A2.y + 3 * q * q * u * cy + 3 * q * u * u * cy + u * u * u * A3.y;
+    }
+    const oa = clamp((lt - ORB_IN) / 0.20);
+    const os = 0.35 + 0.65 * (oa > 0 ? backOut(oa) : 0);
+    orb.style.opacity = clamp(oa * 3).toFixed(3);
+    orb.style.transform = 'translate(' + (ox - 15).toFixed(2) + 'px,' + (oy - 15).toFixed(2) + 'px) scale(' + os.toFixed(4) + ')';
+  }
+
+  // —— 时间轴：一条线性 tween 把「镜头内时间」从 0 推到 DUR；setter 直接呼叫 update，seek 一定触发（update 是 t 的纯函数）——
+  const clock = { _t: 0 };
+  Object.defineProperty(clock, 't', { get() { return this._t; }, set(v) { this._t = v; update(v); } });
+  const TL = gsap.timeline({ paused: true });
+  TL.to(clock, { t: DUR, duration: DUR, ease: 'none' });
+  window.__timelines = window.__timelines || {};
+  window.__timelines['S11'] = TL;
+  update(0);
+})(window);
+
+      </script>
+    </template>
+  </body>
+</html>

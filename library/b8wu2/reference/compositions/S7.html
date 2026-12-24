@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>S7 · Sonnet 5.6：速度 × 接近 Opus 级研究能力（35.88–44.62）</title>
+    <!-- 子合成（sub-composition）：<head> 会被丢掉，style 与 script 一律写在 <template> 里。 -->
+  </head>
+  <body>
+    <template id="S7-template">
+      <style>
+        @font-face { font-family: 'NSC900'; src: url('assets/fonts/NotoSansSC-Black.ttf') format('truetype'); font-weight: 900; font-display: block; }
+        @font-face { font-family: 'NSC700'; src: url('assets/fonts/NotoSansSC-Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+        [data-composition-id="S7"] { position: absolute; inset: 0; overflow: hidden; }
+        [data-composition-id="S7"] { background: #F9F1D8; color: #1C2333; }
+
+        /* ============================================================
+         * S7 · 灰青米黄段：Sonnet 5.6 登场 → 速度表盘 → 研究能力弧
+         * 三段镜内换景（39.10 / 41.48），右上角 38.10 起常驻厂商说法角标
+         * ============================================================ */
+        .s7-wash { position: absolute; inset: 0; z-index: 1;
+          background:
+            radial-gradient(1150px 820px at 82% 8%, rgba(132,162,164,.34) 0%, rgba(132,162,164,.14) 46%, rgba(132,162,164,0) 72%),
+            linear-gradient(133deg, rgba(132,162,164,.30) 0%, rgba(132,162,164,.11) 40%, rgba(249,241,216,0) 68%); }
+        .s7-blocks { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+        .s7-blocks i { position: absolute; display: block; border-radius: 26px; }
+        .s7-blocks .b1 { left: -170px; top: 690px; width: 560px; height: 380px; background: rgba(132,162,164,.18); transform: rotate(-14deg); }
+        .s7-blocks .b2 { right: -150px; bottom: -190px; width: 600px; height: 420px; background: rgba(132,162,164,.15); transform: rotate(17deg); }
+        .s7-blocks .b3 { left: 760px; top: -170px; width: 420px; height: 300px; background: rgba(132,162,164,.10); transform: rotate(9deg); }
+
+        /* 右上角常驻角标（与 S9 定调章同款，跨镜连戏；38.10 贴上后不撤） */
+        .s7-warn { position: absolute; right: 44px; top: 34px; z-index: 60; height: 82px; padding: 0 28px 0 20px; display: flex; align-items: center; gap: 14px;
+          background: #FFF9EA; border: 4px solid var(--orange-deep); border-radius: 16px; color: var(--orange-deep);
+          font-family: 'NSC900'; font-size: 34px; letter-spacing: .01em; white-space: nowrap;
+          box-shadow: 7px 8px 0 rgba(28,35,51,.16); transform: rotate(.8deg); opacity: 0; }
+        .s7-warn svg { width: 42px; height: 42px; flex: none; }
+
+        .s7-st1, .s7-st2, .s7-st3 { position: absolute; inset: 0; z-index: 10; }
+
+        /* ---------- 第一段：登场 ---------- */
+        .s7-s1-left { position: absolute; inset: 0; will-change: transform; }
+        .s7-title { position: absolute; left: 100px; top: 134px; font-family: 'NSC900'; font-size: 118px; line-height: 1.1; letter-spacing: -.022em; white-space: nowrap; will-change: transform; }
+        .s7-title .t-navy { color: var(--navy); }
+        .s7-title .t-teal { color: var(--teal-deep); }
+        .s7-underline { position: absolute; left: 104px; top: 286px; width: 1130px; height: 16px; border-radius: 8px; background: var(--teal); transform-origin: 0 50%; opacity: .92; }
+
+        .s7-light { position: absolute; left: 104px; top: 336px; height: 84px; display: inline-flex; align-items: center; gap: 14px; padding: 0 32px;
+          background: var(--teal-deep); color: #FFF9EA; font-family: 'NSC900'; font-size: 48px; letter-spacing: .02em; border-radius: 16px;
+          box-shadow: 7px 8px 0 rgba(28,35,51,.17); transform: rotate(-1.6deg); white-space: nowrap; will-change: transform; transform-origin: 30% 60%; }
+        .s7-light i { width: 22px; height: 22px; border-radius: 50%; background: var(--lime); display: inline-block; flex: none; }
+
+        .s7-chips { position: absolute; left: 104px; top: 452px; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+        .s7-chip { height: 72px; display: inline-flex; align-items: center; gap: 14px; padding: 0 30px; border-radius: 15px; white-space: nowrap;
+          font-family: 'NSC900'; font-size: 42px; letter-spacing: .01em; will-change: transform; }
+        .s7-chip svg { width: 40px; height: 40px; flex: none; }
+        .s7-chip.c1 { background: #FFF9EA; border: 4px solid var(--teal); color: var(--teal-deep); box-shadow: 6px 7px 0 rgba(28,35,51,.15); }
+        .s7-chip.c2 { background: var(--teal-deep); border: 4px solid var(--teal-deep); color: #FFF9EA; box-shadow: 6px 7px 0 rgba(28,35,51,.15); }
+
+        .s7-quote { position: absolute; left: 100px; top: 640px; display: flex; align-items: center; gap: 16px; opacity: 0; will-change: transform; }
+        .s7-quote .qmark { font-family: 'NSC900'; font-size: 190px; line-height: .72; color: var(--orange); height: 104px; display: inline-block; transform: translateY(22px); }
+        .s7-quote .qtag { display: inline-flex; align-items: center; height: 64px; padding: 0 26px; border-radius: 13px; background: var(--navy); color: #FFF9EA;
+          font-family: 'NSC900'; font-size: 38px; letter-spacing: .02em; box-shadow: 6px 7px 0 rgba(28,35,51,.16); transform: rotate(-1.2deg); white-space: nowrap; }
+        .s7-quote .qline { width: 96px; height: 6px; background: var(--orange); border-radius: 3px; transform-origin: 0 50%; transform: scaleX(0); }
+
+        .s7-photo { position: absolute; left: 1334px; top: 156px; width: 466px; z-index: 34; will-change: transform; transform-origin: 70% 80%; }
+        .s7-frame { background: #FFFDF4; padding: 12px; border: 3px solid var(--navy); border-radius: 12px; box-shadow: 10px 12px 0 rgba(28,35,51,.20); }
+        .s7-frame img { display: block; width: 100%; height: auto; border-radius: 4px; filter: saturate(.52) contrast(1.08) brightness(.86); }
+        .s7-photo .photo-tint { position: absolute; left: 15px; top: 15px; width: 430px; height: 287px; border-radius: 4px; pointer-events: none;
+          background: linear-gradient(155deg, rgba(41,77,140,.46) 0%, rgba(61,125,115,.26) 55%, rgba(132,162,164,.20) 100%); mix-blend-mode: multiply; }
+        .s7-photo-cap { margin-top: 11px; padding-left: 8px; font-family: 'NSC700'; font-size: 22px; color: rgba(28,35,51,.76); white-space: nowrap; }
+
+        /* ---------- 第二段：速度表盘 ---------- */
+        .s7-s2-title { position: absolute; left: 108px; top: 128px; font-family: 'NSC900'; font-size: 118px; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; will-change: transform; }
+        .s7-s2-title .t-navy { color: var(--navy); }
+        .s7-s2-title .t-teal { color: var(--teal-deep); position: relative; display: inline-block; padding: 0 4px; }
+        .s7-s2-title .t-teal::after { content: ''; position: absolute; left: 2px; right: 2px; bottom: 8px; height: 14px; background: rgba(132,162,164,.55); border-radius: 7px; z-index: -1; }
+        [data-composition-id="S7"] .s7-s2-title .t-teal { isolation: isolate; }
+
+        .s7-gauge-wrap { position: absolute; left: 50px; top: 190px; width: 1100px; height: 800px; }
+        .s7-gauge { display: block; width: 1100px; height: 800px; overflow: visible; }
+        .s7-g-slow { position: absolute; left: 118px; top: 602px; font-family: 'NSC700'; font-size: 30px; color: rgba(28,35,51,.55); letter-spacing: .12em; }
+        .s7-g-fast { position: absolute; left: 1040px; top: 584px; height: 60px; display: inline-flex; align-items: center; padding: 0 22px; border-radius: 13px;
+          background: var(--teal-deep); color: #FFF9EA; font-family: 'NSC900'; font-size: 34px; letter-spacing: .01em; white-space: nowrap;
+          box-shadow: 6px 7px 0 rgba(28,35,51,.16); transform: rotate(-1.2deg); opacity: 0; transform-origin: 0 50%; }
+
+        .s7-table { position: absolute; left: 1414px; top: 150px; width: 426px; z-index: 40; transform: rotate(1.5deg); will-change: transform; }
+        .s7-table .s7-frame { padding: 11px; }
+        .s7-table .s7-ev-label { margin-top: 10px; padding-left: 6px; font-family: 'NSC700'; font-size: 24px; color: rgba(28,35,51,.82); white-space: nowrap; }
+
+        /* ---------- 第三段：研究能力弧 ---------- */
+        .s7-s3-head { position: absolute; left: 104px; top: 130px; z-index: 20; display: flex; align-items: baseline; gap: 16px; white-space: nowrap; will-change: transform; }
+        .s7-s3-head b { font-family: 'NSC900'; font-size: 46px; color: var(--navy); letter-spacing: -.01em; }
+        .s7-s3-head span { font-family: 'NSC700'; font-size: 29px; color: rgba(28,35,51,.62); letter-spacing: .03em; }
+        .s7-s3-head i { width: 14px; height: 14px; border-radius: 50%; background: var(--orange); display: inline-block; align-self: center; }
+
+        .s7-arcs { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 8; }
+        .s7-arclab { position: absolute; z-index: 14; height: 68px; display: inline-flex; align-items: center; gap: 12px; padding: 0 26px 0 20px; border-radius: 15px;
+          font-family: 'NSC900'; font-size: 44px; letter-spacing: .01em; white-space: nowrap; will-change: transform; transform-origin: 40% 60%; }
+        .s7-arclab i { width: 20px; height: 20px; border-radius: 50%; flex: none; }
+        .s7-arclab.lab-opus { left: 684px; top: 262px; background: var(--navy); color: #FFF9EA; box-shadow: 7px 8px 0 rgba(28,35,51,.18); }
+        .s7-arclab.lab-opus i { background: #84A2A4; }
+        .s7-arclab.lab-son { left: 731px; top: 494px; background: var(--teal-deep); color: #FFF9EA; box-shadow: 7px 8px 0 rgba(28,35,51,.18); }
+        .s7-arclab.lab-son i { background: var(--lime); }
+
+        .s7-near { position: absolute; left: 962px; top: 700px; z-index: 16; height: 68px; display: inline-flex; align-items: center; padding: 0 26px; border-radius: 15px;
+          background: var(--orange); color: #FFF9EA; font-family: 'NSC900'; font-size: 46px; letter-spacing: .01em; white-space: nowrap;
+          box-shadow: 7px 8px 0 rgba(28,35,51,.18); will-change: transform; transform-origin: 60% 50%; opacity: 1; }
+
+        .s7-node { position: absolute; z-index: 12; width: 132px; height: 132px; display: flex; align-items: center; justify-content: center;
+          background: rgba(255,253,244,.72); border: 4px dashed rgba(61,125,115,.48); border-radius: 22px; opacity: 0; will-change: transform; }
+        .s7-node svg { width: 74px; height: 74px; display: block; }
+        .s7-node.n1 { left: 146px; top: 236px; }
+        .s7-node.n2 { left: 1150px; top: 168px; }
+        .s7-node.n3 { left: 1646px; top: 400px; }
+        .s7-node.n4 { left: 1630px; top: 668px; }
+      </style>
+
+      <div id="S7-root" data-composition-id="S7" data-width="1920" data-height="1080" data-duration="8.740">
+        <div class="cam" id="S7-cam">
+          <div class="bg-paper"></div>
+          <div class="s7-wash"></div>
+          <div class="s7-blocks"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+          <div class="corner c-tl"></div><div class="corner c-tr"></div><div class="corner c-bl"></div><div class="corner c-br"></div>
+
+          <!-- 右上角常驻角标（38.10 起，与 S9 同款） -->
+          <div class="s7-warn" id="s7-warn">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4.5 L45 41 H3 Z" fill="none" stroke="#D8431F" stroke-width="4.5" stroke-linejoin="round"/><rect x="21.2" y="17" width="5.6" height="13.5" rx="2.2" fill="#D8431F"/><circle cx="24" cy="35.2" r="3.2" fill="#D8431F"/></svg>
+            <span>厂商说法，待独立验证</span>
+          </div>
+
+          <!-- ============ 第一段：登场 35.88–39.10 ============ -->
+          <div class="s7-st1" id="s7-st1">
+            <div class="s7-s1-left" id="s7-s1-left">
+              <div class="s7-title" id="s7-title" data-layout-allow-overlap><span class="t-navy">Claude </span><span class="t-teal">Sonnet 5.6</span></div>
+              <div class="s7-underline" id="s7-underline"></div>
+              <div class="s7-light" id="s7-light" data-layout-allow-overlap><i></i><span>更轻量</span></div>
+
+              <div class="s7-chips">
+                <div class="s7-chip c1" id="s7-chip1" data-layout-allow-overlap>
+                  <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 12 H24" stroke="#3D7D73" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M4 20 H32" stroke="#3D7D73" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M4 28 H20" stroke="#3D7D73" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M29 15 L37 20 L29 25 Z" fill="#F26039"/></svg>
+                  <span>Sonnet 级速度</span>
+                </div>
+                <div class="s7-chip c2" id="s7-chip2" data-layout-allow-overlap>
+                  <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#D8E183" stroke-width="4.5"/><circle cx="20" cy="20" r="8" fill="none" stroke="#FFF9EA" stroke-width="4"/><circle cx="20" cy="20" r="3" fill="#D8E183"/></svg>
+                  <span>接近 Opus 级研究能力</span>
+                </div>
+              </div>
+
+              <div class="s7-quote" id="s7-quote">
+                <span class="qmark">“</span>
+                <span class="qtag">Anthropic 表示</span>
+                <span class="qline" id="s7-qline"></span>
+              </div>
+            </div>
+
+            <div class="s7-photo" id="s7-photo">
+              <div class="s7-frame"><img src="assets/img/15_scene_data_center.jpg" alt="机房服务器照片（使用者提供）" /><div class="photo-tint"></div></div>
+                </div>
+          </div>
+
+          <!-- ============ 第二段：速度表盘 39.10–41.48 ============ -->
+          <div class="s7-st2" id="s7-st2" style="opacity:0;">
+            <div class="s7-s2-title" id="s7-s2-title" data-layout-allow-overlap><span class="t-navy">Sonnet 级</span><span class="t-teal">速度</span></div>
+
+            <div class="s7-gauge-wrap">
+              <svg class="s7-gauge" id="s7-gauge" viewBox="0 0 1100 800" aria-hidden="true">
+                <path d="M 156.0 422.9 A 430 430 0 0 1 560 140 A 430 430 0 0 1 964.0 422.9" fill="none" stroke="rgba(28,35,51,.16)" stroke-width="6" stroke-linecap="round" stroke-dasharray="3 16"/>
+                <g id="s7-bands"></g>
+                <g id="s7-ticks"></g>
+                <g id="s7-needle">
+                  <path d="M 560 575 L 548 558 L 560 178 L 572 558 Z" fill="#F26039" stroke="#1C2333" stroke-width="6" stroke-linejoin="round"/>
+                  <circle cx="560" cy="622" r="17" fill="#F26039" stroke="#1C2333" stroke-width="6"/>
+                </g>
+                <circle cx="560" cy="570" r="46" fill="#1C2333"/>
+                <circle cx="560" cy="570" r="31" fill="none" stroke="#FFF9EA" stroke-width="5"/>
+                <circle cx="560" cy="570" r="18" fill="#F26039"/>
+                <circle id="s7-end-dot" cx="964.1" cy="422.9" r="17" fill="#F26039" stroke="#1C2333" stroke-width="5" opacity="0"/>
+              </svg>
+              <div class="s7-g-slow">慢</div>
+            </div>
+            <div class="s7-g-fast" id="s7-g-fast" data-layout-allow-overlap>Sonnet 级速度</div>
+
+            <div class="s7-table" id="s7-table">
+              <div class="s7-frame"><img src="assets/img/04_anthropic_benchmark_table.png" alt="Anthropic 官方基准对比表（原图）" /></div>
+              <div class="s7-ev-label">Anthropic 官方基准对比表 · 原图</div>
+            </div>
+          </div>
+
+          <!-- ============ 第三段：研究能力弧 41.48–44.62 ============ -->
+          <div class="s7-st3" id="s7-st3" style="opacity:0;">
+            <div class="s7-s3-head" id="s7-s3-head"><i></i><b>研究能力对比</b><span>定性示意 · 弧上不标分数</span></div>
+
+            <svg class="s7-arcs" viewBox="0 0 1920 1080" aria-hidden="true">
+              <defs>
+                <linearGradient id="s7-son-grad" x1="410" y1="800" x2="1390" y2="800" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#84A2A4"/><stop offset=".55" stop-color="#5E9390"/><stop offset="1" stop-color="#3D7D73"/>
+                </linearGradient>
+              </defs>
+              <!-- 轨道：虚点底 -->
+              <path d="M 240 800 A 660 440 0 0 1 1560 800" fill="none" stroke="rgba(28,35,51,.18)" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 18"/>
+              <path d="M 410 800 A 490 330 0 0 1 1390 800" fill="none" stroke="rgba(28,35,51,.16)" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 18"/>
+              <!-- 上方：Opus 级研究能力 深蓝参考弧 -->
+              <path id="s7-arc-opus" d="M 240 800 A 660 440 0 0 1 1560 800" fill="none" stroke="#1C2333" stroke-width="28" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+              <!-- 下方：Sonnet 5.6 灰青弧（停在参考弧的 90%） -->
+              <path id="s7-arc-son" d="M 410 800 A 490 330 0 0 1 1390 800" fill="none" stroke="url(#s7-son-grad)" stroke-width="26" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+              <!-- 生长头 -->
+              <circle id="s7-head-opus" cx="240" cy="800" r="34" fill="#1C2333" opacity=".16"/>
+              <circle id="s7-head-opus-2" cx="240" cy="800" r="19" fill="#1C2333" opacity="0"/>
+              <circle id="s7-head-son" cx="410" cy="800" r="34" fill="#F26039" opacity=".20"/>
+              <circle id="s7-head-son-2" cx="410" cy="800" r="19" fill="#F26039" opacity="0"/>
+              <!-- Sonnet 弧终点针 -->
+              <circle id="s7-pin-ring" cx="1366.2" cy="698.0" r="26" fill="none" stroke="#F26039" stroke-width="5" opacity="0"/>
+              <circle id="s7-pin" cx="1366.2" cy="698.0" r="14" fill="#F26039" stroke="#FFF9EA" stroke-width="5" opacity="0"/>
+              <line id="s7-near-link" x1="1294" y1="716" x2="1358" y2="702" stroke="#F26039" stroke-width="6" stroke-linecap="round" opacity="0"/>
+            </svg>
+
+            <div class="s7-arclab lab-opus" id="s7-lab-opus" data-layout-allow-overlap><i></i><span>Opus 级研究能力</span></div>
+            <div class="s7-arclab lab-son" id="s7-lab-son" data-layout-allow-overlap><i></i><span>Sonnet 5.6</span></div>
+            <div class="s7-near" id="s7-near" data-layout-allow-overlap>接近 Opus 级</div>
+
+            <!-- 43.80 浮出的 4 个原创研究节点图标（放大镜 / 图表 / 文档 / 实验瓶） -->
+            <div class="s7-node n1" id="s7-n1">
+              <svg viewBox="0 0 64 64" fill="none" stroke="#3D7D73" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="27" cy="27" r="16"/><path d="M39 39 L55 55"/><path d="M20 27 H34 M27 20 V34" stroke="#F26039"/>
+              </svg>
+            </div>
+            <div class="s7-node n2" id="s7-n2">
+              <svg viewBox="0 0 64 64" fill="none" stroke="#3D7D73" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 54 V12 M10 54 H56"/><path d="M18 44 L30 30 L40 37 L53 17" stroke="#F26039"/><circle cx="53" cy="17" r="3.5" fill="#F26039" stroke="none"/>
+              </svg>
+            </div>
+            <div class="s7-node n3" id="s7-n3">
+              <svg viewBox="0 0 64 64" fill="none" stroke="#3D7D73" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 8 H40 L50 18 V56 H16 Z"/><path d="M40 8 V18 H50"/><path d="M24 28 H42 M24 37 H42 M24 46 H35" stroke="#84A2A4"/>
+              </svg>
+            </div>
+            <div class="s7-node n4" id="s7-n4">
+              <svg viewBox="0 0 64 64" fill="none" stroke="#3D7D73" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M24 9 H40 M28 11 V26 L13 49 A4.5 4.5 0 0 0 17 56 H47 A4.5 4.5 0 0 0 51 49 L36 26 V11"/><path d="M20 43 H44" stroke="#F26039"/><circle cx="30" cy="48" r="2.4" fill="#F26039" stroke="none"/><circle cx="38" cy="46" r="1.8" fill="#3D7D73" stroke="none"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+(function (root) {
+  'use strict';
+  const ID = 'S7';
+  const SHOT = root.Kit.shot(ID), T0 = SHOT.start, DUR = SHOT.dur;
+  const U = root.U, E = U.E, cl = U.clamp;
+  const stage = document.querySelector('[data-hf-authored-id="S7-root"]') || document.getElementById('S7-root') || document.querySelector('[data-composition-id="S7"]');
+  const world = stage.querySelector('#S7-cam');
+  const $ = (id) => stage.querySelector('#' + id);
+
+  // 时间：从 plan 秒换算到镜头内秒；关键节点用 Motion Score cue
+  const T = (s) => s - T0;
+  const WARN = root.Kit.cue('S7_warn') - T0;          // 38.10 厂商说法角标与「Anthropic 表示」
+  const SW2 = T(39.10);                                // 换景：速度表盘
+  const SW3 = T(41.48);                                // 换景：研究能力弧
+  const T_TITLE = T(35.90), T_UL = T(36.12), T_TAG = T(36.55), T_PHOTO = T(36.95), T_CHIP1 = T(37.45), T_CHIP2 = T(37.76);
+  const T_TABLE = T(39.30), T_S2TITLE = T(39.80), T_TICK0 = T(39.15), T_TICK1 = T(40.90);
+  const T_NEEDLE0 = T(40.00), T_NEEDLE1 = T(40.30), T_NEEDLE_SET = T(40.44);
+  const T_OPUS = T(41.75), T_SON0 = T(42.30), T_SON1 = T(43.20), T_NEAR = T(43.35), T_ICONS = T(43.80);
+
+  const seg = (t, a, b) => cl((t - a) / (b - a));
+  const outBack = (u, s) => { u = cl(u); const v = u - 1; return 1 + (s + 1) * v * v * v + s * v * v; };
+
+  // ---------- 常用节点 ----------
+  const st1 = $('s7-st1'), st2 = $('s7-st2'), st3 = $('s7-st3'), s1Left = $('s7-s1-left');
+  const warn = $('s7-warn');
+  const title = $('s7-title'), ul = $('s7-underline'), light = $('s7-light'), chip1 = $('s7-chip1'), chip2 = $('s7-chip2'), quote = $('s7-quote'), qline = $('s7-qline'), photo = $('s7-photo');
+  const s2title = $('s7-s2-title'), table = $('s7-table'), gfast = $('s7-g-fast'), endDot = $('s7-end-dot'), needle = $('s7-needle');
+  const s3head = $('s7-s3-head'), labOpus = $('s7-lab-opus'), labSon = $('s7-lab-son'), nearTag = $('s7-near');
+  const arcOpus = $('s7-arc-opus'), arcSon = $('s7-arc-son');
+  const headO1 = $('s7-head-opus'), headO2 = $('s7-head-opus-2'), headS1 = $('s7-head-son'), headS2 = $('s7-head-son-2');
+  const pin = $('s7-pin'), pinRing = $('s7-pin-ring'), nearLink = $('s7-near-link');
+  const nodes = [
+    { el: $('s7-n1'), rot: -4 }, { el: $('s7-n2'), rot: 3.2 }, { el: $('s7-n3'), rot: 4.2 }, { el: $('s7-n4'), rot: -3.4 },
+  ];
+
+  // ---------- 速度表盘：刻度与光带（确定性生成） ----------
+  const NS = 'http://www.w3.org/2000/svg';
+  const GC = { x: 560, y: 570, R: 430, a0: 200, a1: 340, n: 39 };
+  const pol = (a, r) => { const rad = a * Math.PI / 180; return [GC.x + r * Math.cos(rad), GC.y + r * Math.sin(rad)]; };
+  const ticksG = $('s7-ticks'), bandsG = $('s7-bands');
+  const ticks = [];
+  for (let i = 0; i < GC.n; i++) {
+    const a = GC.a0 + (GC.a1 - GC.a0) * (i / (GC.n - 1));
+    const major = i % 6 === 0;
+    const [x1, y1] = pol(a, major ? GC.R - 48 : GC.R - 28);
+    const [x2, y2] = pol(a, GC.R + 8);
+    const ln = document.createElementNS(NS, 'line');
+    ln.setAttribute('x1', x1.toFixed(1)); ln.setAttribute('y1', y1.toFixed(1));
+    ln.setAttribute('x2', x2.toFixed(1)); ln.setAttribute('y2', y2.toFixed(1));
+    ln.setAttribute('stroke', major ? 'rgba(28,35,51,.42)' : 'rgba(28,35,51,.22)');
+    ln.setAttribute('stroke-width', major ? '10' : '6');
+    ln.setAttribute('stroke-linecap', 'round');
+    ticksG.appendChild(ln);
+    let dot = null;
+    if (major) {
+      const [dx, dy] = pol(a, GC.R + 34);
+      dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('cx', dx.toFixed(1)); dot.setAttribute('cy', dy.toFixed(1));
+      dot.setAttribute('r', '8'); dot.setAttribute('fill', '#F26039'); dot.setAttribute('opacity', '0');
+      ticksG.appendChild(dot);
+    }
+    ticks.push({ ln, dot, major, frac: i / (GC.n - 1), lit: null });
+  }
+  const BANDS = [
+    { r: 126, w: 14, o: 0.30 }, { r: 164, w: 22, o: 0.42 }, { r: 202, w: 32, o: 0.50 },
+    { r: 240, w: 22, o: 0.42 }, { r: 278, w: 14, o: 0.30 }, { r: 316, w: 10, o: 0.22 },
+  ];
+  const bands = BANDS.map((b) => {
+    const [x0, y0] = pol(GC.a0, b.r), [xm, ym] = pol(270, b.r), [x1, y1] = pol(GC.a1, b.r);
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${b.r} ${b.r} 0 0 1 ${xm.toFixed(1)} ${ym.toFixed(1)} A ${b.r} ${b.r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`);
+    p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#84A2A4');
+    p.setAttribute('stroke-width', String(b.w)); p.setAttribute('stroke-linecap', 'round');
+    p.setAttribute('pathLength', '100'); p.setAttribute('stroke-dasharray', '13 87');
+    p.setAttribute('stroke-dashoffset', '13'); p.setAttribute('opacity', '0');
+    bandsG.appendChild(p);
+    return p;
+  });
+
+  // 弧线端点（椭圆参数）——
+  const ell = (cx, cy, rx, ry, f) => { const th = Math.PI * (1 - f); return [cx + rx * Math.cos(th), cy - ry * Math.sin(th)]; };
+
+  function update(lt) {
+    world.style.transform = root.Kit.cam(ID, lt);
+
+    // ---- 厂商说法角标：38.10 贴上后常驻不撤 ----
+    if (lt < WARN) { warn.style.opacity = '0'; }
+    else {
+      const u = seg(lt, WARN, WARN + 0.28);
+      const e = outBack(u, 2.4);
+      warn.style.opacity = String(cl(u * 5));
+      warn.style.transform = 'rotate(.8deg) scale(' + (0.52 + 0.48 * e).toFixed(3) + ')';
+    }
+
+    // ---- 三段换景（旧段先淡出、新段延迟 0.10s 进场，避免两张图文重叠糊在一起）----
+    const out1 = E['power2.inOut'](seg(lt, SW2, SW2 + 0.30));
+    const fade1 = E['power2.in'](seg(lt, SW2, SW2 + 0.26));
+    const in2 = E['power2.out'](seg(lt, SW2 + 0.10, SW2 + 0.40));
+    const out2 = E['power2.inOut'](seg(lt, SW3, SW3 + 0.30));
+    const fade2 = E['power2.in'](seg(lt, SW3, SW3 + 0.26));
+    const in3 = E['power2.out'](seg(lt, SW3 + 0.10, SW3 + 0.42));
+
+    // ===== 第一段 =====
+    st1.style.opacity = (1 - fade1).toFixed(3);
+    st1.style.visibility = fade1 >= 1 ? 'hidden' : 'visible';
+    s1Left.style.transform = 'translateX(' + (-170 * out1).toFixed(1) + 'px)';
+    photo.style.transform = 'translateX(' + (250 * out1).toFixed(1) + 'px)';
+
+    if (lt <= SW2 + 0.32) {
+      const ut = seg(lt, T_TITLE, T_TITLE + 0.35);
+      title.style.transform = 'translateX(' + (-540 * (1 - outBack(ut, 1.15))).toFixed(1) + 'px)';
+      title.style.opacity = String(cl(ut * 5));
+
+      const uu = E['power3.out'](seg(lt, T_UL, T_UL + 0.42));
+      ul.style.transform = 'scaleX(' + uu.toFixed(4) + ')';
+      ul.style.opacity = uu <= 0 ? '0' : '0.92';
+
+      const ug = seg(lt, T_TAG, T_TAG + 0.26);
+      const eg = outBack(ug, 2.3);
+      light.style.opacity = String(cl(ug * 5));
+      light.style.transform = 'rotate(-1.6deg) scale(' + (0.45 + 0.55 * eg).toFixed(3) + ')';
+
+      const up = seg(lt, T_PHOTO, T_PHOTO + 0.48);
+      const ep = outBack(up, 1.15);
+      photo.style.opacity = String(cl(up * 4));
+      photo.style.transform = 'translate(' + ((1 - ep) * 90).toFixed(1) + 'px,' + ((1 - ep) * 150).toFixed(1) + 'px) rotate(' + (2.2 + (1 - ep) * 7.5).toFixed(2) + 'deg)';
+
+      const uc1 = seg(lt, T_CHIP1, T_CHIP1 + 0.24);
+      chip1.style.opacity = String(cl(uc1 * 5));
+      chip1.style.transform = 'translate(' + (-(1 - outBack(uc1, 2.1)) * 70).toFixed(1) + 'px,0) scale(' + (0.6 + 0.4 * outBack(uc1, 2.1)).toFixed(3) + ')';
+      const uc2 = seg(lt, T_CHIP2, T_CHIP2 + 0.24);
+      chip2.style.opacity = String(cl(uc2 * 5));
+      chip2.style.transform = 'translate(' + (-(1 - outBack(uc2, 2.1)) * 70).toFixed(1) + 'px,0) scale(' + (0.6 + 0.4 * outBack(uc2, 2.1)).toFixed(3) + ')';
+
+      const uq = seg(lt, WARN, WARN + 0.28);
+      quote.style.opacity = String(cl(uq * 4));
+      quote.style.transform = 'translateY(' + ((1 - outBack(uq, 1.5)) * 28).toFixed(1) + 'px)';
+      qline.style.transform = 'scaleX(' + E['power3.out'](seg(lt, WARN + 0.24, WARN + 0.58)).toFixed(3) + ')';
+    }
+
+    // ===== 第二段：速度表盘 =====
+    if (lt >= SW2 + 0.08 && lt <= SW3 + 0.32) {
+      const vis = in2 * (1 - fade2);
+      st2.style.opacity = vis.toFixed(3);
+      st2.style.visibility = vis <= 0.001 ? 'hidden' : 'visible';
+      st2.style.transform = 'translateX(' + ((1 - in2) * 150 - 230 * out2).toFixed(1) + 'px)';
+
+      // 刻度从左向右刷亮（39.15–40.90）
+      const p = U.smooth(seg(lt, T_TICK0, T_TICK1));
+      for (let i = 0; i < ticks.length; i++) {
+        const tk = ticks[i];
+        const lit = p >= tk.frac - 1e-6;
+        if (tk.lit !== lit) {
+          tk.lit = lit;
+          tk.ln.setAttribute('stroke', lit ? (tk.major ? '#3D7D73' : '#84A2A4') : (tk.major ? 'rgba(28,35,51,.42)' : 'rgba(28,35,51,.22)'));
+          tk.ln.setAttribute('stroke-width', lit ? (tk.major ? '12' : '7') : (tk.major ? '10' : '6'));
+          if (tk.dot) tk.dot.setAttribute('opacity', lit ? '1' : '0');
+        }
+      }
+      // 灰青 6 条光带自左扫过
+      const pb = cl((lt - T_TICK0) / (T_TICK1 - T_TICK0));
+      const bAlpha = U.smooth(cl((lt - T_TICK0) / 0.16)) * (1 - U.smooth(cl((lt - (T_TICK1 - 0.08)) / 0.30)));
+      for (let i = 0; i < bands.length; i++) {
+        const pos = pb * 1.22 - i * 0.06 - 0.06;
+        if (pos <= -0.14 || pos >= 1.01 || bAlpha <= 0.001) { bands[i].setAttribute('opacity', '0'); continue; }
+        bands[i].setAttribute('opacity', (bAlpha * BANDS[i].o).toFixed(3));
+        bands[i].setAttribute('stroke-dashoffset', (-pos * 100).toFixed(2));
+      }
+      // 大字 39.80 落下
+      const ut = seg(lt, T_S2TITLE, T_S2TITLE + 0.30);
+      const et = outBack(ut, 1.5);
+      s2title.style.opacity = String(cl(ut * 5));
+      s2title.style.transform = 'translateY(' + ((1 - et) * -100).toFixed(1) + 'px)';
+      // 表格卡 39.30 弹入
+      const ue = seg(lt, T_TABLE, T_TABLE + 0.42);
+      const ee = outBack(ue, 1.25);
+      table.style.opacity = String(cl(ue * 5));
+      table.style.transform = 'translate(' + ((1 - ee) * 130).toFixed(1) + 'px,' + ((1 - ee) * 26).toFixed(1) + 'px) rotate(1.5deg) scale(' + (0.92 + 0.08 * ee).toFixed(3) + ')';
+      // 指针：待机轻颤 → 40.00–40.30 摆到右端 → 40.44 回稳
+      let f;
+      if (lt < T_NEEDLE0) {
+        const quiver = Math.sin((lt - T_TICK0) * 30) * 0.03 * cl((lt - T_TICK0 - 0.20) / 0.30);
+        f = quiver;
+      } else if (lt < T_NEEDLE1) {
+        f = 1.07 * E['power3.out'](seg(lt, T_NEEDLE0, T_NEEDLE1));
+      } else {
+        f = 1.07 + (1.0 - 1.07) * E['power2.out'](seg(lt, T_NEEDLE1, T_NEEDLE_SET));
+      }
+      const deg = -70 + 140 * f;
+      needle.setAttribute('transform', 'rotate(' + deg.toFixed(2) + ' ' + GC.x + ' ' + GC.y + ')');
+      // 指针落位：右端点亮 + 「Sonnet 级速度」刻度签
+      const ud = seg(lt, T_NEEDLE1, T_NEEDLE1 + 0.24);
+      const ed = outBack(ud, 2.6);
+      endDot.setAttribute('opacity', ud <= 0 ? '0' : '1');
+      endDot.setAttribute('r', (17 * (0.6 + 0.4 * ed)).toFixed(1));
+      gfast.style.opacity = String(cl(ud * 5));
+      gfast.style.transform = 'rotate(-1.2deg) scale(' + (0.4 + 0.6 * ed).toFixed(3) + ')';
+    } else if (lt > SW3 + 0.32) {
+      st2.style.visibility = 'hidden';
+    } else {
+      st2.style.visibility = 'hidden';
+    }
+
+    // ===== 第三段：研究能力弧 =====
+    if (lt >= SW3 + 0.08) {
+      st3.style.opacity = in3.toFixed(3);
+      st3.style.visibility = in3 <= 0.001 ? 'hidden' : 'visible';
+      st3.style.transform = 'translateX(' + ((1 - in3) * 130).toFixed(1) + 'px)';
+
+      const uh = seg(lt, SW3 + 0.02, SW3 + 0.26);
+      s3head.style.opacity = String(cl(uh * 4));
+      s3head.style.transform = 'translateX(' + ((1 - outBack(uh, 1.6)) * -60).toFixed(1) + 'px)';
+
+      // Opus 参考弧 41.75 画完
+      const pO = E['power2.inOut'](seg(lt, T_OPUS, T_OPUS + 0.50));
+      arcOpus.setAttribute('stroke-dasharray', (pO * 100).toFixed(2) + ' 100');
+      arcOpus.setAttribute('opacity', pO <= 0 ? '0' : '1');
+      if (pO > 0.015 && pO < 0.995) {
+        const [hx, hy] = ell(900, 800, 660, 440, pO);
+        headO1.setAttribute('cx', hx.toFixed(1)); headO1.setAttribute('cy', hy.toFixed(1)); headO1.setAttribute('opacity', '.16');
+        headO2.setAttribute('cx', hx.toFixed(1)); headO2.setAttribute('cy', hy.toFixed(1)); headO2.setAttribute('opacity', '.95');
+      } else { headO1.setAttribute('opacity', '0'); headO2.setAttribute('opacity', '0'); }
+
+      const ulo = seg(lt, T_OPUS, T_OPUS + 0.26);
+      const elo = outBack(ulo, 2.2);
+      labOpus.style.opacity = String(cl(ulo * 5));
+      labOpus.style.transform = 'scale(' + (0.5 + 0.5 * elo).toFixed(3) + ')';
+
+      // Sonnet 弧 42.30–43.20 生长，停在参考弧的 90%
+      const pSraw = E['power2.out'](seg(lt, T_SON0, T_SON1));
+      const rS = pSraw * 90;
+      arcSon.setAttribute('stroke-dasharray', rS.toFixed(2) + ' 100');
+      arcSon.setAttribute('opacity', pSraw <= 0 ? '0' : '1');
+      if (pSraw > 0.015 && pSraw < 0.995) {
+        const [hx, hy] = ell(900, 800, 490, 330, rS / 100);
+        headS1.setAttribute('cx', hx.toFixed(1)); headS1.setAttribute('cy', hy.toFixed(1)); headS1.setAttribute('opacity', '.22');
+        headS2.setAttribute('cx', hx.toFixed(1)); headS2.setAttribute('cy', hy.toFixed(1)); headS2.setAttribute('opacity', '1');
+      } else { headS1.setAttribute('opacity', '0'); headS2.setAttribute('opacity', '0'); }
+
+      const uls = seg(lt, T_SON0, T_SON0 + 0.26);
+      const els = outBack(uls, 2.2);
+      labSon.style.opacity = String(cl(uls * 5));
+      labSon.style.transform = 'scale(' + (0.5 + 0.5 * els).toFixed(3) + ')';
+
+      // 终点针 43.20 落定 + 轻呼吸
+      const upin = seg(lt, T_SON1 - 0.06, T_SON1 + 0.20);
+      const epin = outBack(upin, 2.8);
+      const breathe = 1 + 0.10 * Math.sin((lt - T_SON1) * 5.2) * cl((lt - T_SON1) / 0.4);
+      pin.setAttribute('opacity', upin <= 0 ? '0' : '1');
+      pin.setAttribute('r', (14 * (0.4 + 0.6 * epin) * (upin >= 1 ? breathe : 1)).toFixed(2));
+      pinRing.setAttribute('opacity', upin <= 0 ? '0' : (0.65 * cl(upin * 2)).toFixed(2));
+      const rr = 26 * (0.5 + 0.5 * epin) * breathe;
+      pinRing.setAttribute('r', rr.toFixed(2));
+
+      // 「接近 Opus 级」标签 43.35 弹出
+      const un = seg(lt, T_NEAR, T_NEAR + 0.26);
+      const en = outBack(un, 2.5);
+      nearTag.style.opacity = String(cl(un * 5));
+      nearTag.style.transform = 'translateY(' + ((1 - en) * 26).toFixed(1) + 'px) rotate(-2deg) scale(' + (0.45 + 0.55 * en).toFixed(3) + ')';
+      nearLink.setAttribute('opacity', un <= 0 ? '0' : String(cl(un * 4) * 0.9));
+
+      // 4 个研究节点 43.80 浮出
+      for (let i = 0; i < nodes.length; i++) {
+        const nd = nodes[i];
+        const un_i = seg(lt, T_ICONS + i * 0.07, T_ICONS + i * 0.07 + 0.34);
+        const en_i = outBack(un_i, 1.7);
+        const float = Math.sin(lt * 1.7 + i * 1.35) * 6;
+        nd.el.style.opacity = (0.66 * cl(un_i * 2.4)).toFixed(3);
+        nd.el.style.transform = 'translateY(' + ((1 - en_i) * 34 + float).toFixed(1) + 'px) rotate(' + nd.rot + 'deg) scale(' + (0.68 + 0.32 * en_i).toFixed(3) + ')';
+      }
+    }
+  }
+
+  // —— 时间轴：一条线性 tween 把「镜头内时间」从 0 推到 DUR；setter 直接呼叫 update，seek 一定触发（update 是 t 的纯函数）——
+  const clock = { _t: 0 };
+  Object.defineProperty(clock, 't', { get() { return this._t; }, set(v) { this._t = v; update(v); } });
+  const TL = gsap.timeline({ paused: true });
+  TL.to(clock, { t: DUR, duration: DUR, ease: 'none' });
+  window.__timelines = window.__timelines || {};
+  window.__timelines['S7'] = TL;
+  update(0);
+})(window);
+      </script>
+    </template>
+  </body>
+</html>
