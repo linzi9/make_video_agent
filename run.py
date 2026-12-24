@@ -1,7 +1,7 @@
 """zongkong 总控入口（CLI / 守护队列与定时器 / HTTP 投递服务）。
 
 常用命令（在 zongkong 目录下，用主虚拟环境 Python 运行）：
-  python run.py run --material "你的主题或文字材料" [--ref 参考视频路径或URL] [--line A]
+  python run.py run --material "你的主题或文字材料" [--ref 参考视频路径或URL] [--line B]
   python run.py run --material-file "材料.txt"
   python run.py run --from-horizon --top-n 1          # 从 Horizon 选 Top N 现场串行出片
   python run.py submit --material "..."               # 只入队
@@ -243,8 +243,7 @@ def make_http_handler(cfg: dict, db: JobDB, token: str | None = None):
                     "top_n": int(body.get("top_n") or (cfg.get("horizon") or {}).get("top_n", 2)),
                 }
                 _apply_ref_params(params, body.get("ref") or body.get("reference_url"))
-                if body.get("visual_line"):
-                    params["visual_line"] = body["visual_line"]
+                params["visual_line"] = "B"
                 if publish_flag is not None:
                     params["publish_douyin"] = publish_flag
                 jid = new_job_id("zk-batch")
@@ -332,7 +331,7 @@ def main() -> None:
     p_run.add_argument("--material-file", default="", help="从 UTF-8 文件读取材料")
     p_run.add_argument("--topic", default="")
     p_run.add_argument("--ref", default="", help="参考视频本地路径或 URL（可选）")
-    p_run.add_argument("--line", default="", choices=["A", "B"], help="画面路线：A 量产模板（默认）/ B ReelMimic 外包")
+    p_run.add_argument("--line", default="B", choices=["B"], help="画面路线：仅支持 B（ReelMimic 外包画面），A 线已删除")
     p_run.add_argument("--title-tag", default="")
     p_run.add_argument("--from-horizon", action="store_true", help="从新闻选题串行跑 1 条：生产→审核质检→交付后退出（不走 sau 投稿）")
     p_run.add_argument("--top-n", type=int, default=1, help="兼容旧参数；串行单条模式下每轮只选 1 条")
@@ -348,7 +347,7 @@ def main() -> None:
     p_sub = sub.add_parser("submit", help="投递任务到队列（不立即运行）")
     p_sub.add_argument("--material", default="")
     p_sub.add_argument("--ref", default="")
-    p_sub.add_argument("--line", default="")
+    p_sub.add_argument("--line", default="B", choices=["B"], help="画面路线：仅支持 B，A 线已删除")
     p_sub.add_argument("--horizon-batch", action="store_true")
     p_sub.add_argument("--top-n", type=int, default=1)
     pub_sub = p_sub.add_mutually_exclusive_group()
@@ -362,7 +361,7 @@ def main() -> None:
     p_hl = sub.add_parser("horizon-loop", help="串行单条新闻循环：每轮只选/爬 1 条，视频审核质检与交付完成后才开启下一轮（不走 sau）")
     p_hl.add_argument("--cycles", type=int, default=1, help="跑几轮后退出（默认 1）；传 0 表示持续循环直到 Ctrl+C（全天候用）")
     p_hl.add_argument("--no-crawl", action="store_true", help="不现场调用 Horizon 爬新闻，直接读最新日报选题（仅用于补跑/测试）")
-    p_hl.add_argument("--line", default="", choices=["A", "B"], help="画面路线：A 量产模板 / B ReelMimic 外包（默认取配置）")
+    p_hl.add_argument("--line", default="B", choices=["B"], help="画面路线：仅支持 B（ReelMimic 外包画面），A 线已删除")
 
     p_srv = sub.add_parser("serve", help="启动 HTTP 投递 API（默认同时启动内置 worker 和定时器）")
     p_srv.add_argument("--host", default="127.0.0.1")
