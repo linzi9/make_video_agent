@@ -3,20 +3,27 @@
 """Local Remotion MCP server (wraps remotion-project CLI without external network)."""
 import json
 import os
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 
 mcp = FastMCP("remotion-local")
 
-BASE = Path(os.environ.get("REMOTION_BASE", r"C:\Users\MECHREVO\Desktop\yingshihouqi\remotion-project"))
-FFPROBE = r"C:\Users\MECHREVO\Desktop\jiaoyu\runtime\ffmpeg\bin\ffprobe.exe"
+_REPO_PARENT = Path(__file__).resolve().parents[2]
+_sibling_remotion = _REPO_PARENT / "remotion-project"
+BASE = Path(os.environ.get("REMOTION_BASE") or (str(_sibling_remotion) if _sibling_remotion.is_dir() else "remotion-project"))
+FFPROBE = os.environ.get("FFPROBE") or shutil.which("ffprobe") or "ffprobe"
 
 
 def _cli_cmd(extra):
-    cli = BASE / "node_modules" / ".bin" / "remotion.cmd"
     env = dict(os.environ, REMOTION_TELEMETRY_DISABLED="1", NODE_NO_WARNINGS="1")
-    return (["cmd.exe", "/c", str(cli)] + extra, str(BASE), env)
+    if sys.platform == "win32":
+        cli = BASE / "node_modules" / ".bin" / "remotion.cmd"
+        return (["cmd.exe", "/c", str(cli)] + extra, str(BASE), env)
+    cli = BASE / "node_modules" / ".bin" / "remotion"
+    return ([str(cli)] + extra, str(BASE), env)
 
 
 def _run(extra, timeout=600):

@@ -28,18 +28,30 @@ if (!process.env.PYTHON) {
 // [zongkong-fast] never inherit machine-wide DOUBAO_EFFORT=max; use low reasoning effort by default.
 process.env.DOUBAO_EFFORT = process.env.REELMIMIC_EFFORT || 'low';
 process.env.NPM_CONFIG_PREFER_OFFLINE = 'true';
-  process.env.PRODUCER_EXPERIMENTAL_FAST_CAPTURE = 'false';
-  process.env.PRODUCER_HEADLESS_SHELL_PATH = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+process.env.PRODUCER_EXPERIMENTAL_FAST_CAPTURE = 'false';
 process.env.HYPERFRAMES_NO_TELEMETRY = '1';
 process.env.DO_NOT_TRACK = '1';
 process.env.REMOTION_TELEMETRY_DISABLED = '1';
 {
-  const sep = process.platform === 'win32' ? ';' : ':';
+  const isWin = process.platform === 'win32';
+  const chromeCandidates = [
+    process.env.CHROME_PATH || '',
+    process.env.PRODUCER_HEADLESS_SHELL_PATH || '',
+    isWin && process.env.ProgramFiles ? join(process.env.ProgramFiles, 'Google', 'Chrome', 'Application', 'chrome.exe') : '',
+    isWin && process.env['ProgramFiles(x86)'] ? join(process.env['ProgramFiles(x86)'] || '', 'Google', 'Chrome', 'Application', 'chrome.exe') : '',
+    process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : '',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+  ].filter(Boolean);
+  const chromeBin = chromeCandidates.find((p) => existsSync(p));
+  if (chromeBin && !process.env.PRODUCER_HEADLESS_SHELL_PATH) process.env.PRODUCER_HEADLESS_SHELL_PATH = chromeBin;
+
+  const sep = isWin ? ';' : ':';
   const dirs = [
-    'C:/Users/MECHREVO/Desktop/yingshihouqi/hyperframes-runtime-088/node_modules/.bin',
-    'C:/Users/MECHREVO/Desktop/yingshihouqi/hyperframes-runtime/node_modules/.bin',
-    'C:/Program Files/nodejs',
-    'C:/Users/MECHREVO/AppData/Roaming/npm',
-  ].filter((d) => existsSync(d));
+    ...(process.env.HYPERFRAMES_BIN_DIR || '').split(sep),
+    process.env.NPM_BIN_DIR || '',
+    process.env.APPDATA ? join(process.env.APPDATA, 'npm') : '',
+    process.env.ProgramFiles ? join(process.env.ProgramFiles, 'nodejs') : '',
+  ].map((d) => d.trim()).filter((d) => d && existsSync(d));
   process.env.PATH = [...dirs, process.env.PATH || ''].join(sep);
 }

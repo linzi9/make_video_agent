@@ -5,7 +5,7 @@ description: EffectCraft 合成动效：用本地 EffectCraft MCP（27 个工具
 
 # effectcraft
 
-官方 MCP 已存在（不重写）：`C:\Users\MECHREVO\Desktop\yingshihouqi\EffectCraft\effectcraft-cli.exe mcp`（服务器名 `effectcraft`）。
+官方 MCP 已存在（不重写）：环境变量 `EFFECTCRAFT_BIN` 指向的 `effectcraft-cli.exe mcp`（服务器名 `effectcraft`；本机路径写在未入库的 `mcp_servers/servers.local.json`）。
 
 ## 常用工具（已经过 MCP tools/list 实测）
 - `list_commands(compact=true, filter="...")` / `describe_command(id="...")` / `execute_command(command="..." 或 id="...", params={...})`：查询与执行内部命令（时间轴、合成、图层、导出等）。
@@ -21,9 +21,11 @@ description: EffectCraft 合成动效：用本地 EffectCraft MCP（27 个工具
 
 ## 两种调用方式（任选其一，豆包 CLI 环境下方式 B 百分百可用）
 - **方式 A（原生 MCP 客户端，如 Claude Code / 已导入豆包桌面的连接器）**：复制份根目录 `.mcp.json` 已注册 `photocraft`、`vectorcraft`、`effectcraft`、`remotion`、`hyperframes` 五个服务器，客户端直接以工具调用。
-- **方式 B（任何带终端/Bash 的智能体通用调用桥，推荐豆包 CLI 使用）**：用 Python 运行 `call_mcp.py`（位于 `C:\Users\MECHREVO\Desktop\yingshihouqi\zongkong\mcp_servers\call_mcp.py`，解释器用 `C:\Users\MECHREVO\Desktop\yingshihouqi\ai-copywriter-agent\.venv\Scripts\python.exe`）：
+- **方式 B（任何带终端/Bash 的智能体通用调用桥，推荐豆包 CLI 使用）**：用 Python 运行 `call_mcp.py`。
+  - 脚本路径：总控仓库根目录下的 `mcp_servers/call_mcp.py`。若环境变量 `ZONGKONG_ROOT` 存在，完整路径为 `<ZONGKONG_ROOT>/mcp_servers/call_mcp.py`；也可从 ReelMimic 根目录用 `../mcp_servers/call_mcp.py`（先转成绝对路径）。
+  - 解释器：优先用环境变量 `MCP_PYTHON`（需已安装 `mcp` 包）；未设置时若系统 Python 已装 `mcp`（`pip install "mcp>=1.12,<2"`）则直接用 `python`。
   ```bash
-  "C:\Users\MECHREVO\Desktop\yingshihouqi\ai-copywriter-agent\.venv\Scripts\python.exe" "C:\Users\MECHREVO\Desktop\yingshihouqi\zongkong\mcp_servers\call_mcp.py" --server <photocraft|vectorcraft|effectcraft|remotion|hyperframes> --tool <工具名> --args '<JSON 参数对象>'
+  "<MCP_PYTHON或python>" "<ZONGKONG_ROOT>/mcp_servers/call_mcp.py" --server <photocraft|vectorcraft|effectcraft|remotion|hyperframes> --tool <工具名> --args '<JSON 参数对象>'
   ```
   首次不确定工具参数时先执行 `--list-tools` 查看 inputSchema（Windows PowerShell 注意双引号转义，或把 `--args` 写成 JSON 文件再读入后传入）。所有路径参数用**绝对路径**。
 

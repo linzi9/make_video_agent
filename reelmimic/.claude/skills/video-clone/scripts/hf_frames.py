@@ -98,7 +98,7 @@ def silent_mirror(build, key):
 
 def snapshot(build, times, outdir):
     os.environ.setdefault("PRODUCER_PAGE_NAVIGATION_TIMEOUT_MS", "60000")   # 10 s default fails under load with many agents
-    cmd = [os.environ.get("NODE_EXE", "node"), os.environ.get("HF_CLI_JS", r"C:/Users/MECHREVO/Desktop/yingshihouqi/hyperframes-runtime-088/node_modules/hyperframes/bin/hyperframes.mjs"), "snapshot", ".", "--at", ",".join(f"{t:.6f}" for t in times), "--no-end",
+    cmd = [os.environ.get("NODE_EXE", "node"), os.environ.get("HF_CLI_JS") or os.environ.get("HYPERFRAMES_088_BIN") or "hyperframes", "snapshot", ".", "--at", ",".join(f"{t:.6f}" for t in times), "--no-end",
            "-o", outdir, "--describe", "false", "--timeout", "30000"]
     for attempt in range(3):
         if os.path.isdir(outdir): shutil.rmtree(outdir)

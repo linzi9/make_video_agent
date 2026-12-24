@@ -8,7 +8,7 @@
 | `a-bgm` | `build/assets/audio/bgm_ducked.wav` | 11 | 配乐（`inputs/bgm.mp3` 25.496–100.496 s），已做旁白闪避、P1/P2 屏息压低、P1 低通、印章让位、72.8–75.0 s（2.2 s）淡出 |
 | `a-sfx` | `build/assets/audio/sfx.wav` | 12 | 全部镜头 SFX cue（来源 `build/assets/sfx/*.wav`，不动原始档）已按 `plan.json` 的时间与 dB 烘焙在这条轨道 |
 
-- 重新生成：`C:\Users\MECHREVO\Desktop\yingshihouqi\reelmimic\.venv\Scripts\python.exe projects\20261222-b8wu2\build\tools\build_audio.py`（脚本在 `build/tools/build_audio.py`；需要 ffmpeg，脚本使用 `C:\Users\MECHREVO\Desktop\jiaoyu\runtime\ffmpeg\bin\ffmpeg.exe`）。
+- 重新生成：`<你的同级工作目录>\reelmimic\.venv\Scripts\python.exe projects\20261222-b8wu2\build\tools\build_audio.py`（脚本在 `build/tools/build_audio.py`；需要 ffmpeg，脚本使用 `<你的FFmpeg目录>\ffmpeg.exe`）。
 - 实测报告：`out/check/mix_report.json`。
 - **镜头档不要自己加 `<audio>` 或写音量动画**；组装修剪音量只动 host 三条轨或回到 `build_audio.py` 重烘。
 

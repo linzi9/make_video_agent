@@ -22,8 +22,8 @@
 本地发布的豆包 CLI 不支持 `--mcp-config`（该选项仅限开发构建）。为保证复制份里的豆包 agent 在 Bash 工具中也能稳定调用 MCP，所有新技能都写明了用 `call_mcp.py` 桥接调用（走 MCP 官方 Python SDK 的 STDIO 握手，等同真实调用 MCP 工具）：
 
 ```powershell
-$py = "C:\Users\MECHREVO\Desktop\yingshihouqi\ai-copywriter-agent\.venv\Scripts\python.exe"
-$caller = "C:\Users\MECHREVO\Desktop\yingshihouqi\zongkong\mcp_servers\call_mcp.py"
+$py = "<你的同级工作目录>\ai-copywriter-agent\.venv\Scripts\python.exe"
+$caller = "<你的同级工作目录>\zongkong\mcp_servers\call_mcp.py"
 
 # 1. 列出某 MCP 的全部工具与 JSON 参数说明
 & $py $caller --server photocraft --list-tools

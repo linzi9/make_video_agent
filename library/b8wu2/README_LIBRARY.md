@@ -1,6 +1,6 @@
 # b8wu2 可复用资产库（迁移自 reelmimic `projects/20261222-b8wu2`）
 
-本目录资产均从 `C:\Users\MECHREVO\Desktop\yingshihouqi\reelmimic\projects\20261222-b8wu2` **复制**而来，未改动原工程任何文件。
+本目录资产均从 `<你的同级工作目录>\reelmimic\projects\20261222-b8wu2` **复制**而来，未改动原工程任何文件。
 
 ## 目录说明
 - `analysis/`：参考片风格拆解 `STYLE.md`、`report.json`、`peaks.json` 以及提炼给程序读取的 `STYLE_DNA.json`（配色、缓动曲线 `back.out`、明暗弧线比例、混音闪避与 SFX 电平参数）。

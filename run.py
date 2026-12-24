@@ -12,7 +12,9 @@
 from __future__ import annotations
 
 import argparse
+import hmac
 import json
+import os
 import sys
 import threading
 import time
@@ -110,11 +112,43 @@ def scheduler_loop(cfg: dict, db: JobDB, stop_event: threading.Event) -> None:
         stop_event.wait(10.0)
 
 
-def serve_http(cfg: dict, db: JobDB, host: str, port: int, with_worker: bool = True) -> None:
-    stop_event = threading.Event()
-    if with_worker:
-        threading.Thread(target=worker_loop, args=(cfg, db, stop_event), daemon=True).start()
-    threading.Thread(target=scheduler_loop, args=(cfg, db, stop_event), daemon=True).start()
+def api_token_from(cfg: dict) -> str:
+    """Token 读取优先级：环境变量 ZK_API_TOKEN > config.json 的 server.api_token。空字符串表示未开启鉴权（仅限本机使用）。"""
+    return (os.environ.get("ZK_API_TOKEN") or (cfg.get("server") or {}).get("api_token") or "").strip()
+
+
+def is_loopback_host(host: str) -> bool:
+    return str(host or "").strip().lower().strip("[]") in ("127.0.0.1", "localhost", "::1")
+
+
+def resolve_http_material_file(cfg: dict, raw_path: str) -> str:
+    """安全解析 HTTP 传入的 material_file：默认关闭；开启后也仅限 material_root 目录内 <=2MB 的 .txt/.md 文件。
+
+    本地 CLI `python run.py run --material-file ...` 不经过本函数，仍可读取任意路径文件。
+    """
+    scfg = cfg.get("server") or {}
+    if not scfg.get("allow_http_material_file", False):
+        raise PermissionError(
+            "HTTP 接口默认禁止通过 material_file 读取服务器本地文件，请直接在 material 字段中传入文本内容。"
+            "（本地 CLI --material-file 不受影响；如确需开启，请设置 server.allow_http_material_file=true 并配置 server.material_root）"
+        )
+    root_raw = scfg.get("material_root") or str(Path(cfg.get("zk_root") or ROOT) / "materials")
+    root = Path(root_raw).resolve()
+    target = Path(raw_path).expanduser().resolve()
+    if not target.is_relative_to(root):
+        raise PermissionError(f"material_file 越界：仅允许读取目录 {root} 内的文件")
+    if target.suffix.lower() not in (".txt", ".md"):
+        raise ValueError("material_file 仅允许读取 .txt 或 .md 后缀的文本文件")
+    if not target.is_file():
+        raise ValueError(f"material_file 指定的文件不存在或不是普通文件：{target}")
+    if target.stat().st_size > 2 * 1024 * 1024:
+        raise ValueError("material_file 文件大小不能超过 2 MB")
+    return target.read_text(encoding="utf-8")
+
+
+def make_http_handler(cfg: dict, db: JobDB, token: str | None = None):
+    """构造带 Token 鉴权与路径防越界保护的 HTTP Handler 类（提取为模块级以便单元测试）。"""
+    effective_token = api_token_from(cfg) if token is None else token
 
     class Handler(BaseHTTPRequestHandler):
         def _send(self, code: int, obj: dict) -> None:
@@ -125,6 +159,16 @@ def serve_http(cfg: dict, db: JobDB, host: str, port: int, with_worker: bool = T
             self.end_headers()
             self.wfile.write(body)
 
+        def _check_auth(self) -> bool:
+            if not effective_token:
+                return True
+            auth = self.headers.get("Authorization", "")
+            expected = f"Bearer {effective_token}"
+            if hmac.compare_digest(auth.encode("utf-8"), expected.encode("utf-8")):
+                return True
+            self._send(401, {"ok": False, "error": "unauthorized：请携带请求头 Authorization: Bearer <token>"})
+            return False
+
         def log_message(self, fmt: str, *args) -> None:
             sys.stderr.write(f"[http] {self.address_string()} {fmt % args}\n")
 
@@ -132,14 +176,21 @@ def serve_http(cfg: dict, db: JobDB, host: str, port: int, with_worker: bool = T
             parsed = urlparse(self.path)
             if parsed.path == "/api/health":
                 self._send(200, {"ok": True, "service": "zongkong", "time": now_str()})
-            elif parsed.path == "/api/jobs":
+                return
+            if not self._check_auth():
+                return
+            if parsed.path == "/api/jobs":
                 qs = {}
                 if "?" in self.path:
                     for kv in self.path.split("?", 1)[1].split("&"):
                         if "=" in kv:
                             k, v = kv.split("=", 1)
                             qs[k] = v
-                limit = min(100, int(qs.get("limit", 20)))
+                try:
+                    limit = min(100, max(1, int(qs.get("limit", 20))))
+                except ValueError:
+                    self._send(400, {"ok": False, "error": "limit 必须是整数"})
+                    return
                 self._send(200, {"ok": True, "items": [_job_public(j) for j in db.list_jobs(limit)]})
             elif parsed.path.startswith("/api/jobs/"):
                 jid = parsed.path.rsplit("/", 1)[-1]
@@ -165,9 +216,16 @@ def serve_http(cfg: dict, db: JobDB, host: str, port: int, with_worker: bool = T
             if parsed.path != "/api/jobs":
                 self._send(404, {"ok": False, "error": "not found"})
                 return
+            if not self._check_auth():
+                return
             try:
                 length = int(self.headers.get("Content-Length") or 0)
+                if length > 5 * 1024 * 1024:
+                    self._send(413, {"ok": False, "error": "请求体过大（上限 5 MB）"})
+                    return
                 body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+                if not isinstance(body, dict):
+                    raise ValueError("请求体 JSON 必须是对象")
             except Exception as e:
                 self._send(400, {"ok": False, "error": f"JSON 解析失败：{e}"})
                 return
@@ -175,7 +233,7 @@ def serve_http(cfg: dict, db: JobDB, host: str, port: int, with_worker: bool = T
             if body.get("source") == "horizon" or (body.get("top_n") and not (body.get("material") or body.get("topic"))):
                 params = {
                     "trigger": "http_horizon",
-                    "top_n": int(body.get("top_n") or cfg["horizon"]["top_n"]),
+                    "top_n": int(body.get("top_n") or (cfg.get("horizon") or {}).get("top_n", 2)),
                 }
                 _apply_ref_params(params, body.get("ref") or body.get("reference_url"))
                 if body.get("visual_line"):
@@ -187,8 +245,15 @@ def serve_http(cfg: dict, db: JobDB, host: str, port: int, with_worker: bool = T
 
             material = str(body.get("material") or body.get("topic") or "").strip()
             mf = str(body.get("material_file") or "").strip()
-            if mf and Path(mf).exists():
-                material = Path(mf).read_text(encoding="utf-8")
+            if mf and not material:
+                try:
+                    material = resolve_http_material_file(cfg, mf)
+                except PermissionError as e:
+                    self._send(403, {"ok": False, "error": str(e)})
+                    return
+                except Exception as e:
+                    self._send(400, {"ok": False, "error": str(e)})
+                    return
             if not material:
                 self._send(400, {"ok": False, "error": "请提供 material/topic 文本，或 source='horizon' + top_n"})
                 return
@@ -206,8 +271,33 @@ def serve_http(cfg: dict, db: JobDB, host: str, port: int, with_worker: bool = T
             db.create_job(jid, params, job_type="topic")
             self._send(200, {"ok": True, "job_id": jid, "type": "topic", "poll_url": f"/api/jobs/{jid}"})
 
-    httpd = ThreadingHTTPServer((host, port), Handler)
-    print(f"[zongkong] HTTP 投递服务已启动：http://{host}:{port}/api/health（内置 worker={'开' if with_worker else '关'}）", flush=True)
+    return Handler
+
+
+def build_http_server(cfg: dict, db: JobDB, host: str, port: int, token: str | None = None) -> ThreadingHTTPServer:
+    effective_token = api_token_from(cfg) if token is None else token
+    if not is_loopback_host(host) and not effective_token:
+        raise ValueError(
+            f"安全限制：拒绝在绑定非本机地址（{host}）时关闭 Token 鉴权。"
+            "请先设置环境变量 ZK_API_TOKEN（或 config.json 的 server.api_token）后再启动。"
+        )
+    return ThreadingHTTPServer((host, port), make_http_handler(cfg, db, token=effective_token))
+
+
+def serve_http(cfg: dict, db: JobDB, host: str, port: int, with_worker: bool = True) -> None:
+    httpd = build_http_server(cfg, db, host, port)
+    stop_event = threading.Event()
+    if with_worker:
+        threading.Thread(target=worker_loop, args=(cfg, db, stop_event), daemon=True).start()
+    threading.Thread(target=scheduler_loop, args=(cfg, db, stop_event), daemon=True).start()
+    auth_on = bool(api_token_from(cfg))
+    print(
+        f"[zongkong] HTTP 投递服务已启动：http://{host}:{port}/api/health"
+        f"（Token鉴权={'开' if auth_on else '关(仅本机)'}，内置 worker={'开' if with_worker else '关'}）",
+        flush=True,
+    )
+    if not is_loopback_host(host):
+        print("[zongkong] 安全提示：当前监听非回环地址且使用 HTTP 明文传输，公网/跨机部署建议在反向代理后启用 HTTPS。", flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:
@@ -215,6 +305,7 @@ def serve_http(cfg: dict, db: JobDB, host: str, port: int, with_worker: bool = T
     finally:
         stop_event.set()
         httpd.shutdown()
+        httpd.server_close()
 
 
 def main() -> None:
@@ -257,7 +348,16 @@ def main() -> None:
     p_st.add_argument("--limit", type=int, default=10)
 
     a = ap.parse_args()
-    cfg = load_config()
+    try:
+        cfg = load_config()
+    except Exception as e:
+        print(f"[config] 配置文件校验失败：{e}", file=sys.stderr)
+        sys.exit(2)
+    if a.cmd in ("run", "worker", "serve"):
+        from zk.config import check_runtime_binaries
+        missing = check_runtime_binaries(cfg)
+        if missing:
+            print("[config] 提示：以下外部二进制依赖当前未就绪（仅入队/status 不需要，执行出片前需装好）：\n  - " + "\n  - ".join(missing), file=sys.stderr)
     db = JobDB(cfg["db_path"])
 
     if a.cmd == "run":

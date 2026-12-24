@@ -1,27 +1,27 @@
 {
   "mcpServers": {
     "photocraft": {
-      "command": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\PhotoCraft\\photocraft-cli.exe",
+      "command": "${PHOTOCRAFT_BIN}",
       "args": [
         "mcp"
       ]
     },
     "vectorcraft": {
-      "command": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\VectorCraft\\vectorcraft-cli.exe",
+      "command": "${VECTORCRAFT_BIN}",
       "args": [
         "mcp"
       ]
     },
     "effectcraft": {
-      "command": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\EffectCraft\\effectcraft-cli.exe",
+      "command": "${EFFECTCRAFT_BIN}",
       "args": [
         "mcp"
       ]
     },
     "remotion": {
-      "command": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\ai-copywriter-agent\\.venv\\Scripts\\python.exe",
+      "command": "python",
       "args": [
-        "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\zongkong\\mcp_servers\\remotion_mcp.py"
+        "remotion_mcp.py"
       ],
       "env": {
         "PYTHONIOENCODING": "utf-8",
@@ -29,9 +29,9 @@
       }
     },
     "hyperframes": {
-      "command": "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\ai-copywriter-agent\\.venv\\Scripts\\python.exe",
+      "command": "python",
       "args": [
-        "C:\\Users\\MECHREVO\\Desktop\\yingshihouqi\\zongkong\\mcp_servers\\hyperframes_mcp.py"
+        "hyperframes_mcp.py"
       ],
       "env": {
         "PYTHONIOENCODING": "utf-8",

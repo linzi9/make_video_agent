@@ -31,3 +31,10 @@ reelmimic/app/dist/
 Thumbs.db
 .vscode/
 .idea/
+.ruff_cache/
+
+# --- 本机私有覆盖文件（绝不入库，用于覆盖仓库里的通用相对/环境变量配置） ---
+*.local.bat
+*.local.sh
+/config.local.json
+/mcp_servers/servers.local.json

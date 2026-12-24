@@ -2,6 +2,7 @@
 // when those files exist. Same prompts for Claude Code and Codex (skills are referenced by path, no Skill tool needed).
 import type { Lang, Quality } from '../shared/types.ts';
 import type { BaseVars, Prompts } from './types.ts';
+import { join, resolve } from 'node:path';
 
 const SKILL = '.claude/skills/video-clone';
 
@@ -456,7 +457,8 @@ before 從修改前的成片同一秒抽格、after 從新成片同一秒抽格�
 // ─────────────────────────────────────────────────────────────────────────────
 const SK = '.claude/skills/video-clone';
 const REF_STR = 'analysis/proxy.mp4（沒有 proxy.mp4 才用 analysis/source.mp4；以 report.json 的 "analysed" 為準）';
-const HF_BIN = 'C:/Users/MECHREVO/Desktop/yingshihouqi/hyperframes-runtime-088/node_modules/hyperframes/bin/hyperframes.mjs';
+const HF_BIN = process.env.HYPERFRAMES_088_BIN
+  || join(process.env.ZONGKONG_ROOT || resolve(process.cwd(), '..'), '..', 'hyperframes-runtime-088', 'node_modules', 'hyperframes', 'bin', 'hyperframes.mjs');
 
 const swapAll = (s: string, pairs: Array<[string, string]>): string => {
   for (const [a, b] of pairs) s = s.split(a).join(b);
