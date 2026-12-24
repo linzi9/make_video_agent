@@ -152,7 +152,7 @@ def s6_render(ctx) -> dict:
         "-movflags", "+faststart", str(out_mp4),
     ]
     try:
-        _, _, err = run_cmd(cmd, cwd=str(d), timeout=1800)
+        _, _, err = run_cmd(cmd, cwd=str(d), timeout=7200)
         (d / "render_stderr.log").write_text(err, encoding="utf-8")
     except StageError as e:
         (d / "render_stderr.log").write_text(str(e), encoding="utf-8")

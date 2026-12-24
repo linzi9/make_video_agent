@@ -95,6 +95,12 @@ def run_reelmimic_outsource(ctx, work_dir: Path) -> dict:
                 if prev_stage and prev_stage not in ("cancelled", "failed"):
                     rm_id = prev_id
                     print(f"[s5_visuals][B] 续接已有 ReelMimic 项目 {rm_id}（stage={prev_stage}）", flush=True)
+                    if prev_stage == "error":
+                        try:
+                            http_json("POST", f"{base}/api/projects/{rm_id}/retry", {}, timeout=20)
+                            print(f"[s5_visuals][B] 已请求从断点重试 ReelMimic 项目 {rm_id}", flush=True)
+                        except Exception as re_err:
+                            print(f"[s5_visuals][B] 调用 /retry 未成功（稍后由轮询重试）：{re_err}", flush=True)
         except Exception:
             rm_id = ""
 
@@ -197,6 +203,9 @@ def run_reelmimic_outsource(ctx, work_dir: Path) -> dict:
 
     t0 = time.time()
     timeout = int(vcfg.get("reelmimic_timeout_sec", 5400))
+    max_rm_error_retries = int(vcfg.get("reelmimic_error_retries", 8))
+    rm_error_retries = 0
+    last_rm_retry_ts = 0.0
     last_stage = ""
     approved = False
     last_needs_action = 0.0
@@ -224,9 +233,28 @@ def run_reelmimic_outsource(ctx, work_dir: Path) -> dict:
             fp_try = rm_root / "projects" / rm_id / "out" / "video.mp4"
             if stage != "cancelled" and fp_try.exists() and fp_try.stat().st_size > 300_000:
                 print(f"[s5_visuals][B] 警告：stage={stage} 但检测到已导出 out/video.mp4，尝试校验接收", flush=True)
-            else:
+            elif stage == "cancelled" or rm_error_retries >= max_rm_error_retries:
                 err_txt = job_obj.get("error") or job_obj.get("failed") or str(job_obj)[-600:]
-                raise StageError(f"ReelMimic 项目失败（stage={stage}）：{str(err_txt)[:600]}")
+                raise StageError(f"ReelMimic 项目失败（stage={stage}，已尝试断点重试 {rm_error_retries} 次）：{str(err_txt)[:600]}")
+            elif job_obj.get("retryPending") or (time.time() - last_rm_retry_ts) < 30:
+                # ReelMimic 已排队自动恢复，或刚调用过 /retry（30s 冷却防止对同一 error 刷屏）
+                time.sleep(15)
+                continue
+            else:
+                # 真正调用断点重试接口 /api/projects/:id/retry，而不是重新连到 error 项目上干等
+                err_txt = str(job_obj.get("error") or "")[:240]
+                rm_error_retries += 1
+                last_rm_retry_ts = time.time()
+                try:
+                    http_json("POST", f"{base}/api/projects/{rm_id}/retry", {}, timeout=20)
+                    print(f"[s5_visuals][B] stage=error，已触发断点重试（第 {rm_error_retries} 次）：{err_txt}", flush=True)
+                except Exception as e:
+                    print(f"[s5_visuals][B] 触发断点重试未成功（30s 后重试）：{e}", flush=True)
+                time.sleep(15)
+                continue
+
+        if stage not in ("error", "failed"):
+            rm_error_retries = 0
 
         # 计划审批准入（自动 waive 未开放必需要件后 approve）
         if stage == "plan_review" and not approved:

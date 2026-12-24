@@ -177,7 +177,8 @@ export function runAgent({ kind, cwd, prompt, sessionId, onEvent = () => {}, sig
     const child = spawn(cmd, args, { cwd, shell: IS_WIN, ...treeOpts, env: { ...process.env, ...env, HYPERFRAMES_NO_TELEMETRY: '1', DO_NOT_TRACK: '1' } });
     let timedOut = false;
     const timeoutMs = +(process.env.REELMIMIC_TURN_TIMEOUT_MS || 2100000);
-    const timer = setTimeout(() => { timedOut = true; emit({ type: 'error', text: `turn timed out after ${Math.round(timeoutMs / 60000)} min; killing process tree` }); killTree(child); }, timeoutMs);
+    // timeoutMs <= 0：不设单回合超时限制（服务器 2 核慢速机器上长分镜/长渲染可跑 2 小时以上不被杀）
+    const timer = timeoutMs > 0 ? setTimeout(() => { timedOut = true; emit({ type: 'error', text: `turn timed out after ${Math.round(timeoutMs / 60000)} min; killing process tree` }); killTree(child); }, timeoutMs) : null;
     // the signal lives as long as the whole flow: drop the listener when this turn ends, so finished children aren't killed (or kept) later
     const onAbort = () => killTree(child);
     if (signal) { if (signal.aborted) killTree(child); else signal.addEventListener('abort', onAbort, { once: true }); }

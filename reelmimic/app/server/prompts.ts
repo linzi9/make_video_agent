@@ -4,6 +4,8 @@ import type { Lang, Quality } from '../shared/types.ts';
 import type { BaseVars, Prompts } from './types.ts';
 import { join, resolve } from 'node:path';
 
+const RENDER_LONG_PY = join(import.meta.dirname, '..', '..', 'tools', 'render_long.py');
+
 const SKILL = '.claude/skills/video-clone';
 
 const RULES = `規則：使用者在 inputs/ 提供的自家角色可直接照著做；**使用者在需求或對話裡點名要用的角色（例如某個吉祥物、卡通人物）可以直接用**：
@@ -39,10 +41,9 @@ const ENGINE = (p: BaseVars) => `企劃核准後，製作引擎已凍結成快�
 const SPEED = `效率規則（不能省略任何檢查，只是不浪費時間）：
 - HyperFrames 專案截圖一律用 python ${SKILL}/scripts/hf_frames.py <build 資料夾> --at t1,t2,… [--crop x,y,w,h --tag 名稱] [--range 起:迄:間隔] --out <資料夾> [--sheet 檔名]：
   一次呼叫就把這一輪要看的所有時間點（所有鏡頭）一起算出來；裁切是從全解析度影格直接切，不要另外用 --zoom 重新渲染；畫面沒改的時間點會直接用快取。
-- 需要等的指令（渲染、截圖）用 Bash 前景執行並把 timeout 設成 600000；**不要丟到背景再 sleep 猜時間**。
-- **回合一結束，你開的所有程序都會被關掉**，背景任務完成時也不會有人通知你。所以可能超過 9 分鐘的渲染要切段，每段都前景跑完：
-  可續跑的引擎（例如 render.mjs --frames）就重複執行同一個指令或用 --range 分段，直到影格數到齊，再 encode；
-  絕不可以留著背景渲染就結束回合，必須寫的輸出檔（例如 out/video.mp4）在回合結束前一定要已經存在。
+- 截圖類指令用 Bash 前景執行並把 timeout 設成 600000；**正式渲染命令（可能超過 10 分鐘）一律用 render_long.py 監督等待，不要直接前台裸跑**（本機 Bash 工具單次超過約 10 分鐘會被砍，導致渲一半留下殘缺文件）：
+  "${process.env.PYTHON || 'python'}" "${RENDER_LONG_PY}" --project "<專案絕對路徑>" --wait 480 -- <原渲染命令>；若回傳退出碼 75 代表仍在正常渲染，立即再次執行同一條命令繼續等待，直到回傳碼為 0。
+- 渲染本身在獨立進程組中執行且**總時長不限**（渲染 1～2 小時以上都允許，不設時長上限），你只需留在本回合內重複上述等待命令直到完成；**絕不可以留著沒渲完的畫面就結束回合**，必須寫的輸出檔（例如 out/video.mp4）在回合結束前一定要已經存在、非空且 ffprobe 可讀。
 - 先把要看的時間點想好再一次截，不要一張一張截；改完一批問題再一次重截驗證。`;
 
 const LANG_NAME: Record<Lang, string> = { 'zh-TW': '繁體中文', en: 'English', 'zh-CN': '简体中文' };
@@ -609,9 +610,9 @@ function tunePrompt(phase: string, text: string, p: any): string {
     s = `你是導演，本專案資料夾：${p.dir}（以下相對路徑都相對 ${p.dir}；工作目錄是 repo 根目錄，執行 bash 指令時用 cd "${p.dir}" 或全路徑）。只完成最後「組裝並輸出成片 out/video.mp4」這一步。
 1. ${targetHint}。確認 build/index.html 已掛載所有鏡頭子合成（每個 data-composition-src 的起始與 duration 正確銜接，無縫無重疊）。${p.zkSync ? '所有鏡頭的時間軸排列必須與 inputs/timeline.json 頁面總長度 T 一致。' : ''}
 2. **正式渲染只用本機已裝好的 hyperframes（不要 npx 聯網下載版本、不要跑 compare.py）**：
-   先 cd 進 "${p.dir}/build"，執行：
-   node "${HF_BIN}" render . --output ../out/video.mp4 --fps 30 --quality delivery --experimental-fast-capture=false
-   （請把指令 timeout 設為 600000；如果因某個鏡頭 HTML 報錯而渲染失敗，打開錯誤訊息指出的 composition 檔修到通過後再渲染，最多修 2 次；若某鏡損壞超過 15 分鐘修不好，用 ffmpeg 產生一版與相鄰鏡一致風格、時長精確的純色/標題兜底片段補上，確保 out/video.mp4 按時交付。）
+   不要直接用 Bash 裸跑 node render（Bash 工具 10 分鐘超時會把渲染砍掉！），改用下面的不限時長監督命令（工作目錄自動設為 build，前台最多等 480 秒）：
+   "${process.env.PYTHON || 'python'}" "${RENDER_LONG_PY}" --project "${p.dir}" --wait 480 -- node "${HF_BIN}" render . --output ../out/video.mp4 --fps 30 --quality delivery --experimental-fast-capture=false
+   **若退出碼是 75，代表渲染仍在後台獨立進程組正常進行（未被中斷），請立即再次原樣執行上面這整條命令繼續等待，如此循環直到退出碼為 0 且 out/video.mp4 存在為止；渲染總時長不設上限，哪怕渲染 2 小時以上也要耐心等它真正完成，絕對不要中途另開重複渲染。**（如果某次渲染完整結束後因某鏡 HTML 報錯而失敗，打開錯誤訊息指出的 composition 檔修到通過後再渲染，最多修 2 次；若某鏡損壞超過 15 分鐘修不好，用 ffmpeg 產生一版與相鄰鏡一致風格、時長精確的純色/標題兜底片段補上，確保 out/video.mp4 按時交付。）
 3. 規格與時長校準（渲染完用 ffprobe 檢查 out/video.mp4）：
    - 解析度必須為 1920x1080（若不對，用 ffmpeg scale=1920:1080 轉出）。
    - 時長：${p.zkSync ? '外部總控會用 voice.wav 重新合成音軌，out/video.mp4 有無音軌都可以（不要為混音耗時）' : '若專案有配樂音軌則保留，沒有也可'}。若實際影片時長與 T 相差超過 0.25 秒，用 ffmpeg 一次性對齊：
