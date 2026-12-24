@@ -1,0 +1,13 @@
+# zongkong 主控与 MCP 桥接依赖（推荐 Python 3.11 / 3.12，已在 3.12.10 实测）
+# 括号内为作者本机实测版本
+
+edge-tts==7.4.2               # s4 分页 TTS 配音与 WordBoundary 词级时间戳（实测 7.4.2）
+playwright>=1.50,<2           # A 线静态卡片 / 动效逐帧 HTML 渲染（实测 1.66.1）
+Pillow>=10.4,<12              # 图片处理、色板提取、6 宫格拼图（实测 11.3.0）
+numpy>=1.26,<3                # 音频拼接、BGM 混音、OCR 图像数组（实测 2.5.5）
+rapidocr-onnxruntime>=1.3,<2  # s7 字幕区 OCR 自动质检（实测 1.4.4）
+onnxruntime>=1.17             # RapidOCR 推理后端（实测 1.32.0）
+
+# MCP STDIO 客户端桥（tools/mcp_call.py、mcp_servers/ 使用 config.paths.mcp_python 调用）
+# 若将 mcp_python 与主控放在同一个虚拟环境中，可直接一并安装
+mcp==1.12.4

@@ -221,7 +221,10 @@ def group_pages(sentences: list[str], target_chars: int, max_chars: int) -> list
 async def synth_pages(pages_text: list[str], voice: str, rate: str, concurrency: int, out_dir: Path,
                       ffprobe: str) -> list[dict]:
     sem = asyncio.Semaphore(concurrency)
-    ffmpeg_bin = str(Path(ffprobe).parent / "ffmpeg.exe")
+    ffmpeg_path = Path(ffprobe).parent / "ffmpeg.exe"
+    if not ffmpeg_path.exists():
+        ffmpeg_path = Path(ffprobe).parent / "ffmpeg"
+    ffmpeg_bin = str(ffmpeg_path)
 
     async def one(idx: int, text: str) -> dict:
         mp3 = out_dir / f"p{idx:03d}.mp3"
