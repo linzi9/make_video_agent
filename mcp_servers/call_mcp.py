@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+from datetime import timedelta
 from pathlib import Path
 
 from mcp import ClientSession, StdioServerParameters
@@ -77,21 +78,97 @@ def load_servers(cwd: str = "") -> dict:
     return reg
 
 
+def _read_json_arg(raw: str, args_file: str = "") -> dict:
+    if args_file:
+        return json.loads(Path(args_file).read_text(encoding="utf-8-sig"))
+    s = (raw or "{}").strip()
+    if s and not s.startswith("{") and Path(s).is_file():
+        return json.loads(Path(s).read_text(encoding="utf-8-sig"))
+    return json.loads(s or "{}")
+
+
+async def _run_batch(steps: list[dict], default_server: str = "", cwd: str = "") -> dict:
+    """批量顺序执行工具：连续同 server 的步骤共用同一持久 MCP 会话（解决 Craft 文档状态跨进程丢失）。"""
+    sys.path.insert(0, str(HERE)) if str(HERE) not in sys.path else None
+    from session_client import extract_payload, prepare_spec
+
+    norm: list[tuple[str, str, dict]] = []
+    for st in steps:
+        sv = st.get("server") or default_server
+        tool = st.get("tool") or ""
+        a = st.get("args") or {}
+        if isinstance(a, str):
+            a = _read_json_arg(a)
+        if not sv or not tool:
+            raise ValueError(f"批量步骤缺少 server 或 tool：{st}")
+        norm.append((sv, tool, a))
+
+    servers = load_servers(cwd)
+    results: list[dict] = []
+    i = 0
+    while i < len(norm):
+        sv = norm[i][0]
+        j = i
+        while j < len(norm) and norm[j][0] == sv:
+            j += 1
+        if sv not in servers:
+            for _ in range(i, j):
+                results.append({"ok": False, "server": sv, "error": f"未知服务器 {sv}"})
+            i = j
+            continue
+        try:
+            spec = prepare_spec(sv, _resolve_spec(servers[sv]))
+            env = dict(os.environ, **(spec.get("env") or {}))
+            params = StdioServerParameters(command=spec["command"], args=spec.get("args", []), env=env)
+            async with stdio_client(params) as (r, w):
+                async with ClientSession(r, w, read_timeout_seconds=timedelta(seconds=3600)) as s:
+                    await s.initialize()
+                    for _, tool, a in norm[i:j]:
+                        res = await s.call_tool(tool, a)
+                        ok, payload, _ = extract_payload(res)
+                        results.append({"ok": ok, "server": sv, "tool": tool, "result": payload})
+        except Exception as e:
+            for _ in range(i, j):
+                results.append({"ok": False, "server": sv, "error": f"{type(e).__name__}: {e}"})
+        i = j
+    return {"ok": all(bool(r.get("ok")) for r in results), "count": len(results), "results": results}
+
+
 async def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--server", required=True, help="Server name in servers.json / .mcp.json")
+    ap.add_argument("--server", default="", help="Server name in servers.json / .mcp.json（--batch 时可作步骤默认服务器）")
     ap.add_argument("--tool", default="", help="Tool name to call")
-    ap.add_argument("--args", default="{}", help="JSON object of tool arguments")
+    ap.add_argument("--args", default="{}", help="JSON object of tool arguments，或 JSON 文件路径")
+    ap.add_argument("--args-file", default="", help="从 UTF-8 JSON 文件读取参数（Windows 复杂参数推荐）")
+    ap.add_argument("--batch", default="", help="批量步骤 JSON 文件路径或内联 JSON（数组，或 {server, steps|calls}）；同服务器连续步骤在同一 MCP 会话执行")
     ap.add_argument("--list-tools", action="store_true")
     ap.add_argument("--cwd", default="", help="Optional dir containing .mcp.json")
     opt = ap.parse_args()
 
+    if opt.batch:
+        s = opt.batch.strip()
+        obj = json.loads(Path(s).read_text(encoding="utf-8-sig")) if (s.startswith(("[", "{")) is False and Path(s).is_file()) else json.loads(s)
+        if isinstance(obj, dict):
+            default_sv = obj.get("server") or opt.server
+            steps = obj.get("steps") or obj.get("calls") or []
+        else:
+            default_sv = opt.server
+            steps = obj
+        out = await _run_batch(steps, default_sv, opt.cwd)
+        print(json.dumps(out, ensure_ascii=False, default=str))
+        sys.exit(0 if out["ok"] else 1)
+
+    if not opt.server:
+        print(json.dumps({"ok": False, "error": "单工具调用需指定 --server，或使用 --batch"}, ensure_ascii=False))
+        sys.exit(2)
     servers = load_servers(opt.cwd or str(Path.cwd()))
     if opt.server not in servers:
         print(json.dumps({"ok": False, "error": f"Unknown server {opt.server}; available: {sorted(servers)}"}, ensure_ascii=False))
         sys.exit(2)
     try:
-        spec = _resolve_spec(servers[opt.server])
+        sys.path.insert(0, str(HERE)) if str(HERE) not in sys.path else None
+        from session_client import prepare_spec
+        spec = prepare_spec(opt.server, _resolve_spec(servers[opt.server]))
     except Exception as e:
         print(json.dumps({"ok": False, "server": opt.server, "error": str(e)}, ensure_ascii=False))
         sys.exit(2)
@@ -100,14 +177,14 @@ async def main() -> None:
         env = dict(os.environ, **spec["env"])
     params = StdioServerParameters(command=spec["command"], args=spec.get("args", []), env=env)
     async with stdio_client(params) as (r, w):
-        async with ClientSession(r, w) as s:
+        async with ClientSession(r, w, read_timeout_seconds=timedelta(seconds=3600)) as s:
             await s.initialize()
             if opt.list_tools:
                 res = await s.list_tools()
                 out = [{"name": t.name, "description": (t.description or "")[:300], "inputSchema": t.inputSchema} for t in res.tools]
                 print(json.dumps({"ok": True, "server": opt.server, "tools": out}, ensure_ascii=False, indent=2))
                 return
-            kwargs = json.loads(opt.args or "{}")
+            kwargs = _read_json_arg(opt.args, opt.args_file)
             res = await s.call_tool(opt.tool, kwargs)
             data = {
                 "ok": not bool(getattr(res, "isError", False)),

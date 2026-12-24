@@ -29,3 +29,27 @@ description: PhotoCraft 图像精修与合成：用本地 PhotoCraft MCP（20 �
   ```
   首次不确定工具参数时先执行 `--list-tools` 查看 inputSchema（Windows PowerShell 注意双引号转义，或把 `--args` 写成 JSON 文件再读入后传入）。所有路径参数用**绝对路径**。
 
+## 实测修正与批量会话规范（2026-12-24，必读）
+
+通用规则（覆盖上面旧的逐条 `--tool` 示例中的陷阱）：
+- **路径一律用正斜杠 `/`**：PhotoCraft 等 MCP 会拒绝反斜杠路径（`alternate separators are not allowed`）。
+- **状态型 Craft 绝不能分进程逐条调 `call_mcp.py --tool`**：每次单工具调用都会新起 MCP 进程并退出，文档/工程状态随之清空（实测第二条进程 `doc_inspect` 返回 `document: null`）。必须改用 `--batch`，同一 server 的连续步骤会在**同一个持久 MCP 会话**里顺序执行。
+- 批量文件写法（UTF-8 保存为 `steps.json`，避免 PowerShell 引号转义）：
+  ```bash
+  python "<ZONGKONG_ROOT>/mcp_servers/call_mcp.py" --batch "<ZONGKONG_ROOT>/.../steps.json"
+  ```
+- 单工具复杂参数可用 `--args-file params.json` 传参（避免 Windows 命令行 JSON 转义失败）。
+
+### PhotoCraft 正确批量配方（同一进程内开图→精修→导出）
+`steps.json` 示例：
+```json
+{"server": "photocraft", "steps": [
+  {"tool": "doc_open", "args": {"path": "C:/Users/MECHREVO/Desktop/yingshihouqi/zongkong/.../src.png"}},
+  {"tool": "command_batch", "args": {"stop_on_error": false, "steps": [
+    {"id": "image.adjustments.brightnessContrast", "params": {"brightness": 10, "contrast": 14}},
+    {"id": "filter.sharpen.sharpen", "params": {}}
+  ]}},
+  {"tool": "doc_export", "args": {"path": "C:/Users/MECHREVO/Desktop/yingshihouqi/zongkong/.../out.png", "format": "png"}}
+]}
+```
+权限根已通过启动参数 `--headless --automation-read-root --automation-write-root` 开启（默认指向 zongkong 目录，`call_mcp.py` 会自动补齐）；导出失败先看路径是否在授权根下及是否用了正斜杠。

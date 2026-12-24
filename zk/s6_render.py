@@ -202,7 +202,8 @@ def s6_render(ctx) -> dict:
             if (fsrc / fn).exists() and not (local_fonts / fn).exists():
                 shutil.copy2(fsrc / fn, local_fonts / fn)
         ass_dst = d / "subtitles.ass"
-        shutil.copy2(ctx.job["artifacts"]["s4_tts"]["subtitles_ass"], ass_dst)
+        from .s4_tts import copy_closed_ass
+        copy_closed_ass(ctx.job["artifacts"]["s4_tts"]["subtitles_ass"], ass_dst)
 
         # tpad 先补 5 秒尾帧再 trim 到精确 total：无论 ReelMimic 输出比 total 略长或略短，都能对齐配音总时长
         vfilter = (
@@ -323,7 +324,8 @@ def s6_render(ctx) -> dict:
         if (fsrc / fn).exists() and not (local_fonts / fn).exists():
             shutil.copy2(fsrc / fn, local_fonts / fn)
     ass_dst = d / "subtitles.ass"
-    shutil.copy2(ctx.job["artifacts"]["s4_tts"]["subtitles_ass"], ass_dst)
+    from .s4_tts import copy_closed_ass
+    copy_closed_ass(ctx.job["artifacts"]["s4_tts"]["subtitles_ass"], ass_dst)
 
     cmd = [ff, "-y", "-hide_banner"]
     for dur, png in zip((s["dur"] for s in slides), pngs):

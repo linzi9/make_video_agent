@@ -28,3 +28,18 @@ description: 本地 HyperFrames MCP 调用：用本地已安装的 HyperFrames�
   ```
   首次不确定工具参数时先执行 `--list-tools` 查看 inputSchema（Windows PowerShell 注意双引号转义，或把 `--args` 写成 JSON 文件再读入后传入）。所有路径参数用**绝对路径**。
 
+## 实测修正与批量会话规范（2026-12-24，必读）
+
+通用规则（覆盖上面旧的逐条 `--tool` 示例中的陷阱）：
+- **路径一律用正斜杠 `/`**：PhotoCraft 等 MCP 会拒绝反斜杠路径（`alternate separators are not allowed`）。
+- **状态型 Craft 绝不能分进程逐条调 `call_mcp.py --tool`**：每次单工具调用都会新起 MCP 进程并退出，文档/工程状态随之清空（实测第二条进程 `doc_inspect` 返回 `document: null`）。必须改用 `--batch`，同一 server 的连续步骤会在**同一个持久 MCP 会话**里顺序执行。
+- 批量文件写法（UTF-8 保存为 `steps.json`，避免 PowerShell 引号转义）：
+  ```bash
+  python "<ZONGKONG_ROOT>/mcp_servers/call_mcp.py" --batch "<ZONGKONG_ROOT>/.../steps.json"
+  ```
+- 单工具复杂参数可用 `--args-file params.json` 传参（避免 Windows 命令行 JSON 转义失败）。
+
+### HyperFrames 子合成硬性格式（本地 0.8.80 `hf_lint` 实测）
+- 根页面 `index.html` 必须注册 `window.__timelines["main"]`（`gsap.timeline({paused:true})` 且 `tl.to({}, {duration: total}, 0)`），并加载本地 `<script src="assets/gsap.min.js"></script>`；若不注册则必须加 `data-no-timeline`（否则 producer 空等 45 秒超时）。
+- 子合成文件 `<template>` 内根元素必须自带属性：`<div id="S1-root" data-composition-id="S1" data-width="1920" data-height="1080">`，且注册 `window.__timelines['S1'] = tl`；缺 `data-composition-id` 或宽高会被 pre-flight 拒绝渲染。
+- 时间轴槽位元素加稳定 `id`（如 `id="slot-S1"`），`data-start`/`data-duration` 与 `timeline.json` 对齐；所有动画必须通过 `window.__timelines` 可寻址（seek-safe），禁止依赖实时时钟或随机数。

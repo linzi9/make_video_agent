@@ -171,6 +171,50 @@ def chunk_times(text: str, chunks: list[tuple[str, int, int]], meta: dict) -> li
     return chunks_out
 
 
+def close_subtitle_gaps(ass_text: str, max_gap_s: float = 0.15) -> str:
+    """闭合相邻字幕 cue 之间 <= max_gap_s 的人为/舍入空档，防止字幕底框在 30fps 下隔 1 帧闪一下。"""
+    def parse_t(s: str) -> float:
+        h, m, rest = s.strip().split(":")
+        return int(h) * 3600 + int(m) * 60 + float(rest)
+
+    def fmt_t(t: float) -> str:
+        t = max(0.0, t)
+        h = int(t // 3600)
+        m = int((t - h * 3600) // 60)
+        s = t - h * 3600 - m * 60
+        return f"{h}:{m:02d}:{s:05.2f}"
+
+    lines = ass_text.splitlines()
+    dlg = []
+    for idx, ln in enumerate(lines):
+        if not ln.startswith("Dialogue:"):
+            continue
+        parts = ln.split(",", 9)
+        if len(parts) < 10:
+            continue
+        dlg.append((idx, parts))
+    starts = sorted({parse_t(p[1]) for _, p in dlg})
+    new_end = {}
+    for idx, p in dlg:
+        st, en = parse_t(p[1]), parse_t(p[2])
+        nxt = next((s for s in starts if s > st + 1e-4), None)
+        if nxt is None:
+            continue
+        gap = nxt - en
+        if -1e-6 <= gap <= max_gap_s:
+            new_end[idx] = fmt_t(nxt)
+    for idx, val in new_end.items():
+        parts = lines[idx].split(",", 9)
+        parts[2] = val
+        lines[idx] = ",".join(parts)
+    return "\n".join(lines) + ("\n" if ass_text.endswith("\n") else "")
+
+
+def copy_closed_ass(src, dst) -> None:
+    text = Path(src).read_text(encoding="utf-8")
+    Path(dst).write_text(close_subtitle_gaps(text), encoding="utf-8")
+
+
 def ass_time(t: float) -> str:
     t = max(0.0, t)
     h = int(t // 3600)
@@ -364,7 +408,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         for i, ch in enumerate(sl["chunks"]):
             st = starts[i]
             nxt = starts[i + 1] if i + 1 < len(sl["chunks"]) else sl["end"]
-            en = min(ch["abs_end"] + 0.12, nxt - 0.03, sl["end"] - 0.05)
+            en = min(ch["abs_end"] + 0.12, nxt, sl["end"])
             if en <= st + 0.12:
                 en = min(st + 0.28, nxt - 0.01)
             if en <= st:
@@ -378,7 +422,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             txt = f"Dialogue: 1,{ass_time(st)},{ass_time(en)},Sub,,0,0,0,,{{\\an2\\pos({W // 2},{bar_bottom - 14})}}{hl_text(plain)}"
             lines.append(bar + "\n" + txt + "\n")
     ass_path = d / "subtitles.ass"
-    ass_path.write_text("".join(lines), encoding="utf-8")
+    ass_path.write_text(close_subtitle_gaps("".join(lines)), encoding="utf-8")
 
     # 整轨配音 voice_full.wav（ffmpeg 用配置中的绝对路径）
     total_samples = int(round(total * SR)) + int(0.2 * SR)

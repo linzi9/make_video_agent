@@ -530,7 +530,7 @@ function tunePrompt(phase: string, text: string, p: any): string {
 
 【文案驅動風格交付補充】
 - 你寫出的 analysis/STYLE.md 將直接作為後續企劃與製作 agent 的美術聖經，務必完整保留上述所有段落（媒材首行、基礎測量、鏡頭/版式清單表、cadence 與剪接節奏、配色與色彩弧線、質感與字體規範、剪接與轉場、敘事結構、文字與標題層用法、這支好看的 3–5 個關鍵、高潮摘要）。
-- analysis/route.json 的 engine 必須是 .claude/skills/ 底下真實存在且帶有渲染骨架的引擎目錄名（預設首選 "hyperframes"，除非你有充分理由選其它已安裝引擎），style 填你選定的 styles/<名>.md 名（不含 .md）。
+- analysis/route.json 的 ${process.env.REELMIMIC_MULTITOOL === '1' ? 'engine 填主时间轴组装骨架引擎 "hyperframes"（本片以 HyperFrames 编排主时间轴），style 填你选定的 styles/<名>.md 名（不含 .md）；但全片画面生产采用五工具协同（HyperFrames + Remotion + PhotoCraft + VectorCraft + EffectCraft），必须在 route.json 另写 tool_routing 明确分工（见下方五工具协同规范），不能只写 engine 而不做工具分工' : 'engine 預設首選 "hyperframes"，style 填你選定的 styles/<名>.md 名（不含 .md）'}。
 - 本片為 1920×1080 橫屏約 1 分鐘中文口播：若下方顯示外部總控協同規則，則底部口播字幕由外部燒錄，STYLE.md 的「字幕用法」請專注寫畫面內大標題、關鍵詞、數字與標籤字級配色規範。`;
   }
 
@@ -604,6 +604,24 @@ function tunePrompt(phase: string, text: string, p: any): string {
     return s;
   }
 
+  if (phase === 'assemble' && (fast || noRef || p.zkSync) && process.env.REELMIMIC_MULTITOOL === '1') {
+    const { py, script } = mtBridgeInfo();
+    const absProj = resolve(RM_ROOT_ABS, p.dir);
+    const targetHint = p.zkSync ? '讀 inputs/timeline.json，取其 total 作為精確目標總時長 T' : '讀 plan.json 的 format.duration_s 作為目標總時長 T（無則以 build/index.html 根節點 data-duration 為準）';
+    s = `你是导演，本项目文件夹：${p.dir}（相对路径相对 ${p.dir}；工作目录是 repo 根目录，bash 执行时用 cd "${p.dir}" 或全路径）。你只负责「完成主时间轴并渲染 HF 基底 + 执行五工具合成」这一步，完整思考已在上游企划与建置完成。
+1. ${targetHint}。确认 build/index.html 已挂载所有镜头子合成（data-composition-src 起止与 duration 正确衔接、总时长精确等于 T，根节点 data-duration 等于 T）。${p.zkSync ? '所有镜头时间轴排列必须与 inputs/timeline.json 页面总时长 T 精确一致。' : ''}
+2. 检查主时间轴是否有防频闪问题：若任何镜头在切镜瞬间标题/要点卡/配图集体从 opacity:0 慢淡入，先用 5 分钟把该镜头的 gsap 入场改成「首帧 opacity:1 + 小位移（<=12px）」再渲染。不要修改配音、不要加底部字幕。
+3. **正式渲染 HF 主基底只用本机已装好的 hyperframes（禁止联网 npx 下载版本、禁止运行 compare.py）**：
+   cd "${p.dir}/build" 后执行（timeout 设 900000）：
+   node "${HF_BIN}" render . --output ../out/hf_base.mp4 --fps 30 --quality delivery --experimental-fast-capture=false
+   若某镜头 HTML 报错导致渲染失败，修对应 HTML 后重渲（最多修 2 次）。渲染完用 ffprobe 确认 out/hf_base.mp4 存在且 1920x1080；若时长与 T 相差超过 0.2s，先检查 index.html 的 data-duration 与挂载是否漏镜头并修正重渲（不要简单克隆尾帧糊弄长缺口）。
+4. **生成五工具最终成片 out/video.mp4（必跑）**：执行：
+   "${py}" "${script}" assemble --project "${absProj}"
+   该命令会自动把导演企划中指定的 Remotion MP4 镜头段按精确帧号切入 HF 基底，并叠合 EffectCraft 柔和光效序列，输出严格对齐 T 的 1920x1080@30fps 成片到 out/video.mp4（勿对 out/video.mp4 再做 FFmpeg 转码覆盖，以免抹掉 Remotion 段）。
+5. 快速用 ffprobe 检查 out/video.mp4：存在、非空、时长与 T 相差 <=0.12s、1920x1080。若相差超过 0.12s，报告具体数值即可（不要克隆补帧覆盖）。最后 3–6 行简体中文回报：HF 基底时长、out/video.mp4 时长、Remotion 段数与分辨率。`;
+    return s;
+  }
+
   if (phase === 'assemble' && (fast || noRef || p.zkSync)) {
     const targetHint = p.zkSync ? '讀 inputs/timeline.json，取其 total 作為精確目標總時長 T' : '讀 plan.json 的 format.duration_s 作為目標總時長 T（無則以 build/index.html 根節點 data-duration 為準）';
     s = `你是導演，本專案資料夾：${p.dir}（以下相對路徑都相對 ${p.dir}；工作目錄是 repo 根目錄，執行 bash 指令時用 cd "${p.dir}" 或全路徑）。只完成最後「組裝並輸出成片 out/video.mp4」這一步。
@@ -639,7 +657,77 @@ function tunePrompt(phase: string, text: string, p: any): string {
   return s;
 }
 
-const wrap = (phase: string, fn: (p: any) => string): any => (p: any) => tunePrompt(phase, fn(p), p);
+const RM_ROOT_ABS = resolve(import.meta.dirname, '..', '..');
+const ZK_ROOT_ABS = process.env.ZONGKONG_ROOT || resolve(RM_ROOT_ABS, '..');
+
+function mtBridgeInfo() {
+  const py = process.env.MCP_PYTHON || process.env.PYTHON || 'python';
+  return { py, script: join(ZK_ROOT_ABS, 'mcp_servers', 'reelmimic_collab.py') };
+}
+
+// 五工具协同规范：在 wrap 出口统一追加，确保 fast / noRef / zkSync 早返回分支也全部生效。
+function appendMultitool(phase: string, s: string, p: any): string {
+  if (process.env.REELMIMIC_MULTITOOL !== '1') return s;
+  const antiFlicker = `【防频闪硬规则（blocker 级，违反必返工）】
+- 切镜首帧（镜头 localT=0）标题、正文要点、数据卡、主图、徽章全部 opacity=1 完整可读；禁止对整组主要内容写 gsap.fromTo(..., {opacity:0}, ...) 慢淡入，禁止在切镜后 0.2–1s 才逐条弹出正文导致画面半空。
+- 入场只做 0.2s 内 <=12px 的小位移、scale(0.97→1.0) 或进度条/下划线/局部关键词高亮推进；数字直接显示目标真实值，禁止每次切页从 0 滚动。
+- 镜头切换直接硬切（或 <=0.15s 局部色块划场），禁止全屏白闪/黑场淡入淡出作常规转场；除 peaks.json 唯一 climax 外不做闪白。`;
+
+  if (phase === 'style') {
+    return `${s}\n\n【五工具协同·风格拆解阶段硬要求（最高优先级）】
+先用 Read 读 \`.claude/skills/multi-tool-collab/SKILL.md\`（相对 repo 根目录）了解五个本地 MCP 的能力与调用规范。
+本片主时间轴组装骨架 engine 固定写 "hyperframes"，同时画面制作采用五工具协同。你必须在风格拆解时就按本片文案、美术风格与素材特点想清楚每个工具的用法：
+1. 在 \`analysis/route.json\` 中新增 \`tool_routing\` 对象，必须包含全部 5 个键（值均为对象，含 \`enabled: true\`、\`role\`（具体分工）、\`targets\`（适合交给它的页码范围或元素说明））：
+   - \`hyperframes\`：主时间轴、版面编排、转场与常规信息图镜头；
+   - \`remotion\`：适合 React 关键帧精细动效的 1–2 组数据/数字/机制冲击镜头窗口（给出页码区间建议）；
+   - \`photocraft\`：对 inputs/ 里的 AI 插画/网图做调色锐化精修，供 HF 与 Remotion 共用；
+   - \`vectorcraft\`：设计契合 STYLE.md 美术风格的矢量徽章/分类标签/印章（说明徽章风格与用途）；
+   - \`effectcraft\`：指定本片 \`peaks.json\` 的哪个高潮 hit 页使用柔和光束/光效叠加（只 1 处、首尾 alpha=0、不遮字）。
+2. 在 \`analysis/STYLE.md\` 末尾新增两节：\`## 五工具协同分工\`（写清上面分工和配色统一要求，让 Remotion 段与 HF 镜头视觉同源）与 \`## 动效连续性（防频闪）规范\`（写入下列规则）。
+${antiFlicker}`;
+  }
+  if (phase === 'plan' || phase === 'replan') {
+    return `${s}\n\n【五工具协同·企划阶段硬要求】
+先读 \`analysis/route.json\` 的 \`tool_routing\` 与 \`.claude/skills/multi-tool-collab/SKILL.md\`，延续风格拆解时的分工（若 route.json 没写 tool_routing 则由你补齐分工思路）：
+1. 在 \`plan.json\` 顶层必须写出 \`tool_plan\` 字段，结构如下（按本片实际内容填真实数值，页码均为 1-based 页序号）：
+   "tool_plan": {
+     "photocraft": { "slides": [要精修的配图页码...] },
+     "vectorcraft": { "badges": [{"text": "2-5字短标签", "kind": "pill 或 stamp"}, ...2-3个] },
+     "effectcraft": { "enabled": true, "page": 高潮所在页码, "duration_s": 1.4 },
+     "remotion": { "windows": [{"start_page": 起始页序号, "end_page": 结束页序号, "reason": "为什么这段用 Remotion"}] }
+   }
+   要求：remotion.windows 选 1–2 组连续页、每组 1–2 页（优先选有核心数字/数据冲击/机制流程的段落，避免铺满全片）；photocraft.slides 从 inputs/media_manifest.json 中对应页挑 4–8 页；effectcraft.page 选 peaks.json 高潮 hit 所在页（不要选第 1 页）；badges 文字与文案关键词贴合。
+2. \`plan.json\` 的每个 \`shots[i]\` 增加 \`"tools": [...]\`（从 ["hyperframes","remotion","photocraft","vectorcraft","effectcraft"] 中选取该镜实际用到的工具）与 \`"tool_note"\`（一句话写清各工具在该镜做什么），并在 \`STORYBOARD.md\` 对应镜头行同步注明工具分工。保持 plan.json 原有必填字段与镜头时长规则不变。
+${antiFlicker}`;
+  }
+  if (phase === 'setup') {
+    return `${s}\n\n【五工具协同·建置准备补充】
+- 在 \`build/\` 下生成主样式 CSS（例如 \`build/style.css\`）并定义明确的 CSS 变量：\`:root { --bg: ...; --card: ...; --ink: ...; --accent: ...; --accent2: ...; }\`（供 Remotion 预生成镜头段读取同色板，保证 Remotion 镜头与 HF 镜头配色完全一致）。
+- 你完成 setup 并写好 \`build/production.json\` 后，系统会自动执行五工具预生成：按企划 tool_plan 调用 PhotoCraft 精修图、VectorCraft 徽章、EffectCraft 光效序列和 Remotion 镜头段 MP4，产物写入 \`build/assets/collab/\`、\`build/shots_remotion/\` 并生成 \`build/COLLAB_ASSETS.md\` 与 \`build/collab_tool_manifest.json\` 供后续 builder 直接使用。你只需把镜头 HTML 的版式、构图、动效设计好即可。`;
+  }
+  if (phase === 'build_chunk' || phase === 'fix_chunk') {
+    return `${s}\n\n【五工具协同建置与防频闪规则（优先于上文相冲突的入场建议）】
+1. 建置前先 Read \`build/COLLAB_ASSETS.md\`（若已存在）和 \`build/collab_tool_manifest.json\`：
+   - 镜头配图若该页有 \`photocraft_items\` 里 \`ok:true\` 的精修图，**必须优先使用该精修图路径**（HTML 在 \`build/compositions/<shot>.html\` 内，正确相对路径如 \`../assets/collab/graded_pXX.png\` 或先复制到镜头 assets 下）替代 \`inputs/media_*\` 原图；
+   - 角标/标签优先嵌入 VectorCraft 徽章 PNG（路径见 \`rel_to_build\`），放右上角或版式角标区，**第 0 帧即 opacity:1 完整显示**。
+2. 若本镜头落在 manifest 中某个 \`remotion_windows\` 的起止时间区间内：最终成片在该时间窗会切入已渲染好的 Remotion MP4 镜头段。你的 HTML 镜头仍照常建置成**同配色、同标题信息、精致完整**的版式画面（作为 HF 基底和审查预览），并在 \`shot_files\` 约定位置写好 done.json；不要因此留空或画半成品。
+3. ${antiFlicker.replace(/\n/g, '\n   ')}`;
+  }
+  if (phase === 'shot_qa') {
+    return `${s}\n\n补充审查点：重点仍按快速模式只看一眼可见的 blocker（黑格/破图/文字重叠/严重出画/底部字幕区被占）。另外若发现某镜头版式完整但似乎直接用了低质感原图而未用 build/assets/collab/ 下对应精修图，记为 polish 即可，不判 blocker。`;
+  }
+  if (phase === 'assemble') {
+    const { py, script } = mtBridgeInfo();
+    const absProj = resolve(RM_ROOT_ABS, p.dir);
+    return `${s}\n\n【五工具协同组装覆盖铁律（优先于上文输出路径要求）】
+- 上面若要求直接渲染到 \`out/video.mp4\`，本协同模式下改为一律先渲染到 \`out/hf_base.mp4\`（不要直接覆盖 \`out/video.mp4\`），并确保总时长精确对齐 inputs/timeline.json 的 total。
+- 渲染完成后必须执行：\`"${py}" "${script}" assemble --project "${absProj}"\` 生成包含 Remotion 段与 EffectCraft 光效的最终 \`out/video.mp4\`。
+${antiFlicker}`;
+  }
+  return s;
+}
+
+const wrap = (phase: string, fn: (p: any) => string): any => (p: any) => appendMultitool(phase, tunePrompt(phase, fn(p), p), p);
 
 export const prompts: Prompts = {
   style: wrap('style', RAW_PROMPTS.style),

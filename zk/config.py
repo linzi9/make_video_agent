@@ -88,6 +88,7 @@ class ServerConfig(_Base):
 
 
 class VisualsConfig(_Base):
+    # A：自研卡片模板；B：ReelMimic 原生工作流（默认内嵌五工具 MCP 协同，reelmimic_multitool=true）；C：外部预编排五工具协同（旧兼容）
     line: str = "B"
     default_preset: str = "paper_tech"
     title_tag: str = "科技前沿"
@@ -99,13 +100,14 @@ class VisualsConfig(_Base):
     reelmimic_no_reference: bool = True
     reelmimic_auto_start: bool = True
     reelmimic_max_media_images: int = Field(default=14, ge=0, le=50)
+    reelmimic_multitool: bool = True
 
     @field_validator("line")
     @classmethod
     def _check_line(cls, v: str) -> str:
-        v = (v or "A").strip().upper()
-        if v not in ("A", "B"):
-            raise ValueError("visuals.line 只能是 'A' 或 'B'")
+        v = (v or "B").strip().upper()
+        if v not in ("A", "B", "C"):
+            raise ValueError("visuals.line 只能是 'A'（卡片模板）、'B'（ReelMimic 五工具协同工作流）或 'C'（旧外部预编排协同）")
         return v
 
 

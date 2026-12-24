@@ -4,21 +4,54 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import subprocess
+import sys
 import time
 import urllib.error
 from pathlib import Path
 
 from .util import StageError, http_json, post_multipart
 
-def _ensure_reelmimic_server(cfg: dict, base: str) -> None:
-    """检查 ReelMimic 服务健康；未运行且开启 auto_start 时后台拉起（Windows 走 .bat，Linux/macOS 直接拉起 node）。"""
-    import subprocess
-    try:
-        http_json("GET", f"{base}/api/health", timeout=5)
+def _kill_stale_rm_server(port: int) -> None:
+    """杀掉占用本机 ReelMimic 端口的旧 server/index.ts 进程（防止复用到未加载新服务端钩子的旧进程）。"""
+    if os.name != "nt":
         return
+    ps = (
+        f"$c = Get-NetTCPConnection -LocalPort {port} -State Listen -ErrorAction SilentlyContinue; "
+        "foreach ($x in $c) { $p = Get-CimInstance Win32_Process -Filter \"ProcessId=$($x.OwningProcess)\"; "
+        "if ($p -and $p.CommandLine -match 'server[\\\\/]index\\.ts') { taskkill /PID $p.ProcessId /T /F | Out-Null } }"
+    )
+    try:
+        subprocess.run(["powershell.exe", "-NoProfile", "-Command", ps], timeout=30,
+                       capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        time.sleep(2)
     except Exception:
         pass
+
+
+def _ensure_reelmimic_server(cfg: dict, base: str) -> None:
+    """检查 ReelMimic 服务健康；未运行（或复用中的旧进程无五工具协同能力）时自动拉起/重启。"""
+    import subprocess as _sp
     vcfg = cfg["visuals"]
+    mt_on = bool(vcfg.get("reelmimic_multitool", True))
+    port = int(vcfg.get("reelmimic_port") or base.rstrip("/").rsplit(":", 1)[-1])
+    alive, mt_ok = False, False
+    try:
+        http_json("GET", f"{base}/api/health", timeout=5)
+        alive = True
+    except Exception:
+        alive = False
+    if alive and mt_on:
+        try:
+            cap = http_json("GET", f"{base}/api/collab/capabilities", timeout=5) or {}
+            mt_ok = cap.get("collab_multitool") == 1
+        except Exception:
+            mt_ok = False
+    if alive and (not mt_on or mt_ok):
+        return
+    if alive and mt_on and not mt_ok:
+        print("[s5_visuals][B] 检测到 4319 端口运行的是旧版 ReelMimic 进程（缺少五工具协同能力），正在重启加载新流程...", flush=True)
+        _kill_stale_rm_server(port)
     if not vcfg.get("reelmimic_auto_start", True):
         raise StageError(f"ReelMimic 服务未运行（{base}），且未开启 reelmimic_auto_start")
     rm_root = Path(vcfg["reelmimic_root"])
@@ -27,7 +60,14 @@ def _ensure_reelmimic_server(cfg: dict, base: str) -> None:
 
     paths = cfg.get("paths") or {}
     extra_env = dict(os.environ)
-    extra_env["PORT"] = str(vcfg.get("reelmimic_port") or base.rstrip("/").rsplit(":", 1)[-1])
+    extra_env["PORT"] = str(port)
+    extra_env["ZONGKONG_ROOT"] = str(cfg.get("zk_root") or rm_root.parent)
+    extra_env["MCP_PYTHON"] = sys.executable
+    extra_env["PYTHON"] = sys.executable
+    extra_env["REELMIMIC_MULTITOOL"] = "1" if mt_on else "0"
+    ff_dir = str(Path(paths.get("ffmpeg") or "ffmpeg").parent)
+    extra_env["FFMPEG_DIR"] = ff_dir
+    extra_env["PATH"] = ff_dir + os.pathsep + extra_env.get("PATH", "")
     extra_env["ZONGKONG_ROOT"] = str(Path(cfg.get("zk_root") or rm_root.parent).resolve())
     extra_env["REELMIMIC_EFFORT"] = extra_env.get("REELMIMIC_EFFORT") or "low"
     extra_env["PRODUCER_EXPERIMENTAL_FAST_CAPTURE"] = "false"
@@ -44,16 +84,16 @@ def _ensure_reelmimic_server(cfg: dict, base: str) -> None:
         bat = rm_root / "start-zk-fast.bat"
         if not bat.exists():
             raise StageError(f"启动脚本不存在：{bat}")
-        subprocess.Popen(["cmd.exe", "/c", str(bat)], cwd=str(rm_root), env=extra_env,
-                         stdout=out_f, stderr=err_f, creationflags=creationflags, close_fds=True)
+        _sp.Popen(["cmd.exe", "/c", str(bat)], cwd=str(rm_root), env=extra_env,
+                  stdout=out_f, stderr=err_f, creationflags=creationflags, close_fds=True)
     else:
         app_dir = rm_root / "app"
         if not app_dir.is_dir():
             raise StageError(f"ReelMimic app 目录不存在：{app_dir}")
         py_bin = extra_env.get("PYTHON") or paths.get("main_python") or "python3"
         extra_env["PYTHON"] = str(py_bin)
-        subprocess.Popen([str(paths.get("node_exe") or "node"), "server/index.ts"], cwd=str(app_dir), env=extra_env,
-                         stdout=out_f, stderr=err_f, start_new_session=True, close_fds=True)
+        _sp.Popen([str(paths.get("node_exe") or "node"), "server/index.ts"], cwd=str(app_dir), env=extra_env,
+                  stdout=out_f, stderr=err_f, start_new_session=True, close_fds=True)
 
     t0 = time.time()
     while time.time() - t0 < 90:
@@ -152,6 +192,17 @@ def run_reelmimic_outsource(ctx, work_dir: Path) -> dict:
         files.append(("inputs", "media_manifest.json",
                       json.dumps(manifest_payload, ensure_ascii=False, indent=2).encode("utf-8")))
 
+        # 把每页卡片文案（标题/核心数字/要点）用本地规则提炼传给 ReelMimic，供其企划 tool_plan 与 Remotion 镜头段使用（不额外消耗 LLM token）
+        try:
+            from .s5_visuals import fallback_slide_specs
+            specs = fallback_slide_specs(tl.get("slides") or [])
+        except Exception as e:
+            print(f"[s5_visuals][B] card_specs 规则生成跳过（桥脚本可兜底）：{str(e)[:120]}", flush=True)
+            specs = []
+        if specs:
+            files.append(("inputs", "card_specs.json",
+                          json.dumps(specs, ensure_ascii=False, indent=2).encode("utf-8")))
+
         media_list_md = "\n".join(
             f"  - {it['path']}（{it['kind']}，对应 {it['slide_start_sec']:.1f}s–{it['slide_end_sec']:.1f}s 文案「{it['narration']}」）"
             for it in media_manifest
@@ -168,8 +219,12 @@ def run_reelmimic_outsource(ctx, work_dir: Path) -> dict:
             "全片镜头起止切点必须对齐 slides 页边界、总时长相加精确等于 total。\n"
             f"3. 画面规格：{W}×{H}（16:9 横屏），30 fps。底部逐句口播字幕由总控后期 ASS 统一烧录，"
             f"画面层绝对不要画底部口播字幕或字幕底条；{W}×{H} 下 y > 820 px 区域只放背景/装饰，不放关键标题、数字或卡片主体。\n"
-            "4. 美术风格由你决定：本项目无参考视频，请先查看 analysis/style_board_A/B/C.jpg 等候选母本与 STYLE.md，"
-            "依据这条文案的科技/资讯调性自行判定配色、版式与动效风格（推荐 engine=hyperframes、2D 信息图/数据可视化路线）。\n"
+            "4. 美术风格由你在风格拆解阶段决定：本项目无参考视频，请先查看 analysis/style_board_A/B/C.jpg 等候选母本与 STYLE.md，"
+            "依据这条文案的科技/资讯调性自行判定配色、版式与动效风格。本片采用五工具协同生产：你必须在风格拆解阶段就在 analysis/route.json 写出 "
+            "tool_routing（HyperFrames、Remotion、PhotoCraft、VectorCraft、EffectCraft 各自负责什么），在企划阶段在 plan.json 写出 tool_plan "
+            "（PhotoCraft 精修页码、VectorCraft 徽章文案、EffectCraft 高潮柔光页、Remotion 镜头窗口页码区间）并给每镜标注 tools；"
+            "所有 Craft 调用必须同会话批量执行（或留给服务端建置准备阶段按你的 tool_plan 自动调用 MCP 生成），路径统一正斜杠 /；"
+            "严格遵守防频闪硬规则：切镜首帧所有标题/要点/配图/徽章 opacity=1 完整可见，禁止整组从透明慢淡入、禁止数字每次从 0 滚动。\n"
             f"5. 镜头与素材规划建议（供参考，按页面边界对齐；总页数 {len(tl.get('slides') or [])} 页，可合理合并相邻页但切点须在页面边界）：\n{pages_md}\n"
             f"6. 已上传可用图片素材（在 inputs/ 根目录）：\n{media_list_md}\n"
             "   优先使用上述现成图片素材（在 plan.assets 中 status 写 'user'，file 写对应 'inputs/...' 路径），"
@@ -285,11 +340,24 @@ def run_reelmimic_outsource(ctx, work_dir: Path) -> dict:
                 encoding="utf-8",
             )
             print(f"[s5_visuals][B] ReelMimic 画面完成：{dest}（外包用时 {time.time() - t0:.0f}s）", flush=True)
+            collab_report = {}
+            try:
+                cr_f = pdir / "out" / "collab_report.json"
+                mf_f = pdir / "build" / "collab_tool_manifest.json"
+                if cr_f.exists():
+                    collab_report = json.loads(cr_f.read_text(encoding="utf-8"))
+                elif mf_f.exists():
+                    mf = json.loads(mf_f.read_text(encoding="utf-8"))
+                    collab_report = {"tools_in_manifest": mf.get("tools", {}), "remotion_windows_count": len(mf.get("remotion_windows") or [])}
+            except Exception:
+                pass
             return {
                 "external_video": str(dest),
                 "reelmimic_job_id": rm_id,
                 "mode": "B",
                 "reelmimic_dir": str(pdir),
+                "reelmimic_multitool": bool(vcfg.get("reelmimic_multitool", True)),
+                "collab_report": collab_report,
                 "media_manifest": media_manifest,
                 "outsource_elapsed_sec": round(time.time() - t0, 1),
             }
