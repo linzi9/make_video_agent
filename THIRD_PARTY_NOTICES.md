@@ -12,6 +12,7 @@
 | Remotion | `reelmimic/app`（Node 依赖声明） | **注意：Remotion 并非纯 MIT 开源协议**，采用 Remotion License（对个人和小团队有免费额度，超过规模或特定用途需购买商业 License）。商业部署 B 线 Remotion 渲染前请查阅 <https://github.com/remotion-dev/remotion/blob/main/LICENSE.md>。 |
 | HyperFrames | 外部 Node 运行时（未随仓库分发二进制，仅调用接口） | 按其上游仓库许可证执行；请安装本地运行时后通过环境变量指向。 |
 | PhotoCraft / VectorCraft / EffectCraft / video-deconstructor 技能文件 | `reelmimic/.claude/skills/`、`reelmimic/.agents/skills/` | 各工具附带的说明文档与调用脚本，遵循各项目自身许可证；外部 CLI 二进制不在本仓库内。 |
+| social-auto-upload（抖音投稿 CLI `sau`） | 外部独立克隆与安装（未 vendor 进本仓库；由 `tools/install_douyin_cli.py` 或 Docker 构建参数安装） | MIT License，Copyright (c) 2023 dreammis，<https://github.com/dreammis/social-auto-upload>。调用其 `sau douyin` 命令完成 Cookie 校验与视频投稿。 |
 
 ## 2. 字体资产
 

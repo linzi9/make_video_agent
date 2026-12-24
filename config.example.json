@@ -99,10 +99,14 @@
   },
   "horizon": {
     "mode": "report",
-    "top_n": 2,
+    "top_n": 1,
     "hours": 24,
     "threshold": 7.0,
-    "mcp_timeout_sec": 1200
+    "mcp_timeout_sec": 1200,
+    "serial": true,
+    "crawl_timeout_sec": 1200,
+    "idle_retry_sleep_sec": 120,
+    "cycle_interval_sec": 0
   },
   "schedule": {
     "times": []
@@ -118,5 +122,30 @@
     "jpeg_quality": 93,
     "dark_arc_enabled": true,
     "sfx_peak_dbfs": -9.5
+  },
+  "douyin": {
+    "sau_exe": "sau",
+    "sau_root": "",
+    "account": "default",
+    "headless": true,
+    "title_max_chars": 30,
+    "desc_max_chars": 1000,
+    "default_tags": [
+      "AI",
+      "人工智能",
+      "科技"
+    ],
+    "max_tags": 8,
+    "declaration": "内容由AI生成",
+    "collection": "",
+    "include_credit_desc": true,
+    "check_timeout_sec": 360,
+    "upload_timeout_sec": 1800,
+    "lock_timeout_sec": 3600,
+    "max_attempts": 2,
+    "retry_backoff_sec": 30,
+    "min_interval_sec": 120,
+    "debug": false,
+    "enabled": false
   }
 }

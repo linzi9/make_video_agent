@@ -1,0 +1,20 @@
+# 在默认 docker-compose.yml 之上叠加抖音投稿 CLI（sau）与 Cookie 持久化。
+# 用法：docker compose -f docker-compose.yml -f docker-compose.douyin.yml build
+#       docker compose -f docker-compose.yml -f docker-compose.douyin.yml up -d
+# 容器内 config.json 建议设置：
+#   "douyin": { "enabled": true, "sau_exe": "sau", "sau_root": "/opt/social-auto-upload", "account": "default", "headless": true }
+services:
+  zongkong:
+    build:
+      context: .
+      args:
+        INSTALL_DOUYIN_CLI: "true"
+    environment:
+      ZK_SAU_ROOT: /opt/social-auto-upload
+      DOUYIN_COOKIE_AUTH_HEADLESS: "true"
+    volumes:
+      # Cookie 文件位于 /opt/social-auto-upload/cookies/douyin_<account>.json，必须持久化
+      - douyin_cookies:/opt/social-auto-upload/cookies
+
+volumes:
+  douyin_cookies:

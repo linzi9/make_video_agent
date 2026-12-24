@@ -48,6 +48,22 @@ class JobDB:
                 )
             """)
             c.execute("CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status, created_at)")
+            c.execute("""
+                CREATE TABLE IF NOT EXISTS douyin_publish (
+                    video_sha256 TEXT NOT NULL,
+                    account TEXT NOT NULL,
+                    job_id TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    title TEXT NOT NULL DEFAULT '',
+                    attempts INTEGER NOT NULL DEFAULT 0,
+                    last_started_at REAL,
+                    submitted_at REAL,
+                    last_error TEXT,
+                    updated_at REAL NOT NULL,
+                    PRIMARY KEY (video_sha256, account)
+                )
+            """)
+            c.execute("CREATE INDEX IF NOT EXISTS idx_douyin_publish_account ON douyin_publish(account, status, updated_at)")
 
     @staticmethod
     def _row_to_dict(r: sqlite3.Row | None) -> dict | None:
@@ -117,3 +133,69 @@ class JobDB:
                 "INSERT OR REPLACE INTO topic_history (fingerprint, job_id, title, created_at) VALUES (?,?,?,?)",
                 (fingerprint, job_id, title, time.time()),
             )
+
+    # ---------------- 抖音发布台账（跨任务防重、崩溃后防盲重发） ----------------
+
+    def get_douyin_publish(self, video_sha256: str, account: str) -> dict | None:
+        with _LOCK, self._conn() as c:
+            r = c.execute(
+                "SELECT * FROM douyin_publish WHERE video_sha256=? AND account=?",
+                (video_sha256, account),
+            ).fetchone()
+            return dict(r) if r else None
+
+    def begin_douyin_publish(self, video_sha256: str, account: str, job_id: str, title: str,
+                             force: bool = False, stale_sec: float = 3600) -> tuple[str, dict | None]:
+        """原子认领一次上传：submitted 去重；uncertain（结果未知）默认拦截；新鲜 running 拒绝并发。"""
+        now = time.time()
+        with _LOCK, self._conn() as c:
+            c.execute("BEGIN IMMEDIATE")
+            r = c.execute(
+                "SELECT * FROM douyin_publish WHERE video_sha256=? AND account=?",
+                (video_sha256, account),
+            ).fetchone()
+            row = dict(r) if r else None
+            if row and not force:
+                if row["status"] == "submitted":
+                    c.execute("COMMIT")
+                    return "already_submitted", row
+                if row["status"] == "uncertain":
+                    c.execute("COMMIT")
+                    return "uncertain", row
+                if row["status"] == "running" and now - float(row.get("updated_at") or now) < stale_sec:
+                    c.execute("COMMIT")
+                    return "in_progress", row
+            attempts = int(row["attempts"]) if row else 0
+            c.execute(
+                "INSERT INTO douyin_publish (video_sha256, account, job_id, status, title, attempts, last_started_at, submitted_at, last_error, updated_at) "
+                "VALUES (?,?,?,'running',?,?,?,NULL,NULL,?) "
+                "ON CONFLICT(video_sha256, account) DO UPDATE SET job_id=excluded.job_id, status='running', "
+                "title=excluded.title, attempts=excluded.attempts, last_started_at=excluded.last_started_at, updated_at=excluded.updated_at",
+                (video_sha256, account, job_id, title, attempts + 1, now, now),
+            )
+            c.execute("COMMIT")
+        return "started", self.get_douyin_publish(video_sha256, account)
+
+    def complete_douyin_publish(self, video_sha256: str, account: str, job_id: str, status: str,
+                                error: str = "", submitted: bool = False, title: str = "") -> None:
+        now = time.time()
+        submitted_at = now if submitted else None
+        with _LOCK, self._conn() as c:
+            c.execute(
+                "INSERT INTO douyin_publish (video_sha256, account, job_id, status, title, attempts, last_started_at, submitted_at, last_error, updated_at) "
+                "VALUES (?,?,?,?,?,0,?, ?, ?, ?) "
+                "ON CONFLICT(video_sha256, account) DO UPDATE SET job_id=excluded.job_id, status=excluded.status, "
+                "title=CASE WHEN excluded.title != '' THEN excluded.title ELSE douyin_publish.title END, "
+                "submitted_at=COALESCE(excluded.submitted_at, douyin_publish.submitted_at), "
+                "last_error=excluded.last_error, updated_at=excluded.updated_at",
+                (video_sha256, account, job_id, status, title, now, submitted_at, error[-2000:] if error else None, now),
+            )
+
+    def last_douyin_publish_time(self, account: str) -> float:
+        with _LOCK, self._conn() as c:
+            r = c.execute(
+                "SELECT MAX(COALESCE(submitted_at, last_started_at)) AS ts FROM douyin_publish "
+                "WHERE account=? AND status IN ('submitted', 'running')",
+                (account,),
+            ).fetchone()
+            return float(r["ts"] or 0.0) if r else 0.0

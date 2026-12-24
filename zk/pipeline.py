@@ -1,4 +1,4 @@
-"""总控状态机：串联 8 个阶段，统一处理超时、失败回退（最多重试 max_retry_rounds 次，绝不无限返工）与状态持久化。"""
+"""总控状态机：串联 8 个生产阶段 + 可选第 9 阶段抖音投稿，统一处理超时、失败回退（最多重试 max_retry_rounds 次，绝不无限返工）与状态持久化。"""
 from __future__ import annotations
 
 import json
@@ -13,6 +13,7 @@ from .s5_visuals import s5_visuals
 from .s6_render import s6_render
 from .s7_qc import s7_qc
 from .s8_deliver import deliver_failure, s8_deliver
+from .s9_publish import s9_publish
 from .util import StageError
 
 STAGE_FUNCS = {
@@ -25,9 +26,10 @@ STAGE_FUNCS = {
     "s6_render": s6_render,
     "s7_qc": s7_qc,
     "s8_deliver": s8_deliver,
+    "s9_publish": s9_publish,
 }
 
-VIDEO_STAGES = ["s3_script", "s4_tts", "s4b_hybrid", "s5_visuals", "s6_render", "s7_qc", "s8_deliver"]
+VIDEO_STAGES = ["s3_script", "s4_tts", "s4b_hybrid", "s5_visuals", "s6_render", "s7_qc", "s8_deliver", "s9_publish"]
 
 
 class StageContext:
@@ -36,6 +38,7 @@ class StageContext:
         self.db = db
         self.job = job
         self.job_dir = str(Path(cfg["jobs_root"]) / job["id"])
+        self.force_publish = False
         Path(self.job_dir).mkdir(parents=True, exist_ok=True)
 
     @staticmethod
@@ -114,6 +117,15 @@ def _run_video_stages(ctx: StageContext, history_path: Path, history: list, star
     idx = start_idx
     while idx < len(VIDEO_STAGES):
         sname = VIDEO_STAGES[idx]
+        if sname == "s9_publish":
+            # 投稿阶段与成片生产解耦：绝不回滚 s3–s8，也不因投稿失败把已交付视频判为失败。
+            try:
+                _run_one_stage(ctx, sname)
+            except Exception as e:  # 兜底保护
+                ctx.job["artifacts"][sname] = {"ok": False, "status": "internal_error", "error": str(e)[-1000:]}
+                _save(ctx)
+            idx += 1
+            continue
         try:
             res = _run_one_stage(ctx, sname)
             if sname == "s7_qc" and not res.get("passed", False):
@@ -154,14 +166,15 @@ def _fail_job(ctx: StageContext, e: Exception, history_path: Path, history: list
     return ctx.job
 
 
-def resume_job(cfg: dict, db, job_id: str, from_stage: str = "s3_script") -> dict:
-    """从指定阶段断点续跑（保留前面阶段的产物与哈希锁）。"""
+def resume_job(cfg: dict, db, job_id: str, from_stage: str = "s3_script", force_publish: bool = False) -> dict:
+    """从指定阶段断点续跑（保留前面阶段的产物与哈希锁）。force_publish 仅作用于 s9_publish。"""
     job = db.get_job(job_id)
     if not job:
         raise StageError(f"任务不存在：{job_id}")
     if from_stage not in VIDEO_STAGES:
         raise StageError(f"from_stage 必须是 {VIDEO_STAGES} 之一")
     ctx = StageContext(cfg, db, job)
+    ctx.force_publish = force_publish
     job_dir = Path(ctx.job_dir)
     history_path = job_dir / "run_history.json"
     history = json.loads(history_path.read_text(encoding="utf-8")) if history_path.exists() else []

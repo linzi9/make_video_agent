@@ -116,6 +116,40 @@ class QcConfig(_Base):
     ocr_check: bool = True
 
 
+class HorizonConfig(_Base):
+    mode: str = "report"
+    top_n: int = Field(default=1, ge=1, le=20)
+    hours: int = Field(default=24, gt=0)
+    threshold: float = 7.0
+    mcp_timeout_sec: int = Field(default=1200, gt=0)
+    serial: bool = True
+    crawl_timeout_sec: int = Field(default=1200, gt=0)
+    idle_retry_sleep_sec: float = Field(default=120.0, ge=0)
+    cycle_interval_sec: float = Field(default=0.0, ge=0)
+
+
+class DouyinConfig(_Base):
+    enabled: bool = False
+    sau_exe: str = "sau"
+    sau_root: str = ""
+    account: str = "default"
+    headless: bool = True
+    title_max_chars: int = Field(default=30, ge=5, le=30)
+    desc_max_chars: int = Field(default=1000, ge=100, le=5000)
+    default_tags: list[str] = Field(default_factory=lambda: ["AI", "人工智能", "科技"])
+    max_tags: int = Field(default=8, ge=1, le=20)
+    declaration: str = "内容由AI生成"
+    collection: str = ""
+    include_credit_desc: bool = True
+    check_timeout_sec: int = Field(default=360, gt=0)
+    upload_timeout_sec: int = Field(default=1800, gt=0)
+    lock_timeout_sec: int = Field(default=3600, gt=0)
+    max_attempts: int = Field(default=2, ge=1, le=5)
+    retry_backoff_sec: float = Field(default=30, ge=0, le=3600)
+    min_interval_sec: float = Field(default=120, ge=0, le=86400)
+    debug: bool = False
+
+
 class ZkConfig(_Base):
     paths: PathsConfig = Field(default_factory=PathsConfig)
     video: VideoConfig = Field(default_factory=VideoConfig)
@@ -124,6 +158,8 @@ class ZkConfig(_Base):
     server: ServerConfig = Field(default_factory=ServerConfig)
     visuals: VisualsConfig = Field(default_factory=VisualsConfig)
     qc: QcConfig = Field(default_factory=QcConfig)
+    horizon: HorizonConfig = Field(default_factory=HorizonConfig)
+    douyin: DouyinConfig = Field(default_factory=DouyinConfig)
     schedule: dict = Field(default_factory=lambda: {"times": []})
     motion: dict = Field(default_factory=dict)
 

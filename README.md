@@ -6,14 +6,14 @@
 
 > GitHub 仓库名为 **`make_video_agent`**，代码内部与配置里的项目代号沿用 **`zongkong`**，两者指同一个项目。
 
-本项目是一个按 **8 阶段流水线**组织的无人值守短视频生产总控：把热点选题、AI 口播稿、TTS 配音与时间轴、混合素材检索/生成、画面生产（A 线参数化模板 / B 线内置 ReelMimic 智能体）、FFmpeg 混音字幕合成、自动质检（ffprobe + OCR + 视觉大模型）和归档交付串成一条可断点续跑的产线。
+本项目是一个按 **8 个生产阶段 + 可选第 9 阶段抖音投稿**组织的无人值守短视频生产总控：把热点选题、AI 口播稿、TTS 配音与时间轴、混合素材检索/生成、画面生产（A 线参数化模板 / B 线内置 ReelMimic 智能体）、FFmpeg 混音字幕合成、自动质检（ffprobe + OCR + 视觉大模型）、归档交付和可选抖音 CLI 投稿串成一条可断点续跑的产线。
 
 - 默认输出：`1920×1080`、`30fps`、横屏 16:9 MP4（含硬字幕、配音、BGM）与完整素材来源清单 `ASSETS.md`。
 - 文字生成、卡片要点提炼、AI 插画、VLM 审片默认走**智谱 OpenAI 兼容免费接口**（`glm-4-flash` / `cogview-3-flash` / `glm-4v-flash`），可通过环境变量 `ZK_LLM_API_KEY` / `OPENAI_API_KEY`（及 `ZK_LLM_BASE_URL` / `OPENAI_BASE_URL`）或 `.env` 换成任意 OpenAI 兼容模型服务（DeepSeek、通义、Ollama 本地接口等）。
 - **文案生成已解耦外部项目**：内置 OpenAI 兼容 LLM 口播稿生成器（`builtin` 模式），无 `ai-copywriter-agent` 也能开箱写稿；有外部文案智能体时可自动调用并在失败时自动回退（`auto` 模式）。
 - **安全与工程质量**：Pydantic 启动配置校验、HTTP Token 鉴权（非本机监听强制开启）、`material_file` 目录白名单防越界、pytest 单元测试 + GitHub Actions CI（ruff + pytest）、锁定依赖 `requirements.lock` 与 MIT LICENSE。
 - 真实配图检索**优先免 Key、国内可直连**（新闻原图 → 百度/必应 → 可选免费 Pexels Key），不依赖任何需外币卡付费的图库接口。
-- 只做视频文件生产与交付（`out/<job_id>/video.mp4`），**不包含自动发布抖音账号**（避免平台风控）。
+- 支持通过抖音投稿 CLI（`social-auto-upload` 的 `sau douyin`）在出片后**自动扫码登录与无人值守上传**（`s9_publish`，模板默认关闭 `douyin.enabled=false`，扫码登录后开启；带成片哈希防重、账号互斥锁、硬超时与失败不连带重跑保护）。
 
 ---
 
@@ -59,6 +59,8 @@
    │  失败最多回退重试 `qc.max_retry_rounds` 次（默认 1 次）
    ▼
 [8 交付归档] out/<job_id>/：video.mp4 + script.txt + script.md + subtitles.ass + timeline.json + ASSETS.md + qc_report.json（s8_deliver.py）
+   ▼
+[9 抖音投稿] 可选（s9_publish.py）：sau douyin 预检 Cookie → 自动附带 CC 署名简介/AI 声明 → upload-video 投稿；结果写入 SQLite 台账与 douyin_publish.json，投稿失败不影响成片交付
 ```
 
 ### 代码目录结构
@@ -389,8 +391,11 @@ $py = ".\.venv\Scripts\python.exe"
 # 3) 带参考视频（本地路径直接给；在线 URL 需配置好 yt_dlp）
 & $py run.py run --material "..." --ref "D:\refs\reference.mp4"
 
-# 4) 从 Horizon 日报自动选 Top N（需已部署 Horizon）
-& $py run.py run --from-horizon --top-n 1
+# 4) 从新闻选 1 条串行跑完到审核质检与交付（不走 sau；默认复用最新日报或加现场爬取由 horizon-loop 执行）
+& $py run.py run --from-horizon
+# 串行单条循环：每轮只选/爬 1 条，视频审核质检与交付完成后才爬下一条；--cycles 1 跑一轮退出，--cycles 0 持续循环（以后全天候用）
+& $py run.py horizon-loop --cycles 1            # 默认现场调用 Horizon 爬取新闻
+& $py run.py horizon-loop --cycles 1 --no-crawl # 补跑/测试：直接读最新一份 Horizon 日报
 
 # 5) 断点续跑指定任务（从指定阶段开始）
 & $py run.py run --resume <job_id> --from-stage s5_visuals
@@ -456,6 +461,67 @@ curl.exe "http://127.0.0.1:8780/api/jobs/<job_id>" -H "Authorization: Bearer $en
 | `qc.vlm_enabled` / `qc.ocr_check` | `true` / `true` | 是否开启 VLM 看图审片与 RapidOCR 字幕识别；`vlm_required=false` 时接口超时不误杀整片 |
 | `horizon.mode` | `"report"` | `"report"` 读最新本地中文日报（零 API 成本）；`"mcp"` 现场调 `horizon-mcp` 抓新资讯打分（失败自动回退日报） |
 | `notify.webhook_url` | `""` | 可选企业微信/通用 webhook，任务彻底失败时推送文本告警 |
+| `douyin.enabled` | `false`（模板） | 开启后所有出片任务（CLI、HTTP、定时选题批次）在 `s8_deliver` 后自动进入 `s9_publish` 上传抖音 |
+| `douyin.sau_exe` / `douyin.sau_root` | `"sau"` / `""` | `sau.exe` 路径与 `social-auto-upload` 根目录；也可用环境变量 `ZK_SAU_EXE` / `ZK_SAU_ROOT` 覆盖 |
+| `douyin.account` | `"default"` | 抖音账号别名，Cookie 存为 `<sau_root>/cookies/douyin_<account>.json`，可多账号隔离 |
+| `douyin.headless` | `true` | 投稿与 Cookie 预检使用无头浏览器；本机调试或需手动二次验证时可临时改 `false` |
+| `douyin.title_max_chars` / `desc_max_chars` | `30` / `1000` | 标题自动截断至 30 字（完整标题/钩子保留在简介）；`include_credit_desc=true` 时自动把 `发布简介署名.txt` 追加到简介末尾且不被截断 |
+| `douyin.default_tags` / `declaration` | `["AI","人工智能","科技"]` / `"内容由AI生成"` | 默认话题标签与抖音作品声明（AIGC 声明） |
+| `douyin.max_attempts` / `upload_timeout_sec` | `2` / `1800` | 非认证类明确失败的重试次数上限；单次上传硬超时（超时杀整棵浏览器进程树，并标记 `uncertain` 停止盲重发） |
+| `douyin.min_interval_sec` | `120` | 同一账号相邻两次投稿的最小间隔（防短时间连发触发风控） |
+
+#### 7.1 抖音自动发布配置与命令
+
+**为什么用 `sau` 而不是抖音官方 CLI？** 抖音开放平台官方 CLI 最新 `1.0.12`（2026-12-05 发布）已撤下投稿命令，只保留数据查询/互动管理；`social-auto-upload`（MIT 许可）提供专门的 `sau douyin login/check/upload-video` 命令，支持扫码登录、Cookie 校验、无头投稿、AI 声明、合集与定时发布。注意 Cookie 是浏览器会话，平台可能要求不定期重新扫码，**无法承诺一次登录永久免登录**，所以本集成加入了失效告警与断点重发。
+
+**1）安装 CLI（本仓库已在本机装好；换机/服务器一键安装用下面脚本）**
+
+```powershell
+python tools/install_douyin_cli.py
+# 安装器会输出 sau_exe 与 sau_root，把它们填进 config.json 的 douyin 节点；也可用环境变量 ZK_SAU_EXE、ZK_SAU_ROOT
+```
+
+安装器固定克隆 `social-auto-upload` 并锁定到实测 commit（可用 `--ref` 覆盖），在目标目录创建独立 `.venv`（Python 3.10–3.12）安装 `sau` 与 Patchright Chromium，不污染 zongkong 主环境。
+
+**2）扫码登录（只需登录一次；Cookie 失效后再扫）**
+
+- 双击根目录 **`抖音扫码登录.bat`**（弹出有头浏览器窗口，用手机抖音扫码并在手机上确认，窗口内自动轮询校验 Cookie，最长等 150 秒）。
+- 或命令行无头登录（立即返回持久保存的二维码图片路径，不会在上游超时/退出时被删图）：
+
+```powershell
+python run.py douyin-login --account default             # 默认无头，返回 qr_image_path 后打开图片扫码
+python run.py douyin-login --account default --wait-sec 150  # 生成二维码后继续轮询直到扫码成功或超时
+python run.py douyin-check --account default             # 校验 Cookie：输出 valid 退出码 0，invalid 退出码 1
+python run.py douyin-login --account default --force      # Cookie 仍有效但想换号/强制重登时
+```
+
+- 二维码图片保存在 `data/douyin_qrcodes/`，登录进程整体等待窗口约 3 分钟（二维码过期自动刷新并生成新文件）。**若抖音弹出短信/安全二次验证**，无头模式不便输入，请用 `--headed` 在本机重新登录。
+- Cookie 文件位于 `<sau_root>/cookies/douyin_<account>.json`，**请妥善保管、不要提交 Git 或外传**。服务器迁移时只需同步该文件（同一账号先在服务器完成首次登录最稳）。
+
+**3）自动投稿与日常控制**
+
+本机 `config.json` 已将 `douyin.enabled` 设为 `false`（**为避免抖音风控，流水线末端默认不走 `sau` 自动上传**；`s9_publish` 默认跳过，任务在 `s7_qc` 审核质检与 `s8_deliver` 交付后结束）。串行新闻模式（`run.py horizon-loop` 或 `run --from-horizon`）更是强制给任务写入 `publish_douyin=False`，确保每轮视频审核质检/交付完成后直接爬下一条新闻，绝不触发 `sau`：
+
+- 串行单条循环：`python run.py horizon-loop --cycles 1`（跑一轮后退出）或 `python run.py horizon-loop --cycles 0`（持续循环，每轮严格等上一轮 QC/交付结束后才爬下一条）。每轮只选 1 条未做过的新闻（数据库 `topic_history` 去重）。
+- 单次手动材料任务仍可用 `--no-publish` / `--publish` 显式控制；但出于风控考虑，日常不建议开启自动上传，需要发布时由本人审核成片后手动执行下面的 `douyin-publish` 命令，或直接在抖音 App / 创作者中心上传。
+- HTTP `POST /api/jobs` 请求体支持 `"publish_douyin": true/false`（默认 `douyin.enabled=false`，不传即不上传）。
+
+**4）手动补发、重试与防重复保护**
+
+```powershell
+# 用已有任务的文案/简介（自动附带发布简介署名.txt）和成片重新投稿
+python run.py douyin-publish --job-id <job_id>
+# 只从第 9 阶段断点续跑（绝不重跑画面与配音；可加 --force-publish 仅用于人工确认平台未发布的情况）
+python run.py run --resume <job_id> --from-stage s9_publish
+# 单独上传任意 MP4；可选 --schedule "2026-12-25 12:00" 定时发布
+python run.py douyin-publish --file "C:\path\to\video.mp4" --title "作品标题" --tags "AI,科技"
+```
+
+防重复与全天候安全机制：
+1. **SQLite 台账去重**：按 `(视频文件 SHA256, 账号)` 记录上传状态，相同成片字节即使换了新 job_id 也只投一次（返回 `already_submitted` 并指向原任务）。
+2. **结果未知不盲重发（`uncertain`）**：上传超时或进程崩溃时平台可能已收到稿件，程序杀光残留浏览器并标记 `uncertain`，拒绝自动重发；必须人工去抖音创作者中心确认未发布后，才用 `--force`（或 `--force-publish`）重发。
+3. **账号级跨进程文件锁 + 最小投稿间隔**：避免多个 worker 同时写同一个 Cookie 文件或并发发布；上传前后双重检查台账。
+4. **Webhook 实时告警**：配置 `notify.webhook_url` 后，Cookie 失效（节流 1 小时/次）、上传弹出短信验证码（提供 `verify_code.txt` 路径，把 6 位数字写入该文件即可自动填入，超时上限内有效）、超时待核查和投稿失败都会推送提醒。
 
 ---
 
@@ -498,6 +564,11 @@ curl.exe "http://127.0.0.1:8780/api/jobs/<job_id>" -H "Authorization: Bearer $en
    ```
 
    `data/queue.db`（SQLite）建议放在本地 SSD 目录，不要放 NFS/网络挂载盘。
+7. **Linux 服务器的抖音自动投稿**：
+   - 运行 `python3.12 tools/install_douyin_cli.py`（或装到指定目录 `--dir /opt/social-auto-upload`）安装独立 `sau` 环境，并把输出的 `sau_exe` 与 `sau_root` 写进服务器 `config.json` 的 `douyin` 节点，`douyin.headless` 保持 `true`。
+   - 首次登录建议在服务器上执行 `python run.py douyin-login --account default`（或 `--headed` 配合 `xvfb-run`/VNC）扫码；登录态文件保存在 `<sau_root>/cookies/douyin_<account>.json`，重启 `systemd` 不会丢失（请把 `sau_root/cookies` 放在持久盘，且容器/系统服务的 `User=` 要有读写权限）。
+   - 若遇到上传中的短信二次验证，系统会通过 Webhook 推送提醒；把 6 位验证码写入 `<sau_root>/verify_code.txt` 即可由 `sau` 自动读取（文件用完自动删除）。
+   - 抖音 Cookie 属于浏览器会话，官方无任何永久免登录接口；遇到风控强制重新扫码时，本流水线会安全挂起投稿（视频照常归档交付），扫码恢复后执行 `python run.py run --resume <job_id> --from-stage s9_publish` 即可补发。
 
 ---
 
@@ -508,7 +579,9 @@ curl.exe "http://127.0.0.1:8780/api/jobs/<job_id>" -H "Authorization: Bearer $en
 - **HyperFrames 卡死或下载 `chrome-headless-shell` 失败**：已在 `start-zk-fast.bat` 里内置了 `PRODUCER_HEADLESS_SHELL_PATH` 和 `PRODUCER_EXPERIMENTAL_FAST_CAPTURE=false` 规避这两个坑；换机器时确保里面的 Chrome 路径指向真实存在的 `chrome.exe`。
 - **中文乱码 / 字幕方块字**：检查 `paths.fonts_dir` 下三个阿里普惠体文件名是否一字不差；B 线自带技能模板默认使用 Noto Sans SC（思源黑体），Linux 服务器请同时安装 `fonts-noto-cjk` 以防 HTML 画面中文缺字。
 - **图片配不齐全、部分变成文字卡**：s4b 有跨类型回退护栏（AI 插画 ↔ 真实图 ↔ 纯文字卡片兜底），网络波动时单页回退是设计行为，不是卡死。可在日志里看 `media_report.json` 统计。
-- **重启服务时上次 `running` 的任务怎么办**：常驻 worker / `serve` 启动时会自动扫描超过 20 分钟未更新心跳的遗留视频任务并断点续跑；也可手动执行 `python run.py run --resume <job_id> --from-stage s5_visuals`（可选阶段：`s3_script / s4_tts / s4b_hybrid / s5_visuals / s6_render / s7_qc / s8_deliver`）。
+- **重启服务时上次 `running` 的任务怎么办**：常驻 worker / `serve` 启动时会自动扫描超过 20 分钟未更新心跳的遗留视频任务并断点续跑；也可手动执行 `python run.py run --resume <job_id> --from-stage s5_visuals`（可选阶段：`s3_script / s4_tts / s4b_hybrid / s5_visuals / s6_render / s7_qc / s8_deliver / s9_publish`）。
+- **抖音自动发布提示 Cookie 失效或 `uncertain`**：Cookie 失效时先跑 `抖音扫码登录.bat`（或 `python run.py douyin-login`），再用 `python run.py douyin-publish --job-id <job_id>` 补发；`uncertain` 表示上次上传超时、平台可能已收到，请先去创作者中心确认没发，再 `python run.py douyin-publish --job-id <job_id> --force`。
+- **浏览器下载 `chromium-1208` 镜像 404 / 官方 CDN 慢**：安装器在 Windows 会自动回退到本机已缓存的 Chromium（目录联接）；Linux 服务器若下载过慢可设置代理后重跑 `<sau_dir>/.venv/bin/patchright install --with-deps chromium`。
 - **日志实时写入**：`run.py` 强制 stdout/stderr 行缓冲 UTF-8，用 `> logs\xxx.log 2>&1` 重定向也会逐行实时写入。
 - **本地文件与目录体积**：`jobs/`、`out/`、`data/`、`logs/` 都在运行时自动创建且已被 `.gitignore` 忽略，可放心清理旧任务目录释放磁盘（清理前先确认 `queue.db` 里没有正在运行的任务）。
 - **第三方素材与字体授权**：根目录已附 MIT `LICENSE`，第三方组件、Remotion 商业授权提示与字体授权说明见 `THIRD_PARTY_NOTICES.md`；A 线资产库授权台账另见 `library/b8wu2/CREDITS.json`。
@@ -554,6 +627,16 @@ docker compose logs -f zongkong
 ```
 
 若容器内需要阿里普惠体 TTF 字体，请在挂载 `config.json` 的同时挂载 `fonts/` 目录并把 `config.json` 中 `paths.fonts_dir` 设为 `/app/fonts`。
+
+如需在容器内开启抖音自动投稿，额外叠加 `docker-compose.douyin.yml`（会构建带 `sau` 与 Patchright 的镜像并把 Cookie 存进命名卷 `douyin_cookies`）：
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.douyin.yml build
+docker compose -f docker-compose.yml -f docker-compose.douyin.yml run --rm zongkong python run.py douyin-login --account default
+docker compose -f docker-compose.yml -f docker-compose.douyin.yml up -d
+```
+
+容器内 `config.json` 的 `douyin` 建议写 `"sau_exe": "sau"`、`"sau_root": "/opt/social-auto-upload"`、`"headless": true`。容器内首次扫码可把生成的 `data/douyin_qrcodes/*.png` 拷出扫描；也可先在宿主机登录后把 `cookies/douyin_<account>.json` 拷入命名卷。
 
 ## 13. 开源许可与第三方授权
 

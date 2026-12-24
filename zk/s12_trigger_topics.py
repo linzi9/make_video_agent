@@ -173,6 +173,18 @@ def load_horizon_via_mcp(ctx) -> list[dict]:
     return out
 
 
+def build_item_material(it: dict) -> str:
+    """把单条 Horizon 选题格式化为口播材料（供批量扇出与串行单条模式共用）。"""
+    return (
+        f"选题来源：Horizon 热点雷达（{it.get('section', '')}），评分 {it.get('score')}/10。\n"
+        f"原标题：{it.get('title', '')}\n"
+        f"原文链接：{it.get('url', '')}\n"
+        f"事实摘要：{it.get('summary', '')}\n"
+        + (f"背景补充：{it['background']}\n" if it.get("background") else "")
+        + "请保留上述核心事实与数字，用文案博主风格做一条约 1 分钟抖音口播。"
+    )
+
+
 def s2_topics(ctx) -> dict:
     """选择 Top N 高分选题。horizon_batch 任务向队列扇出子任务；普通单视频任务只登记本条材料。"""
     d = ctx.stage_dir("01_topics")
@@ -200,7 +212,7 @@ def s2_topics(ctx) -> dict:
 
     # 未给材料：从 Horizon 选 Top N
     items, src = load_horizon_candidates(ctx)
-    top_n = int(params.get("top_n") or ctx.cfg["horizon"]["top_n"])
+    top_n = int(params.get("top_n") or ctx.cfg["horizon"].get("top_n") or 1)
     fresh = [it for it in items if not ctx.db.is_topic_used(fingerprint_of(it["url"], it["title"]))]
     fresh.sort(key=lambda x: x["score"], reverse=True)
     chosen = fresh[:top_n]
@@ -210,14 +222,7 @@ def s2_topics(ctx) -> dict:
     child_ids: list[str] = []
     chosen_out: list[dict] = []
     for idx, it in enumerate(chosen, 1):
-        mat_text = (
-            f"选题来源：Horizon 热点雷达（{it['section']}），评分 {it['score']}/10。\n"
-            f"原标题：{it['title']}\n"
-            f"原文链接：{it['url']}\n"
-            f"事实摘要：{it['summary']}\n"
-            + (f"背景补充：{it['background']}\n" if it["background"] else "")
-            + "请保留上述核心事实与数字，用文案博主风格做一条约 1 分钟抖音口播。"
-        )
+        mat_text = build_item_material(it)
         sub_params = {
             "trigger": f"horizon_{src}",
             "material": mat_text,
@@ -228,6 +233,8 @@ def s2_topics(ctx) -> dict:
             "title_tag": params.get("title_tag") or it["section"] or ctx.cfg["visuals"]["title_tag"],
             "source_item": it,
         }
+        if params.get("publish_douyin") is not None:
+            sub_params["publish_douyin"] = bool(params["publish_douyin"])
         cid = new_job_id("zk")
         ctx.db.create_job(cid, sub_params, job_type="topic", parent_id=ctx.job["id"])
         ctx.db.mark_topic_used(fingerprint_of(it["url"], it["title"]), cid, it["title"])

@@ -20,6 +20,18 @@ RUN pip install -r requirements.lock
 # 安装与锁定版本一致的 Chromium 及系统依赖
 RUN python -m playwright install --with-deps chromium
 
+# 可选：打包抖音投稿 CLI（sau），配合 docker-compose.douyin.yml 使用
+ARG INSTALL_DOUYIN_CLI=false
+ARG SAU_REF=ea113097bd14956975129f0008ecccd221d02218
+RUN if [ "$INSTALL_DOUYIN_CLI" = "true" ]; then \
+        apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/* && \
+        git clone https://github.com/dreammis/social-auto-upload.git /opt/social-auto-upload && \
+        git -C /opt/social-auto-upload checkout "$SAU_REF" && \
+        cp /opt/social-auto-upload/conf.example.py /opt/social-auto-upload/conf.py && \
+        pip install -e /opt/social-auto-upload && \
+        patchright install --with-deps chromium; \
+    fi
+
 COPY run.py ./
 COPY zk ./zk
 COPY tools ./tools
