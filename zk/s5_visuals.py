@@ -2,8 +2,6 @@
 - A 线（默认量产）：参考片风格参数提取（video-deconstructor 节奏 + ffmpeg 抽帧提色板）→ 卡片文案参数 JSON
   → HTML/CSS 参数化模板 + Playwright 渲染竖屏 PNG。
 - B 线（可选外包）：HTTP 调 ReelMimic /api/projects，自动处理核准与素材豁免，产出 ReelMimic 成片。
-- C 线（多 MCP 协同，当前默认）：collab_visuals.py 同时驱动 PhotoCraft / VectorCraft / EffectCraft / Remotion / HyperFrames
-  五个本地 MCP 及其技能，各自产出精修图、矢量徽章、几何动效叠加层、数据动效段与主时间轴，再帧精确拼装成画面成片。
 纯文本/色板工具函数位于 card_text.py；ReelMimic 外包与拉起逻辑位于 reelmimic_client.py（此处保留同名导入以兼容旧调用）。
 """
 from __future__ import annotations
@@ -205,32 +203,6 @@ def build_asset_manifest(ctx, out_dir: Path, ref_local: str, style_profile: dict
     return path
 
 
-def collect_slide_media(ctx, slides: list[dict], spec_count: int, d: Path) -> tuple[list, dict, list]:
-    """按页收集配图素材（优先 s4b_hybrid，其次回退三层真实搜图）；供 A 线与多工具协同 C 线共用。"""
-    from .media_search import fetch_slide_media
-    s4b = ctx.job["artifacts"].get("s4b_hybrid") or {}
-    mat_file = s4b.get("materials_file") or ""
-    if s4b.get("enabled") and mat_file and Path(mat_file).exists():
-        raw_mats = json.loads(Path(mat_file).read_text(encoding="utf-8"))
-        by_index = {m.get("index"): m for m in raw_mats}
-        media_list = []
-        for i in range(spec_count):
-            m = by_index.get(i + 1)
-            if m and m.get("image_path") and Path(m["image_path"]).exists():
-                media_list.append({"image_path": m["image_path"], "credit_label": m.get("image_credit", "")})
-            else:
-                media_list.append(None)
-        media_stats = s4b.get("report") or {}
-        mf_extra = s4b.get("manifest_extra") or ""
-        media_extra = json.loads(Path(mf_extra).read_text(encoding="utf-8")) if mf_extra and Path(mf_extra).exists() else []
-    else:
-        try:
-            media_list, media_stats, media_extra = fetch_slide_media(ctx, slides, d)
-        except Exception as e:
-            media_list, media_stats, media_extra = [None] * spec_count, {"error": str(e)}, []
-    return media_list, media_stats, media_extra
-
-
 def _write_b_manifest(ctx, d: Path, media_manifest: list[dict]) -> Path:
     """B 线素材来源与授权清单（含 AI 插画、真实新闻配图来源与字体/引擎说明）。"""
     manifest: dict = {"items": []}
@@ -285,13 +257,8 @@ def s5_visuals(ctx) -> dict:
 
     if line == "B":
         out = run_reelmimic_outsource(ctx, d)
-        out["visual_line"] = "B"
         out["asset_manifest"] = str(_write_b_manifest(ctx, d, out.get("media_manifest") or []))
         return out
-
-    if line == "C":
-        from .collab_visuals import run_collab_visuals
-        return run_collab_visuals(ctx, d)
 
     style = extract_style_profile(ctx, ref_local, d)
     (d / "style_profile.json").write_text(json.dumps(style, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -299,7 +266,27 @@ def s5_visuals(ctx) -> dict:
     specs = build_slide_specs(ctx, timeline, retry_round)
 
     # 配图素材：优先使用前置阶段 s4b_hybrid（AI 插画 + 真实网图混合）；旧任务无此产物或关闭混合时回退原三层真实搜图
-    media_list, media_stats, media_extra = collect_slide_media(ctx, timeline["slides"], len(specs), d)
+    from .media_search import fetch_slide_media
+    s4b = ctx.job["artifacts"].get("s4b_hybrid") or {}
+    mat_file = s4b.get("materials_file") or ""
+    if s4b.get("enabled") and mat_file and Path(mat_file).exists():
+        raw_mats = json.loads(Path(mat_file).read_text(encoding="utf-8"))
+        by_index = {m.get("index"): m for m in raw_mats}
+        media_list = []
+        for i in range(len(specs)):
+            m = by_index.get(i + 1)
+            if m and m.get("image_path") and Path(m["image_path"]).exists():
+                media_list.append({"image_path": m["image_path"], "credit_label": m.get("image_credit", "")})
+            else:
+                media_list.append(None)
+        media_stats = s4b.get("report") or {}
+        mf_extra = s4b.get("manifest_extra") or ""
+        media_extra = json.loads(Path(mf_extra).read_text(encoding="utf-8")) if mf_extra and Path(mf_extra).exists() else []
+    else:
+        try:
+            media_list, media_stats, media_extra = fetch_slide_media(ctx, timeline["slides"], d)
+        except Exception as e:
+            media_list, media_stats, media_extra = [None] * len(specs), {"error": str(e)}, []
     (d / "media_report.json").write_text(json.dumps(media_stats, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[s5_visuals] 配图结果：{media_stats}", flush=True)
 

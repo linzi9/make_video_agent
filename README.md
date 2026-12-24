@@ -51,8 +51,7 @@
    ▼
 [5 画面生产] 按 visual_line 分流（s5_visuals.py）：
    │  A 线（--line A）：HTML/CSS 信息卡片 + Playwright 截图（可选 motion_visuals.py 动效逐帧渲染）
-   │  B 线（默认，`visuals.line="B"` 且 `reelmimic_multitool=true`）：内置复制份 ReelMimic（reelmimic/，端口 4319，fast 极速模式）走完整“风格拆解/风格策划 → 企划 → 建置/镜头生产 → 组装”工作流，并在流程内部协同 HyperFrames、Remotion、PhotoCraft、VectorCraft、EffectCraft 五套 MCP：导演 agent 在 analysis/route.json 写 tool_routing、plan.json 写 tool_plan 与 shots[].tools；服务端建置准备钩子（collabBridge.ts → mcp_servers/reelmimic_collab.py）经持久 MCP 会话生成 PhotoCraft 精修图、VectorCraft 矢量徽章、EffectCraft 首尾 alpha=0 的柔和光效序列与 Remotion ZKCollab 镜头段 MP4，builder 建置时使用精修图/徽章；组装阶段导演渲染 HyperFrames 主基底 out/hf_base.mp4，再由服务端幂等组装桥切拼 Remotion 段并叠合光效生成 out/video.mp4。全链路内置防频闪约束（切镜首帧所有元素 opacity=1，禁慢淡入/数字从 0 滚动/突兀彩带闪烁）
-   │  C 线（旧兼容）：五工具在外部脚本 `collab_visuals.py` 预编排（绕开 ReelMimic 思考链，仅作回退保留）
+   └─ B 线（默认）：内置复制份 ReelMimic（reelmimic/，端口 4319，fast 极速模式）+ AI 导演 CLI 生成精良动效画面
    ▼
 [6 合成混音] FFmpeg：画面 tpad/trim 对齐 timeline.total + voice_full.wav + 原创 BGM 侧链压低 + loudnorm(-16 LUFS) + 烧录 ASS 硬字幕（s6_render.py）
    ▼
@@ -78,7 +77,6 @@ make_video_agent/                 # 克隆下来的仓库根目录（本机开�
 ├─ zk/                            # 8 阶段流水线核心模块与状态机
 │  ├─ card_text.py                # 色板提取与卡片语义要点纯函数（自 s5 拆出）
 │  └─ reelmimic_client.py         # B 线 ReelMimic HTTP 外包客户端与跨平台拉起逻辑
-│  └─ collab_visuals.py           # C 线五工具 MCP 协同编排（技能摘要规划 + 五 MCP 并行/串行出活 + FFmpeg 帧精确拼装）
 ├─ templates/                     # A 线 HTML 卡片与信息图渲染模板
 ├─ library/b8wu2/                 # A 线动效资产库（字体、纸纹贴图、音效及授权台账 CREDITS.json）
 ├─ mcp_servers/                   # Remotion / HyperFrames 本地 MCP 包装与统一调用桥
@@ -108,7 +106,7 @@ make_video_agent/                 # 克隆下来的仓库根目录（本机开�
 | `rapidocr-onnxruntime>=1.3,<2` | 1.4.4 | 本地 OCR 识别成片字幕区文字（无需联网） | s7 字幕质检 |
 | `onnxruntime>=1.17` | 1.32.0 | RapidOCR 的 ONNX 推理后端 | s7 字幕质检 |
 | `pydantic>=2.7,<3` | 2.14.4 | 启动配置结构、类型与范围校验（`zk/config.py`） | 所有子命令加载 `config.json` 时 |
-| `mcp>=1.12,<2`（C 线画面必需） | 1.30.0 | MCP STDIO 客户端与 MCP Server 桥接；C 线画面协同直接依赖它（若只用 A/B 线仍可选装） | `zk/collab_visuals.py`、`mcp_servers/`、`tools/mcp_call.py` |
+| `mcp>=1.12,<2`（可选 / extra `[mcp]`） | 1.12.4（作者外部 MCP venv） | MCP STDIO 客户端与 MCP Server 桥接；**内置 `builtin` 文案模式不需要它** | `tools/mcp_call.py`、`mcp_servers/` |
 
 开发与测试依赖（`pip install -e ".[dev]"` 或 `pip install pytest ruff`）：`pytest>=8`、`ruff>=0.8`。
 
@@ -321,11 +319,7 @@ Copy-Item config.example.json config.json
     "fonts_dir": "D:/fonts"
   },
   "visuals": {
-    "line": "C",
-    "collab_remotion_blocks": 1,
-    "collab_remotion_share": 0.28,
-    "collab_overlay_count": 3,
-    "collab_badge_count": 3,
+    "line": "B",
     "reelmimic_root": "C:/work/make_video_agent/reelmimic",
     "reelmimic_agent": "doubao"
   }
@@ -389,13 +383,7 @@ $py = ".\.venv\Scripts\python.exe"
 # 1) 最小冒烟测试：A 线模板（关掉动效最稳，走参数化卡片）
 & $py run.py run --line A --material "主题：2026年人形机器人量产加速，对普通打工人意味着什么"
 
-# 2) B 线（默认多工具协同）：ReelMimic 完整思考链 + 流程内五个 MCP 协同（自动拉起 4319 服务）
-& $py run.py run --line B --material "主题：AI 眼镜明年会不会爆发"
-
-# 2b) C 线（旧外部预编排五工具线，可选兼容）
-& $py run.py run --line C --material "主题：AI 眼镜明年会不会爆发"
-
-# 3) B 线：内置 ReelMimic 精良动效画面 + 总控配音混音硬字幕（首次会自动拉起 4319 服务）
+# 2) 默认 B 线：内置 ReelMimic 精良动效画面 + 总控配音混音硬字幕（首次会自动拉起 4319 服务）
 & $py run.py run --line B --material "主题：AI 眼镜明年会不会爆发"
 
 # 3) 带参考视频（本地路径直接给；在线 URL 需配置好 yt_dlp）
@@ -456,12 +444,7 @@ curl.exe "http://127.0.0.1:8780/api/jobs/<job_id>" -H "Authorization: Bearer $en
 | `llm.fast_text_model` / `llm.vlm_model` | `glm-4-flash` / `glm-4v-flash` | 文本提炼/审片模型；VLM 的 `max_tokens` 已自动钳制 ≤1024 防 400 |
 | `tts.voice/rate` | `zh-CN-YunxiNeural` / `+24%` | edge-tts 音色与语速 |
 | `hybrid.image_model` | `cogview-3-flash` | s4b AI 插画生成模型（智谱免费接口） |
-| `visuals.line` | `"B"` | `"B"` 默认走内置 ReelMimic 原生完整工作流（配合 `reelmimic_multitool=true` 在流程内协同五个 MCP）；`"C"` 为旧外部预编排五工具线；`"A"` 走参数化卡片 |
-| `visuals.reelmimic_multitool` | `true` | B 线是否启用 ReelMimic 流程内五工具协同（开启时服务端要求 `/api/collab/capabilities` 存在，遇到旧进程会自动重启加载新钩子，并传 `REELMIMIC_MULTITOOL=1`） |
-| `visuals.collab_remotion_blocks` / `collab_remotion_share` | `1` / `0.28` | C 线中交给 Remotion 渲染的重点镜头段数量上限与目标页占比 |
-| `visuals.collab_overlay_count` / `collab_badge_count` | `3` / `3` | C 线中 EffectCraft 几何动效叠加段数、VectorCraft 矢量徽章数 |
-| `visuals.collab_llm_plan` | `true` | C 线是否用快速文本 LLM 结合 5 个 SKILL.md 摘要规划分工（失败自动规则兜底，五个工具仍保证有活干） |
-| `visuals.collab_max_images` | `8` | C 线中 PhotoCraft 精修的配图张数上限 |
+| `visuals.line` | `"B"` | `"B"` 默认走内置 ReelMimic；`"A"` 走参数化卡片备用线 |
 | `visuals.reelmimic_root` | 仓库内 `reelmimic` 路径 | B 线 ReelMimic 根目录（含 `start-zk-fast.bat`） |
 | `visuals.reelmimic_agent` | `"doubao"` | B 线画面制作智能体 CLI：`"doubao"` / `"claude"` / `"codex"`（需对应 CLI 已登录） |
 | `visuals.reelmimic_base_url` | `http://127.0.0.1:4319` | ReelMimic 服务地址（与原 ReelMimic 默认 4318 隔离） |

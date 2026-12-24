@@ -322,7 +322,7 @@ def main() -> None:
     p_run.add_argument("--material-file", default="", help="从 UTF-8 文件读取材料")
     p_run.add_argument("--topic", default="")
     p_run.add_argument("--ref", default="", help="参考视频本地路径或 URL（可选）")
-    p_run.add_argument("--line", default="", choices=["A", "B", "C"], help="画面路线：A 量产模板 / B ReelMimic 外包 / C 五工具 MCP 协同线（默认读 config）")
+    p_run.add_argument("--line", default="", choices=["A", "B"], help="画面路线：A 量产模板（默认）/ B ReelMimic 外包")
     p_run.add_argument("--title-tag", default="")
     p_run.add_argument("--from-horizon", action="store_true", help="从 Horizon 自动选 Top N 并依次出片")
     p_run.add_argument("--top-n", type=int, default=1)

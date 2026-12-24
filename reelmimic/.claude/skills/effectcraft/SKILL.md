@@ -29,18 +29,3 @@ description: EffectCraft 合成动效：用本地 EffectCraft MCP（27 个工具
   ```
   首次不确定工具参数时先执行 `--list-tools` 查看 inputSchema（Windows PowerShell 注意双引号转义，或把 `--args` 写成 JSON 文件再读入后传入）。所有路径参数用**绝对路径**。
 
-## 实测修正与批量会话规范（2026-12-24，必读）
-
-通用规则（覆盖上面旧的逐条 `--tool` 示例中的陷阱）：
-- **路径一律用正斜杠 `/`**：PhotoCraft 等 MCP 会拒绝反斜杠路径（`alternate separators are not allowed`）。
-- **状态型 Craft 绝不能分进程逐条调 `call_mcp.py --tool`**：每次单工具调用都会新起 MCP 进程并退出，文档/工程状态随之清空（实测第二条进程 `doc_inspect` 返回 `document: null`）。必须改用 `--batch`，同一 server 的连续步骤会在**同一个持久 MCP 会话**里顺序执行。
-- 批量文件写法（UTF-8 保存为 `steps.json`，避免 PowerShell 引号转义）：
-  ```bash
-  python "<ZONGKONG_ROOT>/mcp_servers/call_mcp.py" --batch "<ZONGKONG_ROOT>/.../steps.json"
-  ```
-- 单工具复杂参数可用 `--args-file params.json` 传参（避免 Windows 命令行 JSON 转义失败）。
-
-### EffectCraft 正确批量配方（建合成→关键帧动效→透明帧序列）
-- 先用 `execute_command` 调 `comp.new`（参数 `{"name":"FX","width":1920,"height":1080,"frameRate":30,"duration":2.0,"open":true}`）：只调脚本 `addComp` 不会设为当前活动合成，后续 `layer.newSolid` 会报 `no composition is open`。
-- `run_script` 操作 `app.project.activeItem` 对纯色 solid 图层做 `position` / `scale` / `opacity` 的 `setValueAtTime` 关键帧定位准确；**中文文字层在该引擎存在字形重叠问题**，中文标题请交给 VectorCraft / HyperFrames / Remotion，EffectCraft 专注几何动效与光效。
-- 透明序列用 `render_frame`（参数 `{"path":".../frame_0000.png","time":0.033333,"max_side":0,"transparent":true,"inline":false}`）逐时间点渲染 PNG，再用 FFmpeg 合成带 alpha 的视频或叠加到主画面。

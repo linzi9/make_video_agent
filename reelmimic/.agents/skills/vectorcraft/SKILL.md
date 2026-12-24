@@ -28,26 +28,3 @@ description: VectorCraft 矢量绘制：用本地 VectorCraft MCP（34 个工具
   ```
   首次不确定工具参数时先执行 `--list-tools` 查看 inputSchema（Windows PowerShell 注意双引号转义，或把 `--args` 写成 JSON 文件再读入后传入）。所有路径参数用**绝对路径**。
 
-## 实测修正与批量会话规范（2026-12-24，必读）
-
-通用规则（覆盖上面旧的逐条 `--tool` 示例中的陷阱）：
-- **路径一律用正斜杠 `/`**：PhotoCraft 等 MCP 会拒绝反斜杠路径（`alternate separators are not allowed`）。
-- **状态型 Craft 绝不能分进程逐条调 `call_mcp.py --tool`**：每次单工具调用都会新起 MCP 进程并退出，文档/工程状态随之清空（实测第二条进程 `doc_inspect` 返回 `document: null`）。必须改用 `--batch`，同一 server 的连续步骤会在**同一个持久 MCP 会话**里顺序执行。
-- 批量文件写法（UTF-8 保存为 `steps.json`，避免 PowerShell 引号转义）：
-  ```bash
-  python "<ZONGKONG_ROOT>/mcp_servers/call_mcp.py" --batch "<ZONGKONG_ROOT>/.../steps.json"
-  ```
-- 单工具复杂参数可用 `--args-file params.json` 传参（避免 Windows 命令行 JSON 转义失败）。
-
-### VectorCraft 正确批量配方（绘制→紧边→透明导出）
-`steps.json` 示例（每次独立绘制一枚徽章时最干净；若画多枚请分批运行或新建画板，避免旧图形留在同一画板）：
-```json
-{"server": "vectorcraft", "steps": [
-  {"tool": "draw_shape", "args": {"shape": "rectangle", "x": 8, "y": 10, "width": 340, "height": 94, "radius": 20, "fill": "#F26039", "stroke": "none"}},
-  {"tool": "add_text", "args": {"text": "核心突破", "x": 40, "y": 76, "size": 48, "font": "Noto Sans SC", "color": "#FFFFFF"}},
-  {"tool": "command_run", "args": {"id": "artboard.fitToArt", "params": {}}},
-  {"tool": "export", "args": {"path": "C:/Users/MECHREVO/Desktop/yingshihouqi/zongkong/.../badge.png", "format": "png", "scale": 2, "options": {"useArtboards": true}}},
-  {"tool": "export", "args": {"path": "C:/Users/MECHREVO/Desktop/yingshihouqi/zongkong/.../badge.svg", "format": "svg", "outlineText": true}}
-]}
-```
-`command_run` 执行 `artboard.fitToArt` 会把画板裁到内容紧边，配合 `scale:2` 导出透明高清 PNG；SVG 传 `outlineText: true` 可转成轮廓避免字体缺失。

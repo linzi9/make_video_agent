@@ -26,7 +26,6 @@ const guard = (res: Response, id: string) => { if (!/^[\w-]+$/.test(id) || !exis
 
 // Answers as soon as the server is listening: start.bat / start.sh poll it before opening the browser
 app.get('/api/health', (req, res) => res.json({ ok: true }));
-app.get('/api/collab/capabilities', (req, res) => res.json({ ok: true, collab_multitool: 1 }));
 const agents = createAgentCache();
 app.get('/api/agents', async (req, res) => { res.json(await agents(req.query.refresh === '1')); });
 app.get('/api/projects', (req, res) => res.json(J.listJobs()));

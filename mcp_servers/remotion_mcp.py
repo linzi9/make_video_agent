@@ -6,7 +6,6 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 from mcp.server.fastmcp import FastMCP
 
@@ -41,80 +40,47 @@ def remotion_info() -> dict:
     return {"project_dir": str(BASE), "cli_exists": cli.exists(), "entry_point": str(BASE / "src" / "index.ts"), "versions": r["stdout"], "raw": r["stderr"][-500:] if not r["ok"] else ""}
 
 
-def _props_arg(props: dict | None) -> tuple[list[str], str]:
-    """Windows cmd.exe 对内联 JSON 引号转义极易失败，Remotion 官方支持传 JSON 文件路径（--props=<path>）。"""
-    if not props:
-        return [], ""
-    fd, tmp = tempfile.mkstemp(suffix=".json", prefix="rm_props_")
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump(props, f, ensure_ascii=False)
-    return [f"--props={Path(tmp).as_posix()}"], tmp
-
-
-def _cleanup(tmp_name: str) -> None:
-    if tmp_name:
-        try:
-            os.unlink(tmp_name)
-        except OSError:
-            pass
-
-
 @mcp.tool()
-def remotion_compositions(entry_point: str = "", props: dict | None = None, project_dir: str = "", public_dir: str = "") -> dict:
+def remotion_compositions(entry_point: str = "", props: dict | None = None, project_dir: str = "") -> dict:
     """List available Remotion composition IDs from an entry file (default: remotion-project/src/index.ts)."""
     ep = entry_point or str(BASE / "src" / "index.ts")
-    pargs, tmp_name = _props_arg(props)
-    args = ["compositions", ep, *pargs]
-    if public_dir:
-        args.append(f"--public-dir={Path(public_dir).resolve().as_posix()}")
+    args = ["compositions", ep]
+    if props:
+        args += ["--props", json.dumps(props, ensure_ascii=False)]
     cwd = project_dir or str(BASE)
-    try:
-        r = _run(args, timeout=300)
-    finally:
-        _cleanup(tmp_name)
+    r = _run(args, timeout=300)
     r["cwd"] = cwd
     return r
 
 
 @mcp.tool()
-def remotion_still(composition_id: str, output_path: str, entry_point: str = "", frame: int = 0, props: dict | None = None, scale: float = 1.0, public_dir: str = "") -> dict:
+def remotion_still(composition_id: str, output_path: str, entry_point: str = "", frame: int = 0, props: dict | None = None, scale: float = 1.0) -> dict:
     """Render a single PNG still frame from a Remotion composition (for style/keyframe verification)."""
     ep = entry_point or str(BASE / "src" / "index.ts")
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-    pargs, tmp_name = _props_arg(props)
     args = ["still", ep, composition_id, output_path, "--frame", str(frame), "--image-format", "png"]
-    if public_dir:
-        args.append(f"--public-dir={Path(public_dir).resolve().as_posix()}")
-    args += pargs
+    if props:
+        args += ["--props", json.dumps(props, ensure_ascii=False)]
     if scale and scale != 1.0:
         args += ["--scale", str(scale)]
-    try:
-        r = _run(args, timeout=900)
-    finally:
-        _cleanup(tmp_name)
+    r = _run(args, timeout=600)
     p = Path(output_path)
     r["output_exists"] = p.exists() and p.stat().st_size > 0
     r["size_bytes"] = p.stat().st_size if p.exists() else 0
-    r["output"] = output_path
     return r
 
 
 @mcp.tool()
-def remotion_render(composition_id: str, output_path: str, entry_point: str = "", props: dict | None = None, codec: str = "h264", crf: int = 18, concurrency: int = 4, frames: str = "", public_dir: str = "") -> dict:
-    """Render a Remotion composition (or frame range like '0-89') to MP4 and verify with ffprobe. public_dir isolates assets to avoid copying the whole default public folder."""
+def remotion_render(composition_id: str, output_path: str, entry_point: str = "", props: dict | None = None, codec: str = "h264", crf: int = 18, concurrency: int = 4, frames: str = "") -> dict:
+    """Render a Remotion composition (or frame range like '0-89') to MP4 and verify with ffprobe."""
     ep = entry_point or str(BASE / "src" / "index.ts")
     Path(output_path).parent.mkdir(parents=True, exist_ok=True)
-    pargs, tmp_name = _props_arg(props)
     args = ["render", ep, composition_id, output_path, "--codec", codec, "--crf", str(crf), "--concurrency", str(concurrency)]
     if frames:
         args += ["--frames", frames]
-    if public_dir:
-        args.append(f"--public-dir={Path(public_dir).resolve().as_posix()}")
-    args += pargs
-    try:
-        r = _run(args, timeout=2400)
-    finally:
-        _cleanup(tmp_name)
+    if props:
+        args += ["--props", json.dumps(props, ensure_ascii=False)]
+    r = _run(args, timeout=2400)
     p = Path(output_path)
     r["output_exists"] = p.exists() and p.stat().st_size > 0
     r["size_bytes"] = p.stat().st_size if p.exists() else 0

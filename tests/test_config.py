@@ -42,7 +42,6 @@ def test_rejects_inverted_duration_range():
 
 def test_visual_line_normalized_to_uppercase_and_rejects_invalid():
     assert validate_config({"visuals": {"line": "a"}})["visuals"]["line"] == "A"
-    assert validate_config({"visuals": {"line": "c"}})["visuals"]["line"] == "C"
     with pytest.raises(ValidationError):
         validate_config({"visuals": {"line": "Z"}})
 

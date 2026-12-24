@@ -5,12 +5,12 @@
 import { existsSync, writeFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { castGate } from './cast.ts';
-import { multitoolEnabled, runCollabStep } from './collabBridge.ts';
 import { prerender, resetPrerenders, waitPrerenders } from './prerender.ts';
 import { blockerFree, reviewFix, sharedItems } from './review.ts';
 import { aborted } from './runner.ts';
 import { CONFIG, L, chat, collectNeeds, dirOf, load, log, pause, pipe, preset, readJSON, rounds, setStage } from './store.ts';
-import { fail, step, turn, type TurnResult } from './turn.ts';import type { ChunkProgress, NeedRequest, Pipeline, Plan } from '../shared/types.ts';
+import { fail, step, turn, type TurnResult } from './turn.ts';
+import type { ChunkProgress, NeedRequest, Pipeline, Plan } from '../shared/types.ts';
 import type { Chunk, ChunkReview, Production, ShotEntry } from './types.ts';
 
 const sharedLocks = new Map<string, Promise<unknown>>();   // per project: one director edits shared files at a time
@@ -37,12 +37,6 @@ export async function production(id: string, { fresh = false } = {}): Promise<bo
     pipe(id, (p) => { p.phase = 'setup'; });
     if (!(await step(id, 'producing', 'setup', {}, ['build/production.json', ...sheet]))) return false;
   } else setStage(id, 'producing', { error: null, failed: null });
-  // 五工具协同：setup 建好 build/ 骨架后，按导演在 route.json/plan.json 里写的分工预生成 Craft 资产与 Remotion 镜头段
-  if (multitoolEnabled() && !existsSync(join(d, 'build', 'collab_tool_manifest.json'))) {
-    pipe(id, (p) => { p.phase = 'setup'; });
-    const prep = await runCollabStep(id, 'prepare', 1800000);
-    if (!prep.ok) log(id, { type: 'error', text: `五工具预生成部分未完成（继续用已完成资产建置）：${prep.text}`.slice(0, 300) });
-  }
   // 2) cast gate, then 3) shot building. With overlapCast they run at the same time: shots only call the shared character
   //    definitions, so cast fixes flow into them; shot REVIEWS still wait until the cast has passed.
   resetPrerenders(id);   // a fresh or resumed production may render in the background again
@@ -166,17 +160,5 @@ export async function production(id: string, { fresh = false } = {}): Promise<bo
   // 4) assemble (after the background renders of passed segments, so their frames are reused, not redrawn)
   pipe(id, (p) => { p.phase = 'assemble'; });
   await waitPrerenders(id);
-  if (!multitoolEnabled()) return step(id, 'producing', 'assemble', {}, ['out/video.mp4'], 'done');
-
-  // 五工具协同组装：agent 负责 HF 主时间轴渲染到 out/hf_base.mp4；桥脚本幂等切拼 Remotion 段 + EffectCraft 光效到 out/video.mp4
-  const r = await turn(id, 'assemble', {}, ['out/hf_base.mp4']);
-  if (!r.ok) log(id, { type: 'error', text: `assemble 回合未完成（${r.why || ''}），桥脚本将尝试用已有 HF 基底拼装`.slice(0, 300) });
-  const assembled = await runCollabStep(id, 'assemble', 1200000);
-  const outVideo = join(d, 'out', 'video.mp4');
-  if (assembled.ok && existsSync(outVideo) && statSync(outVideo).size > 10000) {
-    setStage(id, 'done', { error: null, failed: null });
-    return true;
-  }
-  if (!r.ok) return fail(id, 'producing', r);
-  return fail(id, 'producing', { ok: false, why: 'missing', missing: ['out/video.mp4'], detail: assembled.text });
+  return step(id, 'producing', 'assemble', {}, ['out/video.mp4'], 'done');
 }
