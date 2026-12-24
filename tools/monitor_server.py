@@ -48,9 +48,9 @@ def _write_state(st: dict) -> None:
         pass
 
 
-def _push_webhook(text: str) -> None:
+def _push_webhook(text: str) -> bool:
     if not WEBHOOK_URL:
-        return
+        return False
     try:
         import urllib.request
         if "open.feishu.cn" in WEBHOOK_URL:
@@ -58,12 +58,23 @@ def _push_webhook(text: str) -> None:
         else:
             payload = {"text": text[:1500], "msgtype": "text", "content": text[:1500]}
         req = urllib.request.Request(
-            WEBHOOK_URL, data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"}, method="POST",
+            WEBHOOK_URL, data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json; charset=utf-8"}, method="POST",
         )
-        urllib.request.urlopen(req, timeout=10).read()
-    except Exception:
-        pass
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            body = resp.read().decode("utf-8", errors="replace")
+            try:
+                j = json.loads(body)
+                if j.get("code", j.get("StatusCode", 0)) not in (0, None) or j.get("StatusCode", 0) != 0 and "StatusCode" in j:
+                    print(f"[monitor] webhook push rejected: {body[:300]}", flush=True)
+                    return False
+            except Exception:
+                pass
+            print(f"[monitor] webhook pushed ok: {body[:120]}", flush=True)
+            return True
+    except Exception as e:
+        print(f"[monitor] webhook push error: {e}", flush=True)
+        return False
 
 
 def _record_event(st: dict, key: str, dedup_key: str, text: str, push: bool = True) -> None:
