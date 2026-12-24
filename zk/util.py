@@ -61,19 +61,34 @@ def read_env_file(path: str | Path) -> dict[str, str]:
 
 
 def llm_credentials(cfg: dict) -> tuple[str, str]:
-    env = read_env_file(cfg["paths"]["copywriter_env_file"])
-    key = env.get("OPENAI_API_KEY", "").strip()
-    base = (env.get("OPENAI_BASE_URL") or "https://open.bigmodel.cn/api/paas/v4/").strip().rstrip("/")
+    """按优先级读取 OpenAI 兼容接口密钥：环境变量 ZK_LLM_*/OPENAI_* > copywriter .env 文件 > 默认智谱地址。"""
+    env_file = ((cfg.get("paths") or {}).get("copywriter_env_file")) or ""
+    env = read_env_file(env_file) if env_file else {}
+    key = (
+        os.environ.get("ZK_LLM_API_KEY")
+        or os.environ.get("OPENAI_API_KEY")
+        or env.get("OPENAI_API_KEY", "")
+        or env.get("ZK_LLM_API_KEY", "")
+    ).strip()
+    base = (
+        os.environ.get("ZK_LLM_BASE_URL")
+        or os.environ.get("OPENAI_BASE_URL")
+        or env.get("OPENAI_BASE_URL")
+        or "https://open.bigmodel.cn/api/paas/v4/"
+    ).strip().rstrip("/")
     if not key:
-        raise StageError(f"在 {cfg['paths']['copywriter_env_file']} 中未找到 OPENAI_API_KEY")
+        raise StageError(
+            "未找到 LLM API Key：请设置环境变量 ZK_LLM_API_KEY（或 OPENAI_API_KEY），"
+            "或在 config.json 的 paths.copywriter_env_file 指向的 .env 文件中配置 OPENAI_API_KEY"
+        )
     return key, base
 
 
 def llm_complete(cfg: dict, messages: list, model: str | None = None, max_tokens: int = 1500,
                  timeout: int = 90, temperature: float = 0.3) -> str:
-    """零额外依赖调用 OpenAI 兼容 Chat Completions 接口（默认走智谱）。"""
+    """零额外依赖调用 OpenAI 兼容 Chat Completions 接口（默认走智谱，可通过 ZK_LLM_BASE_URL 指向任意兼容服务）。"""
     key, base = llm_credentials(cfg)
-    model = model or cfg["llm"]["fast_text_model"]
+    model = model or os.environ.get("ZK_LLM_MODEL") or (cfg.get("llm") or {}).get("fast_text_model", "glm-4-flash")
     # 智谱 glm-4v-flash 的 max_tokens 上限为 1024，防止超限触发 400 (code 1210)
     if model.startswith("glm-4v") and max_tokens > 1024:
         max_tokens = 1024
